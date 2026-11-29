@@ -455,3 +455,7 @@ body {
 
 /* Pastille des aides, dans leur groupe de rattachement. */
 .aide-dot { display:inline-block; width:12px; height:12px; border-radius:50%; background:#975acb; vertical-align:middle; margin:0 4px; flex-shrink:0; }
+
+/* Annuaire : distinguer les responsables sans modifier le tri alphabétique. */
+.directory-person .directory-member { font-weight:400; }
+.directory-person .directory-responsable { font-weight:700; }
