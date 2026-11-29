@@ -1,0 +1,17 @@
+{
+  "name": "Superchurch – Mon univers",
+  "short_name": "Superchurch",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e1e6fa",
+  "theme_color": "#e1e6fa",
+  "icons": [
+    {
+      "src": "assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

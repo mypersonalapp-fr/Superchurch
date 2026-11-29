@@ -1,0 +1,7 @@
+// Superchurch — pages/statistiques.js
+// Prototype local : aucune donnée personnelle réelle.
+"use strict";
+
+function rows() { return reports().filter(r => (!statMonth || r.date.startsWith(statMonth)) && (statGroup === 'Tous' || r.group === statGroup)); }
+
+function stats() { let r = rows(), total = r.reduce((a, b) => a + b.names.length, 0), max = Math.max(1, ...r.map(x => x.names.length)); return `<h1>Statistiques 📊</h1><label>Mois (vide = tous)</label><input type="month" id="statMonth" value="${esc(statMonth)}"><label>Groupe</label><select id="statGroup">${['Tous', ...new Set(reports().map(r => r.group))].map(g => `<option ${g === statGroup ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select><div class="statgrid">${[[total, 'Enfants présents'], [r.length, 'Bilans reçus'], [r.filter(x => x.status === 'RAS').length, 'Services RAS'], [r.filter(x => x.status === 'Compliqué').length, 'Services compliqués']].map(([n, t]) => card(`<b>${n}</b><p>${t}</p>`)).join('')}</div>` + card(`<h2>Évolution des effectifs</h2>${r.length ? r.map(x => `<p>${fmt(x.date)} · ${esc(x.group)} : ${x.names.length}</p><div class="bar" style="width:${100 * x.names.length / max}%"></div>`).join('') : '<p>Aucune donnée enregistrée pour cette période.</p>'}`) + (canExport() ? btn('Exporter les données CSV', 'csv') + btn('Imprimer / enregistrer en PDF', 'print') + btn('Exporter le graphique PNG', 'png') : '<p class="sub">Consultation uniquement.</p>'); }
