@@ -347,3 +347,47 @@ body {
   background:white}
 }
 
+
+/* Accueil compact : les autres écrans conservent leur mise en page. */
+.list.purple { background:#ede3fa; border-color:#cdbce8; box-shadow:0 3px 0 #cdbce8; }
+@media screen {
+  #app.is-home {
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  .is-home header {
+    padding: max(6px, env(safe-area-inset-top)) 16px 3px;
+  }
+  .is-home header img { width:clamp(88px, 13dvh, 118px); }
+  .is-home .demo { font-size:9px; margin:0 10px 4px; line-height:1.2; }
+  .is-home main { padding:0 14px calc(72px + env(safe-area-inset-bottom)); }
+  .home-screen h1 { font-size:clamp(23px, 5.8vw, 29px); margin:4px 0; }
+  .home-screen > .sub { margin:2px 0 7px; line-height:1.25; }
+  .home-screen .card { padding:clamp(9px, 1.65dvh, 14px); margin:clamp(7px, 1.3dvh, 12px) 0; border-radius:20px; box-shadow:0 3px 0 #cdbce8; }
+  .home-screen .yellow { box-shadow:0 3px 0 #e9c85d; }
+  .home-screen h2 { font-size:clamp(19px, 5vw, 23px); margin:3px 0; }
+  .home-screen .datebox { padding:6px 9px; }
+  .home-screen .datebox b { font-size:32px; }
+  .home-screen .datebox small { font-size:11px; }
+  .home-screen .tag { font-size:10px; }
+  .home-screen p { margin:3px 0; line-height:1.3; font-size:14px; }
+  .home-screen .purple p { font-size:clamp(17px, 4.8vw, 21px) !important; line-height:1.25 !important; }
+  .home-screen .btn { padding:9px; margin-top:8px; min-height:42px; }
+  .home-screen .list { margin:clamp(7px, 1.3dvh, 12px) 0; padding:9px 11px; border-radius:19px; gap:10px; }
+  .home-screen .list .ico { width:42px; height:45px; font-size:26px; border-radius:12px; }
+  .home-screen .list strong { font-size:clamp(16px, 4.6vw, 20px); line-height:1.15; }
+  .home-screen .list .sub { font-size:12px; line-height:1.2; display:block; margin-top:2px; }
+  .is-home .nav { padding:5px 2px calc(5px + env(safe-area-inset-bottom)); }
+  .is-home .nav button { padding:5px 1px; min-height:48px; }
+  .is-home .nav span { font-size:22px; margin-bottom:2px; }
+}
+@media screen and (max-height:650px) {
+  .is-home header img { width:85px; }
+  .is-home header { padding-bottom:0; }
+  .home-screen > .sub { display:none; }
+  .home-screen .card, .home-screen .list { padding:8px 10px; margin:7px 0; }
+  .home-screen .datebox b { font-size:27px; }
+  .home-screen .datebox { padding:4px 8px; }
+  .home-screen .btn { margin-top:5px; }
+  .home-screen .list .ico { height:38px; width:38px; font-size:23px; }
+}
