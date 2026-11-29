@@ -8,10 +8,8 @@ const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&
 const groupes = [
     { code:'BBZ', age:'3–5 ans', couleur:'#ffe8a0' },
     { code:'SK1', age:'6–7 ans', couleur:'#dcebf9' },
-    { code:'SK2', age:'8–9 ans', couleur:'#e0efca' },
-    { code:'CK', age:'10–11 ans', couleur:'#fce1cb' },
-    { code:'TTF', age:'12–13 ans', couleur:'#f9ddeb' },
-    { code:'TTG', age:'12–13 ans', couleur:'#e8dff8' }
+    { code:'SK2/CK', age:'8–11 ans', couleur:'#e0efca' },
+    { code:'TTF/TTG', age:'12–13 ans', couleur:'#f9ddeb' }
 ];
 let db;
 
@@ -28,7 +26,7 @@ catch {
 if (!Array.isArray(db.messages)) db.messages = [];
 // Migration des affectations fictives précédentes. Les anciennes catégories
 // ambiguës restent à reclasser manuellement, sans inventer d'affectation.
-const ancienGroupe = {'3–5 ans':'BBZ','6–8 ans':'SK1','9–11 ans':'À classer','12–15 ans':'À classer'};
+const ancienGroupe = {'3–5 ans':'BBZ','6–8 ans':'SK1','9–11 ans':'SK2/CK','SK2':'SK2/CK','CK':'SK2/CK','TTF':'TTF/TTG','TTG':'TTF/TTG','12–15 ans':'À classer'};
 for (const collection of [db.services, db.reports, db.swaps]) {
     for (const item of collection || []) {
         if (ancienGroupe[item.group]) item.group = ancienGroupe[item.group];
