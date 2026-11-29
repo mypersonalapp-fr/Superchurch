@@ -452,3 +452,6 @@ body {
 .directory-number { display:block; color:#684276; margin:4px 0; text-decoration:underline; }
 .directory-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
 .directory-actions a { display:inline-flex; align-items:center; min-height:44px; padding:8px 13px; border-radius:14px; background:#ede3fa; color:#5f3654; text-decoration:none; font-weight:900; }
+
+/* Pastille des aides, dans leur groupe de rattachement. */
+.aide-dot { display:inline-block; width:12px; height:12px; border-radius:50%; background:#975acb; vertical-align:middle; margin:0 4px; flex-shrink:0; }
