@@ -40,7 +40,7 @@ const save = () => { try {
 }
 catch { } };
 
-const members = [{ name: 'Sarah', role: 'Monitrice', group }, { name: 'Eva', role: 'Monitrice', group }, { name: 'Esther', role: 'Responsable', group: 'BBZ' }, { name: 'Julie', role: 'Responsable', group }, { name: 'David', role: 'Aide', group: 'Mobile' }, { name: 'Thomas', role: 'Aide', group: 'Mobile' }, { name: 'Admin', role: 'Administrateur', group: 'Tous' }];
+const members = [{ name: 'Sarah', role: 'Monitrice', group }, { name: 'Eva', role: 'Monitrice', group }, { name: 'Esther', role: 'Responsable', group: 'BBZ' }, { name: 'Julie', role: 'Responsable', group }, { name: 'David', role: 'Aide', group: 'SK1' }, { name: 'Thomas', role: 'Aide', group: 'BBZ' }, { name: 'Admin', role: 'Administrateur', group: 'Tous' }];
 
 let me = members[0], page = 'Accueil', year = 2026, month = 11, day = 6, tab = 'new', scope = 'personal', lesson = null, swapId = '', draft = [''], reportStatus = 'RAS', note = '', statMonth = '2026-12', statGroup = 'Tous', msg = '';
 
