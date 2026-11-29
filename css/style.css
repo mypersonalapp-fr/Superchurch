@@ -391,3 +391,35 @@ body {
   .home-screen .btn { margin-top:5px; }
   .home-screen .list .ico { height:38px; width:38px; font-size:23px; }
 }
+
+/* Navigation Mon univers : bulles rondes et libellés entiers. */
+@media screen {
+  .nav, .is-home .nav {
+    grid-template-columns: 1fr 1fr 1.48fr 1fr 1.12fr;
+    gap:2px;
+    padding:5px 4px calc(5px + env(safe-area-inset-bottom));
+  }
+  .nav button, .is-home .nav button {
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:4px; padding:2px 0;
+    min-height:58px; background:transparent;
+    font-size:clamp(8px,2.55vw,12px); line-height:1.2;
+    white-space:nowrap; overflow-wrap:normal; word-break:normal;
+    color:#25264b;
+  }
+  .nav button span, .is-home .nav button span {
+    display:grid; place-items:center;
+    width:clamp(34px,10.5vw,43px); aspect-ratio:1;
+    border-radius:50%; border:2px solid var(--nav-edge);
+    background:var(--nav-fill); box-shadow:0 2px 0 var(--nav-edge);
+    font-size:clamp(20px,5.7vw,25px); margin:0;
+  }
+  .nav button:nth-child(1) { --nav-fill:#f9ddeb; --nav-edge:#dfabc8; }
+  .nav button:nth-child(2) { --nav-fill:#ffe89a; --nav-edge:#e3c15f; }
+  .nav button:nth-child(3) { --nav-fill:#dcebf9; --nav-edge:#accbe4; }
+  .nav button:nth-child(4) { --nav-fill:#e0efc3; --nav-edge:#b6d18d; }
+  .nav button:nth-child(5) { --nav-fill:#e8dff8; --nav-edge:#c5b3e5; }
+  .nav button.active { background:transparent; color:#934878; }
+  .nav button.active span { border-color:#934878; box-shadow:0 2px 0 #934878; }
+  .is-home main { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+}
