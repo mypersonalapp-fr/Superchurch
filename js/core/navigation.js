@@ -11,7 +11,7 @@ function content() { switch (page) {
     case 'Effectif du dimanche': return attendance();
     case 'Échanger': return exchange();
     case 'Échanges': return exchanges();
-    case 'Mon espace': return '<h1>Mon espace 📁</h1>' + link('📜', 'Règlement intérieur', 'Document officiel') + link('📝', 'Comptes rendus', 'Archives des réunions') + link('👥', 'Toute l’équipe', 'Prénoms, téléphones, e-mails et groupes');
+    case 'Mon espace': return '<h1>Mon espace 📁</h1>' + link('📜', 'Règlement intérieur', 'Document officiel') + link('📝', 'Comptes rendus', 'Archives des réunions') + link('👥', 'Toute l’équipe', 'Prénoms, noms, téléphones, e-mails et groupes');
     case 'Toute l’équipe': return annuaire();
     case 'Règlement intérieur':
     case 'Comptes rendus': return `<h1>${page}</h1>` + (db.docs.filter(d => d.type === page).map(d => card(`<h3>${esc(d.title)}</h3><p style="white-space:pre-wrap">${esc(d.body)}</p>`)).join('') || card('Document officiel à déposer.')) + (isAdmin() ? card(form('document', `<label>Titre</label><input name="title" required><label>Texte</label><textarea name="body" required></textarea>`)) : '');
@@ -44,7 +44,7 @@ function annuaire() {
     return '<h1>Toute l’équipe</h1><p class="sub">Choisis un groupe pour consulter ses contacts.</p><p class="sub"><span class="aide-dot" aria-hidden="true"></span> Moniteur aide · <span aria-hidden="true">👩‍⚖️</span> Responsable</p><div class="directory">' +
         sections.map(g => {
             const liste = (g.code === 'À classer' ? nonClasses : equipe.filter(m => m.group === g.code))
-                .slice().sort((a,b) => a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
+                .slice().sort((a,b) => a.name.localeCompare(b.name,'fr',{sensitivity:'base'}) || String(a.lastName || '').localeCompare(String(b.lastName || ''),'fr',{sensitivity:'base'}));
             return `<details class="directory-group" style="--group-color:${g.couleur}">
                 <summary><span><strong>${esc(g.code)}</strong><small>${esc(g.age)}</small></span><span class="directory-count">${liste.length}</span></summary>
                 <div class="directory-people">${liste.length ? liste.map(m => {
@@ -53,7 +53,7 @@ function annuaire() {
                     const valide = /^\+?\d{7,15}$/.test(lien);
                     const email = String(m.email || '').trim();
                     const emailValide = /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email);
-                    return `<div class="directory-person"><strong class="${m.role === 'Responsable' ? 'directory-responsable' : 'directory-member'}">${esc(m.name)}${m.role === 'Responsable' ? ' <span role="img" aria-label="Responsable" title="Responsable">👩‍⚖️</span>' : ''}${m.role === 'Aide' ? ' <span class="aide-dot" role="img" aria-label="Moniteur aide" title="Moniteur aide"></span>' : ''}</strong>
+                    return `<div class="directory-person"><strong class="${m.role === 'Responsable' ? 'directory-responsable' : 'directory-member'}">${esc([m.name, m.lastName].filter(Boolean).join(" "))}${m.role === 'Responsable' ? ' <span role="img" aria-label="Responsable" title="Responsable">👩‍⚖️</span>' : ''}${m.role === 'Aide' ? ' <span class="aide-dot" role="img" aria-label="Moniteur aide" title="Moniteur aide"></span>' : ''}</strong>
                     ${valide ? `<a class="directory-number" href="tel:${esc(lien)}">${esc(numero)}</a>
                     <div class="directory-actions"><a href="tel:${esc(lien)}">☎ Appeler</a><a href="sms:${esc(lien)}">💬 SMS</a></div>` : '<small>Numéro à renseigner</small>'}
                     ${emailValide ? `<a class="directory-number" style="overflow-wrap:anywhere" href="mailto:${esc(encodeURIComponent(email))}">✉️ ${esc(email)}</a>` : '<p class="sub">✉️ Adresse mail à renseigner</p>'}</div>`;
