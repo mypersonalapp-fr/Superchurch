@@ -38,12 +38,12 @@ function render() { let unread = notifs().filter(n => !n.read).length; $('#app')
 // Annuaire : les vrais contacts seront fournis par la base privée.
 function annuaire() {
     const equipe = members.filter(m => m.role !== 'Administrateur');
-    const sections = [...groupes, {code:'Aides mobiles',age:'Tous les groupes',couleur:'#e3e7f6'}];
-    const nonClasses = equipe.filter(m => m.group !== 'Mobile' && !groupes.some(g => g.code === m.group));
+    const sections = [...groupes];
+    const nonClasses = equipe.filter(m => !groupes.some(g => g.code === m.group));
     if (nonClasses.length) sections.push({code:'À classer',age:'Affectation à confirmer',couleur:'#f5e5d6'});
-    return '<h1>Toute l’équipe</h1><p class="sub">Choisis un groupe pour consulter ses contacts.</p><div class="directory">' +
+    return '<h1>Toute l’équipe</h1><p class="sub">Choisis un groupe pour consulter ses contacts.</p><p class="sub"><span class="aide-dot" aria-hidden="true"></span> Moniteur aide</p><div class="directory">' +
         sections.map(g => {
-            const liste = (g.code === 'À classer' ? nonClasses : equipe.filter(m => m.group === (g.code === 'Aides mobiles' ? 'Mobile' : g.code)))
+            const liste = (g.code === 'À classer' ? nonClasses : equipe.filter(m => m.group === g.code))
                 .slice().sort((a,b) => a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
             return `<details class="directory-group" style="--group-color:${g.couleur}">
                 <summary><span><strong>${esc(g.code)}</strong><small>${esc(g.age)}</small></span><span class="directory-count">${liste.length}</span></summary>
@@ -51,7 +51,7 @@ function annuaire() {
                     const numero = String(m.phone || '').trim();
                     const lien = numero.replace(/[ .()\-]/g,'');
                     const valide = /^\+?\d{7,15}$/.test(lien);
-                    return `<div class="directory-person"><strong>${esc(m.name)}</strong>
+                    return `<div class="directory-person"><strong>${esc(m.name)}${m.role === 'Aide' ? ' <span class="aide-dot" role="img" aria-label="Moniteur aide" title="Moniteur aide"></span>' : ''}</strong>
                     ${valide ? `<a class="directory-number" href="tel:${esc(lien)}">${esc(numero)}</a>
                     <div class="directory-actions"><a href="tel:${esc(lien)}">☎ Appeler</a><a href="sms:${esc(lien)}">💬 SMS</a></div>` : '<small>Numéro à renseigner</small>'}</div>`;
                 }).join('') : '<p class="sub">Aucun membre affecté dans la démonstration.</p>'}</div></details>`;
