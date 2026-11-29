@@ -423,3 +423,12 @@ body {
   .nav button.active span { border-color:#934878; box-shadow:0 2px 0 #934878; }
   .is-home main { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
 }
+
+/* Aérer l’accueil sans augmenter la hauteur des cartes. */
+@media screen and (min-height:651px) {
+  .home-screen > .sub { margin-bottom:clamp(16px,3.8dvh,34px); }
+  .home-screen > .card, .home-screen > .list { margin-top:clamp(10px,1.8dvh,16px); margin-bottom:clamp(10px,1.8dvh,16px); }
+}
+@media screen and (max-height:650px) {
+  .home-screen > .sub { margin-bottom:8px; }
+}
