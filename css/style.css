@@ -432,3 +432,23 @@ body {
 @media screen and (max-height:650px) {
   .home-screen > .sub { margin-bottom:8px; }
 }
+
+/* Annuaire par groupe — cartes compactes Mon univers. */
+.directory { display:grid; gap:10px; margin:15px 0; }
+.directory-group { background:white; border:2px solid #dad6e9; border-radius:20px; box-shadow:0 3px 0 #dad6e9; overflow:hidden; }
+.directory-group summary { display:flex; align-items:center; gap:12px; padding:12px 15px; background:var(--group-color); cursor:pointer; list-style:none; min-height:58px; }
+.directory-group summary::-webkit-details-marker { display:none; }
+.directory-group summary > span:first-child { flex:1; }
+.directory-group summary strong { font-size:22px; display:block; line-height:1.1; }
+.directory-group summary small { display:block; font-size:12px; margin-top:3px; }
+.directory-group summary::after { content:'›'; font-size:25px; }
+.directory-group[open] summary::after { transform:rotate(90deg); }
+.directory-count { background:#ffffffa8; border-radius:50%; min-width:30px; height:30px; display:grid; place-items:center; }
+.directory-people { padding:0 14px; }
+.directory-person { padding:12px 0; border-bottom:1px solid #e8e3ef; }
+.directory-person:last-child { border-bottom:0; }
+.directory-person strong { display:block; font-size:18px; }
+.directory-person small { color:#68698d; }
+.directory-number { display:block; color:#684276; margin:4px 0; text-decoration:underline; }
+.directory-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.directory-actions a { display:inline-flex; align-items:center; min-height:44px; padding:8px 13px; border-radius:14px; background:#ede3fa; color:#5f3654; text-decoration:none; font-weight:900; }
