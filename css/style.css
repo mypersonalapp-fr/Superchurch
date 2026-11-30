@@ -459,3 +459,44 @@ body {
 /* Annuaire : distinguer les responsables sans modifier le tri alphabétique. */
 .directory-person .directory-member { font-weight:400; }
 .directory-person .directory-responsable { font-weight:700; }
+
+/* Mon univers — palette lumineuse validée le 30/11/2026.
+   Habillage uniquement : dimensions, navigation et règles métier inchangées. */
+@media screen {
+  html { background:#fff1b7; }
+  body {
+    background:
+      radial-gradient(circle at 0% 0%, #ffb34e 0 7%, transparent 7.3%),
+      radial-gradient(circle at 100% 12%, #74d5fa 0 6%, transparent 6.3%),
+      radial-gradient(circle at 0% 83%, #f8a5da 0 5%, transparent 5.3%),
+      radial-gradient(circle at 100% 90%, #d2eb78 0 6%, transparent 6.3%),
+      linear-gradient(155deg,#ffe38a 0%,#fff8df 45%,#fff0b8 100%);
+    background-attachment:fixed;
+    color:#252047;
+  }
+  header img { filter:drop-shadow(0 3px 2px #8b407a35); }
+  .top { background:linear-gradient(#fff,#f0e2ff); border-color:#fff; box-shadow:0 3px 7px #805db135; }
+  .demo { color:#62427f; }
+  .sub { color:#64517b; }
+  .card,.list,.directory-group { border-color:#fff; box-shadow:0 4px 0 #d9c6e8,0 6px 12px #9a6d3820; }
+  .card,.list { background:linear-gradient(150deg,#fff,#fbf6ff); }
+  .card.yellow,.list.yellow { background:linear-gradient(145deg,#fff0a0,#ffdc65); box-shadow:0 4px 0 #e7bd53,0 6px 12px #9a6d3820; }
+  .card.purple,.list.purple { background:linear-gradient(145deg,#f6ebff,#e6d4fa); box-shadow:0 4px 0 #cbb0e9,0 6px 12px #9a6d3820; }
+  .card.green,.list.green { background:linear-gradient(145deg,#f1ffd5,#d9f3ab); box-shadow:0 4px 0 #b8d68b,0 6px 12px #9a6d3820; }
+  .card.pink,.list.pink { background:linear-gradient(145deg,#fff0fa,#f7d8ed); box-shadow:0 4px 0 #e2b4d6,0 6px 12px #9a6d3820; }
+  .home-screen > .list.purple { background:linear-gradient(145deg,#fff0fa,#f1d8f8); }
+  .btn { background:linear-gradient(180deg,#b34db0,#7d277f); color:white; box-shadow:0 3px 0 #642267,inset 0 1px 0 #ffffff66; border:2px solid #fff; }
+  .switch .active { background:linear-gradient(#a74ab0,#793382); }
+  .arrow,.back { background:#f1e2ff; color:#642779; }
+  .ico,.datebox { background:linear-gradient(#fff,#f1e9ff); box-shadow:0 2px 4px #9575aa30; }
+  .paper { background:repeating-linear-gradient(#fffdf1 0,#fffdf1 31px,#e6d8f1 32px,#fffdf1 33px); border-color:#fff; border-left-color:#ac83dc; box-shadow:0 4px 0 #c7afe8,0 6px 12px #9a6d3820; }
+  .cal button { background:linear-gradient(#fbf6ff,#eae0fa); border-color:#fff; }
+  .nav { background:#fffdfb; border-top-color:#fff; box-shadow:0 -3px 12px #99752c16; }
+  .nav button.active { color:#722a8a; }
+  .nav button.active span { border-color:#9c4bb4; box-shadow:0 2px 0 #9c4bb4; }
+  input,select,textarea { border-color:#cdb9e9; background:#fffaff; }
+  .directory-group summary { background:var(--group-color); }
+  .ok { background:#d6eed2!important; color:#306b3d; }
+  .warn { background:#ffeb9d!important; color:#795a0b; }
+  .bad { background:#f8c7d0!important; color:#a52c46; }
+}
