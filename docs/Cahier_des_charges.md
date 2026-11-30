@@ -1,5 +1,5 @@
 # Superchurch — Cahier des charges de référence
-Version 1.6 — 30 novembre 2026. Document de reprise évolutif. Ne contient aucune coordonnée réelle.
+Version 1.7 — 30 novembre 2026. Document de reprise évolutif. Ne contient aucune coordonnée réelle.
 
 ## 1. Objectif et architecture
 Application privée collaborative du ministère des enfants : organisation des services, enseignements, absences, effectifs, communications et annuaire. Public cible : moniteurs, aides, responsables, administrateurs. Interface française, mobile prioritaire, tablette et ordinateur. GitHub privé `mypersonalapp-fr/Superchurch`, branche development pour essais, main pour version officielle après validation. Cloudflare Pages : https://superchurch.pages.dev/ (affichage confirmé par la propriétaire). Netlify ancien hébergement, ne plus utiliser pour les publications. Supabase projet indépendant Superchurch, région Paris, ref ssjtajnqcdyfhzafllwh ; création gratuite confirmée, limites gratuites à surveiller. Ne jamais modifier French learning. Pas de secrets, listes réelles ni données enfants dans GitHub ou dans les fichiers statiques. 
@@ -63,3 +63,6 @@ Voir [guide de lecture](Guide_de_lecture.md). index.html charge scripts defer da
 
 ## 16. Inventaire visuel
 Voir [registre des visuels](Inventaire_visuels.md). Les captures d'origine manquantes doivent être signalées et non remplacées silencieusement. La maquette de connexion 5 est la référence validée ; les autres sont des alternatives non retenues. Les illustrations ne constituent pas une interface fonctionnelle.
+
+## 17. Harmonisation graphique validée — 30 novembre 2026
+Maquettes Accueil, Planning et Enseignement validées par la propriétaire. Reprendre le fond jaune lumineux et les touches de couleur de la connexion modèle 5, logo multicolore, illustrations 3D, contours blancs, cartes pastel en relief, typographie arrondie et navigation inférieure existante. Conserver la structure et toutes les fonctionnalités validées, notamment les quatre cartes accueil, le sélecteur planning personnel/équipe, les échanges, les réunions et le cahier d'enseignements. Les textes et dates illustratifs des maquettes ne sont pas des données officielles : conserver les groupes BBZ, SK1 (6–7 ans), SK2/CK et TTF/TTG, les couleurs de statut vert service, jaune absence signalée, rouge absence injustifiée et le tri chronologique convenu. Décliner cette identité sur les autres écrans après validation. Maquettes validées, intégration CSS/HTML et archivage des fichiers images restant à réaliser. Ne pas modifier main sans accord.
