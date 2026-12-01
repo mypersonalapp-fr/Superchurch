@@ -27,3 +27,36 @@ body:has(.auth){min-height:100dvh;background:radial-gradient(circle at 0 0,#ffae
 .auth #activate select{width:100%;border:2px solid #ad9cda;border-radius:22px;padding:12px;background:white;color:#51436d;font:inherit}
 .auth #activate .password-rules{list-style:none;padding:10px 15px;margin:10px 0;background:#f0e4ff;border-radius:18px;font-size:13px;color:#625278}
 .auth .password-rules li{padding:3px 0}.auth .password-rules li:before{content:'○ ';font-weight:bold}.auth .password-rules li.met:before{content:'✓ '}.auth .met{color:#28703e;font-weight:800}
+
+/* Mon espace et administration : même palette et relief que la connexion. */
+.member-space #home>.card{background:#fffaf0;border:3px solid white;border-radius:26px;margin:12px 0;padding:16px;box-shadow:0 5px 0 #e7bd72,0 8px 18px #8c4e5420;overflow-wrap:anywhere}
+.member-space #adminPanel{margin:14px -5px 0;padding:12px 8px;border-radius:24px;background:#fff2bc;border:2px solid #fff;box-shadow:0 4px 0 #efd178}
+.member-space .admin-heading{display:flex;align-items:center;gap:12px;margin:6px 0 14px;min-width:0}
+.member-space .admin-bubble{display:grid;place-items:center;flex:none;width:52px;height:52px;background:linear-gradient(145deg,#eedcff,#b9a2ee);border:3px solid white;border-radius:50%;box-shadow:0 4px 0 #9070c6;font-size:27px}
+.member-space h2,.member-space h3,.member-space h4{font-family:Fredoka,Arial,sans-serif;color:#55307f;line-height:1.15;margin:0 0 8px}
+.member-space .admin-heading h3{font-size:24px;margin:0 0 4px}
+.member-space .admin-heading p{margin:0;font-size:13px;font-weight:800;color:#6b5382}
+.member-space #adminOpen{font-size:clamp(16px,4.6vw,21px);background:linear-gradient(#ad75ee,#7945c1);box-shadow:0 4px 0 #573199}
+.member-space #addMember{margin:12px 0;background:linear-gradient(#2eb9f7,#087bdb);font-size:21px}
+.member-space #memberList{display:grid;gap:10px;margin:12px 0}
+.member-space #memberList .card{padding:12px;border:2px solid white;border-radius:19px;background:#e6dcfc;box-shadow:0 3px 0 #c7b1ea}
+.member-space #memberList .card[data-group="BBZ"]{background:#fff1b2;box-shadow:0 3px 0 #e3c66e}
+.member-space #memberList .card[data-group="SK1"]{background:#d9efff;box-shadow:0 3px 0 #a2cde9}
+.member-space #memberList .card[data-group="SK2/CK"]{background:#dff4c9;box-shadow:0 3px 0 #b0d98f}
+.member-space #memberList .card[data-group="TTF/TTG"]{background:#ffe0ef;box-shadow:0 3px 0 #e8adc9}
+.member-space #memberList p{margin:4px 0;font-size:13px}
+.member-space #memberCreate{background:#fffdfa;border:3px solid #fff;border-radius:25px;padding:12px 10px;box-shadow:0 4px 0 #e6ca82;margin:12px 0}
+.member-space .member-form-section{border:2px solid white;border-radius:20px;padding:12px 9px;margin:12px 0;box-shadow:0 3px 0 #d9c3e9}
+.member-space .identity{background:#f1e5ff}
+.member-space .assignment{background:#ddf0ff;box-shadow:0 3px 0 #a9d2ec}
+.member-space .permissions{background:#e5f6d5;box-shadow:0 3px 0 #bddba6}
+.member-space .member-form-section h4{font-size:18px}
+.member-space .field{min-width:0;box-sizing:border-box}
+.member-space .field input{width:0}
+.member-space #memberCreate select{width:100%;max-width:100%;box-sizing:border-box;border:2px solid #ad9cda;border-radius:24px;background:white;padding:13px 10px;color:#51436d;font:inherit;font-weight:800}
+.member-space .permission-option{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 8px;margin:8px 0;font-size:14px}
+.member-space .permission-option input{appearance:auto;width:20px;height:20px;flex:none;accent-color:#7841be;margin:0}
+.member-space .admin-secondary{display:block;margin:12px auto 4px;background:#f0e2ff;color:#63379a;font:800 15px Nunito,Arial,sans-serif;border:2px solid #fff;border-radius:24px;padding:10px 22px;box-shadow:0 3px 0 #cbb0e9}
+.member-space #adminStatus,.member-space #addStatus{font-size:14px;font-weight:800;color:#63379a}
+.member-space #adminStatus:empty,.member-space #addStatus:empty{display:none}
+@media(min-width:700px){.member-space{max-width:520px}}
