@@ -22,7 +22,7 @@ $('login').addEventListener('submit',async e=>{
   const user=await request('/auth/v1/user','GET',null,token);
   const rows=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation'){await logout();message('Accès réservé aux membres autorisés. Contacte ton responsable.');return}
-  rememberSession(result);const m=rows[0];$('memberName').textContent='Bonjour '+m.first_name+' !';$('memberGroup').textContent=m.group_code+' · '+m.role;show('verified');
+  const personal=await request('/rest/v1/member_personal?select=user_id&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);if(personal.length!==1){await logout();message('Termine ta première connexion avec ton lien personnel.');return}rememberSession(result);location.replace('espace');
  }catch{await logout();message('Connexion impossible. Vérifie tes identifiants ou contacte ton responsable.')}
  finally{$('password').value='';button.disabled=false}
 });
@@ -98,9 +98,7 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
    const user=await request('/auth/v1/user','GET',null,token);
    const rows=await request('/rest/v1/members?select=first_name,group_code,role,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
    if(rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Non autorisé');
-   rememberSession(result);
-   $('memberName').textContent='Bonjour '+rows[0].first_name+' !';
-   $('memberGroup').textContent=rows[0].group_code+' · '+rows[0].role;show('verified');
+   const personal=await request('/rest/v1/member_personal?select=user_id&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);if(personal.length!==1){await logout();message('Termine ta première connexion avec ton lien personnel.');return}rememberSession(result);location.replace('espace');
   }catch{await logout();message('Session expirée. Connecte-toi de nouveau.')}
  }
  (async()=>{if(!await startActivation())await restoreSession()})();
