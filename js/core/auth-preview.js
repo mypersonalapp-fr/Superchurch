@@ -29,3 +29,5 @@ $('back').onclick=()=>show('login');
 $('logout').onclick=logout;
 // Récupération non activée tant que les URL et le parcours de retour ne sont pas configurés.
 $('reset').addEventListener('submit',e=>{e.preventDefault();message('La récupération par e-mail sera activée après configuration des liens sécurisés. Contacte ton responsable pour le moment.')});
+
+$('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('togglePassword');const visible=p.type==='password';p.type=visible?'text':'password';b.setAttribute('aria-pressed',String(visible));b.setAttribute('aria-label',visible?'Masquer le mot de passe':'Afficher le mot de passe');});
