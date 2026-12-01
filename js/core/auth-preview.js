@@ -4,13 +4,16 @@ const URL_API='https://ssjtajnqcdyfhzafllwh.supabase.co';
 const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
 const $=id=>document.getElementById(id);
 let token=null;
+const SESSION_KEY='superchurch.auth.tab.v1';
+function rememberSession(result){try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({refresh_token:result.refresh_token}))}catch{}}
+function clearSession(){try{sessionStorage.removeItem(SESSION_KEY)}catch{}}
 const message=t=>{$('message').textContent=t};
 const show=mode=>{for(const id of ['login','activate','reset','verified'])$(id).hidden=id!==mode;$('heading').textContent=mode==='activate'?'Créer mon espace':mode==='reset'?'Mot de passe oublié ?':'Bienvenue !';message('')};
 async function request(path,method='GET',body,access){
  const r=await fetch(URL_API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},...(body?{body:JSON.stringify(body)}:{})});
  if(!r.ok)throw Error('Request failed');return r.status===204?null:r.json();
 }
-async function logout(){const old=token;token=null;try{if(old)await request('/auth/v1/logout','POST',{},old)}catch{}show('login');}
+async function logout(){const old=token;token=null;clearSession();try{if(old)await request('/auth/v1/logout','POST',{},old)}catch{}show('login');}
 $('login').addEventListener('submit',async e=>{
  e.preventDefault();const button=e.submitter;button.disabled=true;message('Vérification en cours…');
  try{
@@ -19,7 +22,7 @@ $('login').addEventListener('submit',async e=>{
   const user=await request('/auth/v1/user','GET',null,token);
   const rows=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation'){await logout();message('Accès réservé aux membres autorisés. Contacte ton responsable.');return}
-  const m=rows[0];$('memberName').textContent='Bonjour '+m.first_name+' !';$('memberGroup').textContent=m.group_code+' · '+m.role;show('verified');
+  rememberSession(result);const m=rows[0];$('memberName').textContent='Bonjour '+m.first_name+' !';$('memberGroup').textContent=m.group_code+' · '+m.role;show('verified');
  }catch{await logout();message('Connexion impossible. Vérifie tes identifiants ou contacte ton responsable.')}
  finally{$('password').value='';button.disabled=false}
 });
@@ -28,7 +31,7 @@ $('forgot').onclick=()=>{show('reset');$('resetEmail').value=$('email').value};
 $('back').onclick=()=>show('login');
 $('logout').onclick=logout;
 // Récupération non activée tant que les URL et le parcours de retour ne sont pas configurés.
-$('reset').addEventListener('submit',e=>{e.preventDefault();message('La récupération par e-mail sera activée après configuration des liens sécurisés. Contacte ton responsable pour le moment.')});
+$('reset').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{await request('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+'/auth'),'POST',{email:$('resetEmail').value.trim()});message('Si cette adresse est associée à un compte, un lien de récupération sera envoyé.')}catch{message('Si cette adresse est associée à un compte, un lien de récupération peut être envoyé. Réessaie plus tard si nécessaire.')}finally{button.disabled=false}});
 
 $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('togglePassword');const visible=p.type==='password';p.type=visible?'text':'password';b.setAttribute('aria-pressed',String(visible));b.setAttribute('aria-label',visible?'Masquer le mot de passe':'Afficher le mot de passe');});
 
@@ -49,9 +52,10 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
  const cleanName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
  async function startActivation(){
   const fragment=new URLSearchParams(location.hash.slice(1));
-  if(!fragment.has('access_token')&&!fragment.has('error'))return;
+  if(!fragment.has('access_token')&&!fragment.has('error'))return false;
+  clearSession();
   history.replaceState(null,'',location.pathname);
-  if(fragment.has('error')){message('Lien expiré ou invalide. Demande un nouveau lien.');return}
+  if(fragment.has('error')){message('Lien expiré ou invalide. Demande un nouveau lien.');return true}
   token=fragment.get('access_token');
   try{
    const user=await request('/auth/v1/user','GET',null,token);
@@ -62,6 +66,7 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
    show('activate');$('activationEmail').value=user.email;$('activateSubmit').disabled=false;
    message('Lien vérifié. Confirme ton nom et crée ton mot de passe.');
   }catch{await logout();message('Lien invalide, expiré ou fiche non autorisée. Contacte ton responsable.')}
+  return true;
  }
  $('activate').addEventListener('submit',async e=>{
   e.preventDefault();if(!activationMember||!token)return;
@@ -74,4 +79,19 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
    activationMember=null;$('activate').reset();checkPassword();await logout();message('Mot de passe enregistré. Connecte-toi avec ton adresse e-mail et ton nouveau mot de passe.');
   }catch{message('Le mot de passe n’a pas pu être enregistré. Vérifie le lien et les critères de sécurité.');$('activateSubmit').disabled=false}
  });
- startActivation();
+ async function restoreSession(){
+  try{
+   const stored=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');
+   if(!stored?.refresh_token)return;
+   const result=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:stored.refresh_token});
+   token=result.access_token;
+   const user=await request('/auth/v1/user','GET',null,token);
+   const rows=await request('/rest/v1/members?select=first_name,group_code,role,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
+   if(rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Non autorisé');
+   rememberSession(result);
+   $('memberName').textContent='Bonjour '+rows[0].first_name+' !';
+   $('memberGroup').textContent=rows[0].group_code+' · '+rows[0].role;show('verified');
+  }catch{await logout();message('Session expirée. Connecte-toi de nouveau.')}
+ }
+ (async()=>{if(!await startActivation())await restoreSession()})();
+
