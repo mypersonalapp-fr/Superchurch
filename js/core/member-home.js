@@ -65,3 +65,21 @@ $('adminOpen').onclick=async()=>{
 };
 $('adminClose').onclick=()=>{$('adminPanel').hidden=true;directory=[];$('memberList').replaceChildren()};
 $('memberSearch').oninput=renderDirectory;
+
+$('addMember').onclick=()=>{if(token&&!$('admin').hidden){$('memberCreate').hidden=false;$('addLast').focus()}};
+$('addCancel').onclick=()=>{$('memberCreate').reset();$('addStatus').textContent='';$('memberCreate').hidden=true};
+$('addLast').oninput=e=>{e.target.value=e.target.value.toLocaleUpperCase('fr-FR')};
+$('addFirst').oninput=e=>{e.target.value=e.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'')};
+$('memberCreate').addEventListener('submit',async e=>{
+ e.preventDefault();if(!token||$('admin').hidden)return;
+ const button=e.submitter;button.disabled=true;$('addStatus').textContent='Enregistrement…';
+ const data={first_name:$('addFirst').value.trim(),last_name:$('addLast').value.trim(),phone:$('addPhone').value.trim()||null,email:$('addEmail').value.trim().toLowerCase()||null,group_code:$('addGroup').value,role:$('addRole').value,can_view_stats:$('addStats').checked,can_export:$('addExport').checked};
+ try{
+  if(!data.first_name||!data.last_name)throw Error('Nom manquant');
+  await request('/rest/v1/members','POST',data,token);
+  $('memberCreate').reset();$('memberCreate').hidden=true;
+  await $('adminOpen').onclick();
+  $('adminStatus').textContent='Membre enregistré. Aucune invitation envoyée.';
+ }catch{$('addStatus').textContent='Enregistrement impossible. Vérifie les informations, les doublons et tes droits.'}
+ finally{button.disabled=false}
+});
