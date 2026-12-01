@@ -1,0 +1,24 @@
+/* Écran de connexion Superchurch — maquette jaune validée */
+body:has(.auth){min-height:100dvh;background:radial-gradient(circle at 0 0,#ffae38 0 9%,transparent 9.2%),radial-gradient(circle at 100% 4%,#42bff1 0 10%,transparent 10.2%),radial-gradient(circle at 0 85%,#ff7ac4 0 8%,transparent 8.2%),radial-gradient(circle at 100% 87%,#c9ea53 0 9%,transparent 9.2%),linear-gradient(145deg,#ffe38a,#fff9df 55%,#ffe8a0);background-attachment:fixed}
+.auth{width:100%;max-width:460px;margin:auto;padding: max(12px,env(safe-area-inset-top)) 16px 18px;box-sizing:border-box;min-height:100dvh;color:#25204d}
+.auth header{display:flex;justify-content:center;align-items:center;padding:0;background:none;position:static;gap:0}
+.auth header img{width:clamp(170px,48vw,245px);height:auto;max-height:23dvh;object-fit:contain;filter:drop-shadow(0 5px 3px #8b407a35)}
+.auth .welcome{position:relative;text-align:center;background:#fffdf8;border-radius:48% 48% 24px 24px / 35px 35px 24px 24px;padding:12px 8px 8px;margin:12px 0 0}
+.auth h1{font:700 clamp(32px,9vw,46px) Fredoka,Arial,sans-serif;color:#25204d;line-height:1.04;margin:0 0 6px}
+.auth .intro{font-size:clamp(15px,4.4vw,19px);font-weight:800;line-height:1.25;color:#64517b;margin:0}
+.auth .card{margin:0;padding:16px 8px;background:linear-gradient(#fffdf8,#fffdf8aa);border:0;box-shadow:none;border-radius:0 0 28px 28px}
+.auth label{display:block;font-weight:800;color:#51436d;margin:8px 0 5px}
+.auth .field{display:flex;align-items:center;gap:8px;border:2px solid #ad9cda;background:#fff;border-radius:40px;padding:5px 10px;box-shadow:0 3px 6px #9a72aa20}
+.auth .field:focus-within{outline:2px solid #6638a3}
+.auth .field input{border:0;background:transparent;min-width:0;flex:1;padding:10px 0;font:inherit;font-size:16px;box-shadow:none;outline:none}
+.auth .field-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:#e8dfff;color:#653099;font-size:20px}
+.auth .eye{border:0;background:transparent;color:#69528f;font-size:19px;padding:7px;cursor:pointer}
+.auth .btn{width:100%;background:linear-gradient(#159cf4,#0862c9);box-shadow:0 4px 0 #075495,0 6px 12px #825b4b30;border:3px solid white;border-radius:40px;font:700 clamp(20px,5.8vw,27px) Fredoka,Arial,sans-serif;padding:13px 10px;margin-top:18px;color:white}
+.auth .btn:disabled{opacity:.6}
+.auth .links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px 18px;margin-top:12px}
+.auth .links button{border:0;background:none;color:#7035a1;text-decoration:underline;padding:7px 0;font:800 14px Nunito,Arial,sans-serif}
+.auth .private{border:2px solid #c8b7ee;border-radius:40px;background:#f6eeff;padding:11px 15px;text-align:center;color:#30204f;font-weight:800;font-size:14px;margin:10px 8px 0}
+.auth .message{color:#663284;font-weight:700;text-align:center;margin:8px 0 0}.auth .message:empty{display:none}
+.auth [hidden]{display:none!important}.auth .back{display:block;margin:12px auto 0}
+.auth .sparkles{display:flex;justify-content:space-between;font-size:28px;line-height:1;margin:4px 12px 0}
+@media(max-height:700px){.auth header img{max-height:18dvh}.auth .welcome{margin-top:5px;padding-top:8px}.auth .card{padding-top:6px}.auth .btn{margin-top:12px}.auth .sparkles{display:none}}
