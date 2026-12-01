@@ -43,7 +43,7 @@ function renderDirectory(){
  const list=$('memberList');list.replaceChildren();
  const filtered=directory.filter(m=>[m.first_name,m.last_name,m.group_code,m.role].join(' ').toLocaleLowerCase('fr').includes(query));
  for(const m of filtered){
-  const card=document.createElement('section');card.className='card';
+  const card=document.createElement('section');card.className='card';card.dataset.group=m.group_code;
   const name=document.createElement('strong');name.textContent=[m.last_name,m.first_name].filter(Boolean).join(' ');
   const info=document.createElement('p');info.textContent=m.group_code+' · '+m.role;
   const state=document.createElement('p');state.textContent=!m.active?'Désactivé':m.auth_user_id?'Compte associé — activation à vérifier':'Non invité';
@@ -66,8 +66,8 @@ $('adminOpen').onclick=async()=>{
 $('adminClose').onclick=()=>{$('adminPanel').hidden=true;directory=[];$('memberList').replaceChildren()};
 $('memberSearch').oninput=renderDirectory;
 
-$('addMember').onclick=()=>{if(token&&!$('admin').hidden){$('memberCreate').hidden=false;$('addLast').focus()}};
-$('addCancel').onclick=()=>{$('memberCreate').reset();$('addStatus').textContent='';$('memberCreate').hidden=true};
+$('addMember').onclick=()=>{if(token&&!$('admin').hidden){$('memberCreate').hidden=false;$('memberList').hidden=true;$('addMember').hidden=true;$('addLast').focus()}};
+$('addCancel').onclick=()=>{$('memberCreate').reset();$('addStatus').textContent='';$('memberCreate').hidden=true;$('memberList').hidden=false;$('addMember').hidden=false};
 $('addLast').oninput=e=>{e.target.value=e.target.value.toLocaleUpperCase('fr-FR')};
 $('addFirst').oninput=e=>{e.target.value=e.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'')};
 $('memberCreate').addEventListener('submit',async e=>{
@@ -77,7 +77,7 @@ $('memberCreate').addEventListener('submit',async e=>{
  try{
   if(!data.first_name||!data.last_name)throw Error('Nom manquant');
   await request('/rest/v1/members','POST',data,token);
-  $('memberCreate').reset();$('memberCreate').hidden=true;
+  $('memberCreate').reset();$('memberCreate').hidden=true;$('memberList').hidden=false;$('addMember').hidden=false;
   await $('adminOpen').onclick();
   $('adminStatus').textContent='Membre enregistré. Aucune invitation envoyée.';
  }catch{$('addStatus').textContent='Enregistrement impossible. Vérifie les informations, les doublons et tes droits.'}
