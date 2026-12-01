@@ -23,7 +23,7 @@ $('login').addEventListener('submit',async e=>{
  }catch{await logout();message('Connexion impossible. Vérifie tes identifiants ou contacte ton responsable.')}
  finally{$('password').value='';button.disabled=false}
 });
-$('first').onclick=()=>show('activate');
+$('first').onclick=()=>{show('activate');message('Ouvre ton lien personnel reçu par e-mail pour activer le formulaire.')};
 $('forgot').onclick=()=>{show('reset');$('resetEmail').value=$('email').value};
 $('back').onclick=()=>show('login');
 $('logout').onclick=logout;
@@ -40,5 +40,38 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
  function checkPassword(){const p=$('newPassword').value;const rules={length:p.length>=12,upper:/[A-Z]/.test(p),lower:/[a-z]/.test(p),digit:/[0-9]/.test(p),symbol:/[^a-zA-Z0-9\s]/.test(p)};for(const el of document.querySelectorAll('[data-rule]'))el.classList.toggle('met',rules[el.dataset.rule]);const same=p.length>0&&p===$('confirmPassword').value;$('matchPassword').textContent=$('confirmPassword').value?(same?'Les mots de passe correspondent.':'Les mots de passe ne correspondent pas.') : '';$('matchPassword').classList.toggle('met',same)}
  $('newPassword').addEventListener('input',checkPassword);$('confirmPassword').addEventListener('input',checkPassword);
  for(const b of document.querySelectorAll('[data-password]'))b.onclick=()=>{const p=$(b.dataset.password),v=p.type==='password';p.type=v?'text':'password';b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-label',v?'Masquer le mot de passe':'Afficher le mot de passe')};
- $('activationBack').onclick=()=>{$('activate').reset();checkPassword();show('login')};
- $('activate').addEventListener('submit',e=>{e.preventDefault();message('Activation non disponible dans cet aperçu.')});
+ $('activationBack').onclick=async()=>{$('activate').reset();checkPassword();$('activateSubmit').disabled=true;activationMember=null;await logout()};
+
+
+ // Session d'invitation ou de récupération reçue de Supabase.
+ // Le type du lien n'accorde aucun droit : seul le compte vérifié et sa fiche font foi.
+ let activationMember=null;
+ const cleanName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ async function startActivation(){
+  const fragment=new URLSearchParams(location.hash.slice(1));
+  if(!fragment.has('access_token')&&!fragment.has('error'))return;
+  history.replaceState(null,'',location.pathname);
+  if(fragment.has('error')){message('Lien expiré ou invalide. Demande un nouveau lien.');return}
+  token=fragment.get('access_token');
+  try{
+   const user=await request('/auth/v1/user','GET',null,token);
+   if(!user.email_confirmed_at||!user.email)throw Error('Email non confirmé');
+   const rows=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active,is_admin&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
+   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Fiche non autorisée');
+   activationMember={...rows[0],email:user.email};
+   show('activate');$('activationEmail').value=user.email;$('activateSubmit').disabled=false;
+   message('Lien vérifié. Confirme ton nom et crée ton mot de passe.');
+  }catch{await logout();message('Lien invalide, expiré ou fiche non autorisée. Contacte ton responsable.')}
+ }
+ $('activate').addEventListener('submit',async e=>{
+  e.preventDefault();if(!activationMember||!token)return;
+  const p=$('newPassword').value,m=activationMember;
+  if(cleanName($('family').value)!==cleanName(m.last_name)||cleanName($('given').value)!==cleanName(m.first_name)){message('Le nom ou le prénom ne correspond pas à ta fiche. Contacte ton responsable.');return}
+  if(p.length<12||!/[A-Z]/.test(p)||!/[a-z]/.test(p)||!/[0-9]/.test(p)||! /[^a-zA-Z0-9\s]/.test(p)||p!==$('confirmPassword').value){message('Vérifie tous les critères du mot de passe et sa confirmation.');return}
+  $('activateSubmit').disabled=true;
+  try{
+   await request('/auth/v1/user','PUT',{password:p},token);
+   activationMember=null;$('activate').reset();checkPassword();await logout();message('Mot de passe enregistré. Connecte-toi avec ton adresse e-mail et ton nouveau mot de passe.');
+  }catch{message('Le mot de passe n’a pas pu être enregistré. Vérifie le lien et les critères de sécurité.');$('activateSubmit').disabled=false}
+ });
+ startActivation();
