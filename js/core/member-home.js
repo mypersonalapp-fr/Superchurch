@@ -36,3 +36,32 @@ async function load(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){$('home').hidden=true;location.reload()}});
 load();
+
+let directory=[];
+function renderDirectory(){
+ const query=$('memberSearch').value.trim().toLocaleLowerCase('fr');
+ const list=$('memberList');list.replaceChildren();
+ const filtered=directory.filter(m=>[m.first_name,m.last_name,m.group_code,m.role].join(' ').toLocaleLowerCase('fr').includes(query));
+ for(const m of filtered){
+  const card=document.createElement('section');card.className='card';
+  const name=document.createElement('strong');name.textContent=[m.last_name,m.first_name].filter(Boolean).join(' ');
+  const info=document.createElement('p');info.textContent=m.group_code+' · '+m.role;
+  const state=document.createElement('p');state.textContent=!m.active?'Désactivé':m.auth_user_id?'Compte associé — activation à vérifier':'Non invité';
+  const rights=document.createElement('p');rights.textContent='Statistiques : '+(m.can_view_stats?'oui':'non')+' · Export : '+(m.can_export?'oui':'non');
+  card.append(name,info,state,rights);list.append(card);
+ }
+ if(!filtered.length)list.textContent='Aucun membre trouvé.';
+}
+$('adminOpen').onclick=async()=>{
+ if(!token||$('admin').hidden)return;
+ $('adminPanel').hidden=false;$('adminStatus').textContent='Chargement…';
+ try{
+  const user=await request('/auth/v1/user','GET',null,token);
+  const own=await request('/rest/v1/members?select=is_admin,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
+  if(own.length!==1||!own[0].active||!own[0].is_admin)throw Error('Non autorisé');
+  directory=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active,auth_user_id,can_view_stats,can_export&order=first_name.asc','GET',null,token);
+  renderDirectory();$('adminStatus').textContent=directory.length+' membre(s) enregistré(s).';
+ }catch{$('memberList').replaceChildren();$('adminStatus').textContent='Accès indisponible ou non autorisé.'}
+};
+$('adminClose').onclick=()=>{$('adminPanel').hidden=true;directory=[];$('memberList').replaceChildren()};
+$('memberSearch').oninput=renderDirectory;
