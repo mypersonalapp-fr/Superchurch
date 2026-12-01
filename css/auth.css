@@ -22,3 +22,8 @@ body:has(.auth){min-height:100dvh;background:radial-gradient(circle at 0 0,#ffae
 .auth [hidden]{display:none!important}.auth .back{display:block;margin:12px auto 0}
 .auth .sparkles{display:flex;justify-content:space-between;font-size:28px;line-height:1;margin:4px 12px 0}
 @media(max-height:700px){.auth header img{max-height:18dvh}.auth .welcome{margin-top:5px;padding-top:8px}.auth .card{padding-top:6px}.auth .btn{margin-top:12px}.auth .sparkles{display:none}}
+
+.auth .activation-note{font-size:13px;line-height:1.45;color:#64517b;margin:8px 4px}
+.auth #activate select{width:100%;border:2px solid #ad9cda;border-radius:22px;padding:12px;background:white;color:#51436d;font:inherit}
+.auth #activate .password-rules{list-style:none;padding:10px 15px;margin:10px 0;background:#f0e4ff;border-radius:18px;font-size:13px;color:#625278}
+.auth .password-rules li{padding:3px 0}.auth .password-rules li:before{content:'○ ';font-weight:bold}.auth .password-rules li.met:before{content:'✓ '}.auth .met{color:#28703e;font-weight:800}
