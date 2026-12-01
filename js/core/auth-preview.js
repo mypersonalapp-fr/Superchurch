@@ -11,7 +11,7 @@ const message=t=>{$('message').textContent=t};
 const show=mode=>{for(const id of ['login','activate','reset','verified'])$(id).hidden=id!==mode;$('heading').textContent=mode==='activate'?'Créer mon espace':mode==='reset'?'Mot de passe oublié ?':'Bienvenue !';message('')};
 async function request(path,method='GET',body,access){
  const r=await fetch(URL_API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error('Request failed');return r.status===204?null:r.json();
+ if(!r.ok)throw Error('Request failed');const raw=await r.text();return raw?JSON.parse(raw):null;
 }
 async function logout(){const old=token;token=null;clearSession();try{if(old)await request('/auth/v1/logout','POST',{},old)}catch{}show('login');}
 $('login').addEventListener('submit',async e=>{
@@ -35,7 +35,7 @@ $('reset').addEventListener('submit',async e=>{e.preventDefault();const button=e
 
 $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('togglePassword');const visible=p.type==='password';p.type=visible?'text':'password';b.setAttribute('aria-pressed',String(visible));b.setAttribute('aria-label',visible?'Masquer le mot de passe':'Afficher le mot de passe');});
 
- // Formulaire de prévisualisation : aucune création de compte, aucun stockage des données.
+ // Validation de la saisie avant transmission des données personnelles protégées.
  const normalizeFirst=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'');
  $('family').addEventListener('input',e=>{e.target.value=e.target.value.toLocaleUpperCase('fr-FR')});
  $('given').addEventListener('input',e=>{e.target.value=normalizeFirst(e.target.value)});
@@ -62,7 +62,11 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
    if(!user.email_confirmed_at||!user.email)throw Error('Email non confirmé');
    const rows=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active,is_admin&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
    if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Fiche non autorisée');
-   activationMember={...rows[0],email:user.email};
+   activationMember={...rows[0],email:user.email,userId:user.id};
+   const personal=await request('/rest/v1/member_personal?select=user_id&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
+   activationMember.hasPersonal=personal.length===1;
+   for(const id of ['birth','secretQuestion','secretAnswer']){$(id).disabled=activationMember.hasPersonal;$(id).required=!activationMember.hasPersonal;$(id).closest(id==='secretQuestion'?'select':'.field').hidden=activationMember.hasPersonal;document.querySelector('label[for="'+id+'"]').hidden=activationMember.hasPersonal;}
+
    show('activate');$('activationEmail').value=user.email;$('activateSubmit').disabled=false;
    message('Lien vérifié. Confirme ton nom et crée ton mot de passe.');
   }catch{await logout();message('Lien invalide, expiré ou fiche non autorisée. Contacte ton responsable.')}
@@ -75,6 +79,12 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
   if(p.length<12||!/[A-Z]/.test(p)||!/[a-z]/.test(p)||!/[0-9]/.test(p)||! /[^a-zA-Z0-9\s]/.test(p)||p!==$('confirmPassword').value){message('Vérifie tous les critères du mot de passe et sa confirmation.');return}
   $('activateSubmit').disabled=true;
   try{
+   if(!m.hasPersonal){
+    const answer=$('secretAnswer').value.trim();
+    if(answer.length<3||new TextEncoder().encode(answer).length>72)throw Error('Réponse invalide');
+    await request('/rest/v1/member_personal','POST',{user_id:m.userId,birth_date:$('birth').value,question_code:$('secretQuestion').value,answer_hash:answer},token);
+    m.hasPersonal=true;
+   }
    await request('/auth/v1/user','PUT',{password:p},token);
    activationMember=null;$('activate').reset();checkPassword();await logout();message('Mot de passe enregistré. Connecte-toi avec ton adresse e-mail et ton nouveau mot de passe.');
   }catch{message('Le mot de passe n’a pas pu être enregistré. Vérifie le lien et les critères de sécurité.');$('activateSubmit').disabled=false}
