@@ -73,7 +73,7 @@ $('addFirst').oninput=e=>{e.target.value=e.target.value.normalize('NFD').replace
 $('memberCreate').addEventListener('submit',async e=>{
  e.preventDefault();if(!token||$('admin').hidden)return;
  const button=e.submitter;button.disabled=true;$('addStatus').textContent='Enregistrement…';
- const data={first_name:$('addFirst').value.trim(),last_name:$('addLast').value.trim(),phone:$('addPhone').value.trim()||null,email:$('addEmail').value.trim().toLowerCase()||null,group_code:$('addGroup').value,role:$('addRole').value,can_view_stats:$('addStats').checked,can_export:$('addExport').checked};
+ const data={first_name:$('addFirst').value.trim(),last_name:$('addLast').value.trim(),phone:$('addPhone').value.trim()||null,email:$('addEmail').value.trim().toLowerCase()||null,group_code:$('addGroup').value,role:$('addRole').value};
  try{
   if(!data.first_name||!data.last_name)throw Error('Nom manquant');
   await request('/rest/v1/members','POST',data,token);
