@@ -31,7 +31,21 @@ async function load(){
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Téléphone non renseigné';
   $('birth').textContent='Date de naissance : '+personal[0].birth_date.split('-').reverse().join('/');
-  $('admin').hidden=!m.is_admin;$('status').hidden=true;$('home').hidden=false;
+  $('admin').hidden=!m.is_admin;
+  try {
+   const rights=await request('/rest/v1/rpc/my_department_permissions','POST',{},token);
+   const labels=[];
+   if(rights?.position==='head')labels.push('Responsable du département');
+   if(rights?.position==='deputy')labels.push('Adjointe du département');
+   if(rights?.group_approval)labels.push('Première validation : '+m.group_code);
+   if(rights?.final_approval_available)labels.push('Seconde validation disponible');
+   if(rights?.position==='deputy'&&!rights.final_approval_available)labels.push('Seconde validation réservée aux congés de la responsable du département');
+   if(rights?.publish_targets?.length)labels.push('Publication : '+rights.publish_targets.map(x=>({all:'Tous',responsables:'Responsables',moniteurs:'Moniteurs',aides:'Aides'}[x]||x)).join(', '));
+   if(rights?.statistics)labels.push('Statistiques et exports');
+   $('permissionList').replaceChildren(...labels.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+   $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
+  }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
+$('status').hidden=true;$('home').hidden=false;
  }catch{await logout()}
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){$('home').hidden=true;location.reload()}});
