@@ -37,7 +37,7 @@ async function load(){
    const labels=[];
    if(rights?.position==='head')labels.push('Responsable du département');
    if(rights?.position==='deputy')labels.push('Adjointe du département');
-   if(rights?.group_approval)labels.push('Première validation : '+m.group_code);
+   if(rights?.group_approval)labels.push('Première validation : '+(rights.group_approval_targets||[]).join(', '));
    if(rights?.final_approval_available)labels.push('Seconde validation disponible');
    if(rights?.position==='deputy'&&!rights.final_approval_available)labels.push('Seconde validation réservée aux congés de la responsable du département');
    if(rights?.publish_targets?.length)labels.push('Publication : '+rights.publish_targets.map(x=>({all:'Tous',responsables:'Responsables',moniteurs:'Moniteurs',aides:'Aides'}[x]||x)).join(', '));
