@@ -53,16 +53,19 @@ window.addEventListener('pageshow',e=>{if(e.persisted){$('home').hidden=true;loc
 load();
 
 let directory=[];
-let adminMode='members';
+let adminMode='dashboard';
 const adminLabels={members:'Gestion des membres',add:'Ajouter un membre',invites:'Invitations',rights:'Autorisations',stats:'Statistiques des comptes'};
 function setAdminMode(mode){
  adminMode=mode;
- const add=mode==='add',stats=mode==='stats';
- $('memberCreate').hidden=!add;$('memberList').hidden=add;
- $('memberSearch').parentElement.hidden=add||stats;
- document.querySelector('label[for="memberSearch"]').hidden=add||stats;
+ const add=mode==='add',stats=mode==='stats',dashboard=mode==='dashboard';
+ $('adminPanel').dataset.mode=mode;
+ $('adminDashboardBack').hidden=dashboard;
+ $('adminDashboard').hidden=!dashboard;
+ $('memberCreate').hidden=!add;$('memberList').hidden=add||dashboard;
+ $('memberSearch').parentElement.hidden=add||stats||dashboard;
+ document.querySelector('label[for="memberSearch"]').hidden=add||stats||dashboard;
  $('addMember').hidden=true;
- $('adminModeHeading').textContent=adminLabels[mode];
+ $('adminModeHeading').textContent=adminLabels[mode]||'';$('adminModeHeading').hidden=dashboard;
  $('adminStatusFilter').hidden=mode!=='invites';
  for(const el of $('adminNav').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.mode===mode));
  renderDirectory();
@@ -70,7 +73,7 @@ function setAdminMode(mode){
 function renderDirectory(){
  const query=searchKey($('memberSearch').value.trim());
  const list=$('memberList');list.replaceChildren();
- if(adminMode==='add')return;
+ if(adminMode==='add'||adminMode==='dashboard')return;
  if(adminMode==='stats'){
  const counts={};for(const m of directory)counts[m.account_status]=(counts[m.account_status]||0)+1;
  for(const label of ['Actif','Activation en attente','Non invité','Adresse manquante','Désactivé']){
@@ -107,25 +110,46 @@ function renderDirectory(){
  }
  if(!filtered.length)list.textContent='Aucun membre trouvé.';
 }
-const nav=document.createElement('nav');nav.id='adminNav';nav.setAttribute('aria-label','Rubriques administrateur');nav.style.display='grid';nav.style.gap='8px';
-for(const [mode,label] of Object.entries(adminLabels)){const b=document.createElement('button');b.type='button';b.className='admin-secondary';b.dataset.mode=mode;b.textContent=label;b.onclick=()=>{$('memberSearch').value='';setAdminMode(mode)};nav.append(b)}
+const nav=document.createElement('nav');nav.id='adminNav';nav.setAttribute('aria-label','Rubriques administrateur');
+for(const [mode,label] of Object.entries(adminLabels)){const b=document.createElement('button');b.type='button';b.className='admin-secondary';b.dataset.mode=mode;const glyph=teamText('span',({members:'♟',add:'＋',invites:'✉',rights:'⛨',stats:'▥'})[mode]);glyph.className='admin-tile-icon';glyph.setAttribute('aria-hidden','true');b.append(glyph,teamText('span',label),teamText('span','›'));b.onclick=()=>{$('memberSearch').value='';setAdminMode(mode)};nav.append(b)}
 const heading=document.createElement('h3');heading.id='adminModeHeading';
 const filter=document.createElement('select');filter.id='adminStatusFilter';filter.setAttribute('aria-label','Filtrer les invitations');
 for(const label of ['','Non invité','Activation en attente','Actif','Désactivé','Adresse manquante']){const o=document.createElement('option');o.value=label;o.textContent=label||'Tous les statuts';filter.append(o)}
 filter.hidden=true;filter.onchange=renderDirectory;
-$('adminStatus').before(nav,heading,filter);
+const dashboard=document.createElement('div');dashboard.id='adminDashboard';
+const counters=document.createElement('div');counters.className='admin-counters';dashboard.append(counters);
+const quick=document.createElement('section');quick.className='admin-quick';quick.append(teamText('h3','Annuaire de l’équipe'));
+const q=document.createElement('input');q.type='search';q.placeholder='Rechercher un membre ou un groupe…';q.setAttribute('aria-label','Rechercher un membre ou un groupe');quick.append(q);
+const groups=document.createElement('div');quick.append(groups);dashboard.append(quick);
+const assign=document.createElement('section');assign.className='admin-quick';assign.append(teamText('h3','Modifier une affectation'));
+const go=teamText('button','Choisir un membre ›');go.type='button';go.className='admin-secondary';go.onclick=()=>setAdminMode('rights');assign.append(go);dashboard.append(assign);
+function renderAdminDashboard(){
+ counters.replaceChildren();
+ const data=[['♟','Membres',directory.length],['✉','Invitations',directory.filter(m=>m.account_status==='Activation en attente').length],['▱','Groupes',new Set(directory.filter(m=>m.active&&['BBZ','SK1','SK2/CK','TTF/TTG'].includes(m.group_code)).map(m=>m.group_code)).size],['⛨','Responsables',directory.filter(m=>m.active&&m.role==='Responsable').length]];
+ for(const [icon,label,n] of data){const cell=document.createElement('div');cell.append(teamText('span',icon),teamText('small',label),teamText('strong',String(n)));counters.append(cell)}
+ renderQuickGroups();
+}
+function renderQuickGroups(){
+ groups.replaceChildren();const term=searchKey(q.value);
+ const entries=term?directory.filter(m=>searchKey([m.first_name,m.last_name,m.group_code,teamLabels[m.group_code]].join(' ')).includes(term)).slice(0,12).map(m=>[niceName(m.first_name)+' '+niceName(m.last_name),niceName(m.first_name)+' '+niceName(m.last_name)]):Object.entries(teamLabels).map(([key,label])=>[label,key]);
+ for(const [label,value] of entries){const b=teamText('button',label+'  ›');b.type='button';b.onclick=()=>{$('memberSearch').value=value;setAdminMode('members')};groups.append(b)}
+}
+q.oninput=renderQuickGroups;
+$('adminStatus').before(counters,nav,dashboard,heading,filter);
+const back=teamText('button','‹ Tableau de bord');back.type='button';back.id='adminDashboardBack';back.className='admin-secondary';back.onclick=()=>setAdminMode('dashboard');nav.before(back);
+
 $('adminOpen').onclick=async()=>{
  if(!token||$('admin').hidden)return;
- $('adminPanel').hidden=false;$('adminStatus').textContent='Chargement…';
+ $('adminPanel').hidden=false;document.querySelector('.member-space').classList.add('admin-view');$('adminStatus').textContent='Chargement…';
  try{
   const user=await request('/auth/v1/user','GET',null,token);
   const own=await request('/rest/v1/members?select=is_admin,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(own.length!==1||!own[0].active||!own[0].is_admin)throw Error('Non autorisé');
   directory=await request('/rest/v1/rpc/admin_member_list','POST',{},token);
-  setAdminMode(adminMode);$('adminStatus').textContent=directory.length+' membre(s) enregistré(s).';
+  renderAdminDashboard();setAdminMode(adminMode);$('adminStatus').textContent=directory.length+' membre(s) enregistré(s).';
  }catch{$('memberList').replaceChildren();$('adminStatus').textContent='Accès indisponible ou non autorisé.'}
 };
-$('adminClose').onclick=()=>{$('adminPanel').hidden=true;directory=[];$('memberList').replaceChildren()};
+$('adminClose').onclick=()=>{$('adminPanel').hidden=true;document.querySelector('.member-space').classList.remove('admin-view');adminMode='dashboard';directory=[];counters.replaceChildren();groups.replaceChildren();$('memberList').replaceChildren()};
 $('memberSearch').oninput=renderDirectory;
 
 $('addMember').onclick=()=>{if(token&&!$('admin').hidden){$('memberCreate').hidden=false;$('memberList').hidden=true;$('addMember').hidden=true;$('addLast').focus()}};
