@@ -60,3 +60,26 @@ button.mono-avatar{width:48px;height:48px;font-size:18px;padding:0;border:3px so
 #modeChooser .mode-grid{gap:14px!important}
 #modeChooser button{min-height:min(42dvh,320px)!important;display:grid;place-content:center;font-size:clamp(17px,5vw,21px)}
 #modeChooser span{font-size:clamp(52px,16vw,72px)!important;margin-bottom:14px!important}
+
+/* v3 : accueil compact (maquette validée) */
+.app-head{position:relative}
+.app-head .mono-bell{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;align-items:center;justify-content:center;color:#63379a}
+.member-space:has(#memberArea:not([hidden])) .app-head .mono-bell{display:flex}
+.mono-bell .dot-new{top:-2px;right:-2px}
+.mono-hero{margin:4px 0;padding:10px 12px}
+.mono-hero h1{margin:0}
+.mono-hero .intro{margin:1px 0 0;font-size:12px;line-height:1.3}
+.mono-hero #group{display:block}
+.mono-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:8px 0}
+.mono-tile{grid-template-columns:1fr;justify-items:center;align-content:center;text-align:center;min-height:84px;height:84px;padding:6px;gap:5px;border-radius:20px}
+.mono-tile .ad-ico{width:auto;height:auto;display:grid;place-items:center;font-size:inherit;background:none;color:#5a2f93}
+.mono-tile strong{font-size:12px;line-height:1.15;color:#42166b}
+.mono-verse{display:grid;gap:3px;margin:10px 0;padding:10px 14px;border:2px solid #fff;border-radius:22px;background:#e6f3d6;color:#27500a}
+.mono-verse small{font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#3b6d11}
+.mono-verse p{margin:0;font-weight:700;font-size:14px;line-height:1.35}
+.mono-verse small:last-child{text-transform:none;font-size:12px;letter-spacing:0}
+.auth header.app-head{position:relative}
+.member-space:has(#memberArea:not([hidden])) header.app-head img{width:clamp(110px,30vw,140px);max-height:none}
+#nextService .svc{grid-template-columns:48px 1fr;gap:10px;margin:6px 0;padding:5px 8px;border-radius:16px}
+#nextService .svc-date{padding:3px 0;border-radius:12px}#nextService .svc-date b{font-size:19px}#nextService .svc-date small{font-size:9px}
+#nextService .svc-main strong{font-size:14px}#nextService .svc-main small{font-size:12px}
