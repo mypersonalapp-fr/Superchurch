@@ -53,3 +53,10 @@ button.mono-avatar{width:48px;height:48px;font-size:18px;padding:0;border:3px so
 .post p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .post .pill2{display:inline-block;background:#eadcfa;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:800;color:#5a2f93}
 .mono-tile.m6{background:linear-gradient(145deg,#fff,#d9efff);text-decoration:none;color:#352058}.mono-tile[hidden]{display:none!important}
+/* Choix d'espace : occupe tout l'écran, sans vide en bas */
+.member-space:has(#modeChooser:not([hidden])){min-height:100dvh;display:flex;flex-direction:column}
+#modeChooser:not([hidden]){flex:1;align-content:center;margin:0 0 12px!important;gap:18px!important}
+#modeChooser h1{text-align:center;font-size:clamp(26px,8vw,34px);margin:0}
+#modeChooser .mode-grid{gap:14px!important}
+#modeChooser button{min-height:min(42dvh,320px)!important;display:grid;place-content:center;font-size:clamp(17px,5vw,21px)}
+#modeChooser span{font-size:clamp(52px,16vw,72px)!important;margin-bottom:14px!important}
