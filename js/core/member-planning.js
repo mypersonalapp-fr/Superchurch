@@ -26,6 +26,12 @@ export async function loadMemberPlanning(request,token){
      const k=iso(new Date(month.getFullYear(),month.getMonth(),d));const r=by.get(k);
      const ab=myAbs.find(x=>k>=x.date_from&&k<=x.date_to);grid.append(el('span',String(d),(ab?(ab.status==='unjustified'?'ar':'ay'):r?(r.teacher?'t':'s'):'')+(k===today?' td':'')));}
     const lg=el('p',null,'sub');lg.style.gridColumn='1/-1';lg.textContent='Violet : de service · Rouge : de service et tu enseignes · Jaune : absence · Rouge rayé : absence injustifiée';grid.append(lg);}
+   {const hc=$('homeCal'),now=new Date();
+    if(hc&&iso(month)===iso(new Date(now.getFullYear(),now.getMonth(),1))){
+     const g=grid.cloneNode(true);g.lastElementChild?.remove();
+     const row=el('div',null,'hc-head');row.append(el('strong',title.textContent),el('small','Touche pour ouvrir'));
+     const lg=el('div',null,'hc-leg');[['v','Service'],['r','Tu enseignes'],['y','Absence']].forEach(([c,t])=>{const i=el('span',t,'hc-'+c);lg.append(i)});
+     hc.replaceChildren(row,g,lg);}}
    if(!rows.length){mine.replaceChildren(el('p','Aucun service publié pour ce mois.'));}
    else mine.replaceChildren(...rows.map(r=>{
     const d=parse(r.service_date);

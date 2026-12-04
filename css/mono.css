@@ -153,3 +153,18 @@ input,select,textarea{font-size:16px}
 #monoHome .mono-tile strong{font-size:13px}
 #monoHome .mono-verse{margin-top:auto}
 #modeSwitch{align-self:flex-start}
+
+/* Calendrier en ligne sur l'accueil */
+.app-head{padding-bottom:12px}
+.mono-hero{margin-bottom:10px}
+.home-cal{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:10px 12px;cursor:pointer}
+.hc-head{display:flex;justify-content:space-between;align-items:baseline;text-transform:capitalize;font:600 17px Fredoka,Arial,sans-serif;color:#42166b}
+.hc-head small{font:700 11px Nunito,Arial,sans-serif;color:#6b5382;text-transform:none}
+.home-cal .mono-cal{margin:0;gap:3px}
+.home-cal .mono-cal span{padding:5px 0;font-size:12px;border-radius:8px}
+.hc-leg{display:flex;gap:10px;flex-wrap:wrap;font:700 11px Nunito,Arial,sans-serif;color:#42166b}
+.hc-leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.hc-v::before{background:#eadcfa}.hc-r::before{background:#ffc9c4}.hc-y::before{background:#ffe58a}
+#monoHome .mono-tiles{grid-auto-rows:minmax(84px,auto);max-height:none}
+#monoHome .mono-tile{min-height:84px}
+#monoHome .mono-tile .ad-ico svg{width:24px;height:24px}
