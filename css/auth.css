@@ -60,3 +60,37 @@ body:has(.auth){min-height:100dvh;background:radial-gradient(circle at 0 0,#ffae
 .member-space #adminStatus,.member-space #addStatus{font-size:14px;font-weight:800;color:#63379a}
 .member-space #adminStatus:empty,.member-space #addStatus:empty{display:none}
 @media(min-width:700px){.member-space{max-width:520px}}
+
+/* Administration — référence visuelle pastel validée, 4 décembre. */
+.member-space.admin-view{max-width:760px;padding:12px 12px 24px}
+.member-space.admin-view header img{max-height:100px;width:180px}
+.member-space.admin-view #home>.welcome,.member-space.admin-view #home>.card:not(:has(#admin)),.member-space.admin-view #logout,.member-space.admin-view>.private{display:none!important}
+.member-space.admin-view #home>.card:has(#admin){background:none;border:0;box-shadow:none;padding:0;margin:0}
+.member-space.admin-view #home>.card:has(#admin)>:not(#admin),.member-space.admin-view #adminOpen{display:none!important}
+.member-space.admin-view #adminPanel{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
+.member-space.admin-view #adminPanel>.admin-heading{justify-content:center;text-align:center;margin:10px 0 16px}
+.member-space.admin-view #adminPanel>.admin-heading .admin-bubble{display:none}
+.member-space.admin-view #adminPanel>.admin-heading h3{font-size:clamp(22px,6vw,32px);color:#3e1b68}
+.member-space .admin-counters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid white;border-radius:22px;background:linear-gradient(145deg,#fffaff,#f1e8fa);box-shadow:0 4px 12px #734c7322;padding:12px 3px;margin:12px 0}
+.member-space .admin-counters>div{display:grid;justify-items:center;gap:4px;padding:3px;min-width:0;text-align:center;border-right:1px solid #d6c6e8}
+.member-space .admin-counters>div:last-child{border:0}
+.member-space .admin-counters span,.member-space .admin-tile-icon{display:grid;place-items:center;border-radius:12px;background:#e8d8fa;color:#6734a1;font-size:23px;width:36px;height:36px}
+.member-space .admin-counters small{font-weight:800;font-size:clamp(9px,2.7vw,13px);line-height:1.2;overflow-wrap:anywhere}
+.member-space .admin-counters strong{font:700 29px Fredoka,Arial,sans-serif;color:#30144f}
+.member-space #adminNav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}
+.member-space #adminNav button{grid-column:span 2;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:6px;min-width:0;min-height:91px;margin:0;padding:10px;border:2px solid white;border-radius:18px;background:linear-gradient(145deg,#fff,#eee2fa);box-shadow:0 4px 10px #8b5a7430;font-size:clamp(12px,3.3vw,16px);color:#30144f;overflow-wrap:anywhere;line-height:1.2}
+.member-space #adminNav button .admin-tile-icon{grid-column:1/-1}
+.member-space #adminNav button[data-mode="add"],.member-space #adminNav button[data-mode="stats"]{background:linear-gradient(145deg,#fff,#dceefc)}
+.member-space #adminNav button[data-mode="invites"]{background:linear-gradient(145deg,#fff,#f8e0ef)}
+.member-space #adminNav button[data-mode="rights"],.member-space #adminNav button[data-mode="stats"]{grid-column:span 3;min-height:54px;grid-template-columns:auto 1fr auto}
+.member-space #adminNav button[data-mode="rights"] .admin-tile-icon,.member-space #adminNav button[data-mode="stats"] .admin-tile-icon{grid-column:auto}
+.member-space #adminNav button[aria-pressed="true"]{outline:2px solid #9056c8}
+.member-space #adminPanel:not([data-mode="dashboard"]) #adminNav,.member-space #adminPanel:not([data-mode="dashboard"]) .admin-counters{display:none}
+.member-space .admin-quick{background:#fffcf8;border:2px solid white;border-radius:24px;padding:14px;margin:12px 0;box-shadow:0 4px 12px #8b5a7422}
+.member-space .admin-quick input,.member-space #adminPanel form input:not([type=checkbox]),.member-space #adminPanel form select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid #bca3d8;background:#faf6ff;border-radius:16px;padding:10px}
+.member-space #adminPanel .field input{width:0;border:0;background:transparent;padding:10px 0}
+.member-space .admin-quick button:not(.admin-secondary){display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e8dfed;padding:12px 6px;font:800 15px Nunito,Arial,sans-serif;color:#352058;overflow-wrap:anywhere}
+.member-space #adminPanel .btn{font-size:17px;padding:10px;margin-top:8px}
+.member-space #adminPanel details summary{cursor:pointer;padding:9px 0;font-weight:800;color:#593080}
+.member-space #adminPanel #adminClose{width:100%;margin-top:16px}
+@media(max-width:350px){.member-space #adminNav button{grid-column:span 3}.member-space #adminNav button[data-mode="stats"]{grid-column:span 6}.member-space .admin-counters{grid-template-columns:repeat(2,minmax(0,1fr))}}
