@@ -1,3 +1,4 @@
+import {loadMemberPlanning} from './member-planning.js';
 // Accueil réel isolé des données de démonstration.
 const API='https://ssjtajnqcdyfhzafllwh.supabase.co';
 const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
@@ -47,6 +48,7 @@ async function load(){
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
 $('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('home').hidden=false;}
+  loadMemberPlanning(request,token).catch(()=>{});
  }catch{await logout()}
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){$('home').hidden=true;location.reload()}});

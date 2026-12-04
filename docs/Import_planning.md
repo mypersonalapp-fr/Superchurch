@@ -12,3 +12,7 @@ Décision fonctionnelle : le fichier de décembre fourni est un exemple de test,
 - Notifications après publication réussie uniquement.
 
 État : spécification validée par la demande utilisateur ; parseur XLSX, interface de correction, contrôle serveur et publication transactionnelle restent à implémenter. Le fichier test n'est pas ajouté au dépôt.
+
+
+## Mise à jour du 4 décembre 2026 — sauvegarde du fichier source
+Décision de l'administratrice : le fichier Excel importé est conservé dans un espace privé (Supabase Storage, bucket `planning-archive`, accessible aux seules personnes pouvant publier). Il est supprimé automatiquement dès la publication du planning, et au plus tard 30 jours après l'envoi (fonction `purge-planning-archive`, appelée toutes les heures). Le planning publié (`planning_services`) reste dans le calendrier des moniteurs et n'est jamais supprimé par cette purge. Cette règle remplace « aucun upload du fichier original ». Voir `docs/sql/planning_publication.sql`.
