@@ -24,13 +24,13 @@ export async function loadMemberPlanning(request,token){
     for(let d=1;d<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();d++){
      const k=iso(new Date(month.getFullYear(),month.getMonth(),d));const r=by.get(k);
      grid.append(el('span',String(d),(r?(r.teacher?'t':'s'):'')+(k===today?' td':'')));}
-    const lg=el('p',null,'sub');lg.style.gridColumn='1/-1';lg.textContent='Rouge : tu enseignes · Violet : tu es de service';grid.append(lg);}
+    const lg=el('p',null,'sub');lg.style.gridColumn='1/-1';lg.textContent='Violet : tu es de service · Rouge : tu es de service et tu enseignes';grid.append(lg);}
    if(!rows.length){mine.replaceChildren(el('p','Aucun service publié pour ce mois.'));}
    else mine.replaceChildren(...rows.map(r=>{
     const d=parse(r.service_date);
     const c=el('div',null,r.teacher?'svc teach':'svc');
     const dt=el('div',null,'svc-date');dt.append(el('small',DAYS[d.getDay()].replace('.','')),el('b',String(d.getDate())),el('small',d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')));
-    const m=el('div',null,'svc-main');m.append(el('strong',r.teacher?'📖 Tu enseignes':'Service'),el('small',slotName(r.slot)+' · '+r.group_code+(r.section?' · '+r.section:'')));
+    const m=el('div',null,'svc-main');m.append(el('strong',slotName(r.slot)+' · '+r.group_code),el('small',(r.teacher?'📖 De service · tu enseignes':'De service')+(r.section?' · '+r.section:'')));
     c.append(dt,m);return c;
    }));
    const all=await request('/rest/v1/rpc/planning_month','POST',{p_month:start},token);
