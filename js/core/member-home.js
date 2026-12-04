@@ -62,7 +62,19 @@ function renderDirectory(){
   const info=document.createElement('p');info.textContent=m.group_code+' · '+m.role;
   const state=document.createElement('p');state.textContent=!m.active?'Désactivé':m.auth_user_id?'Compte associé — activation à vérifier':'Non invité';
   const rights=document.createElement('p');rights.textContent='Statistiques : '+(m.can_view_stats?'oui':'non')+' · Export : '+(m.can_export?'oui':'non');
-  card.append(name,info,state,rights);list.append(card);
+  card.append(name,info,state,rights);
+  const email=document.createElement('p');email.textContent=m.email||'Adresse e-mail manquante';card.append(email);
+  if(m.active&&!m.is_admin&&m.role!=='Formation'&&!m.auth_user_id&&m.email){
+   const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='✉ Envoyer une invitation';
+   const status=document.createElement('p');status.setAttribute('role','status');
+   b.onclick=async()=>{
+    if(!token||$('admin').hidden||!confirm('Envoyer une invitation à '+m.first_name+' ('+m.email+') ?'))return;
+    b.disabled=true;status.textContent='Envoi en cours…';
+    try{const response=await fetch(API+'/functions/v1/invite-member',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({member_id:m.id})});const result=await response.json();if(!response.ok){status.textContent=result.message||'Envoi impossible.';return}await $('adminOpen').onclick();$('adminStatus').textContent=result.message||'Invitation envoyée.'}
+    catch{status.textContent='Envoi non confirmé. Vérifie la connexion et actualise la liste avant de réessayer.'}finally{b.disabled=false}
+   };card.append(b,status);
+  }
+  list.append(card);
  }
  if(!filtered.length)list.textContent='Aucun membre trouvé.';
 }
@@ -73,7 +85,7 @@ $('adminOpen').onclick=async()=>{
   const user=await request('/auth/v1/user','GET',null,token);
   const own=await request('/rest/v1/members?select=is_admin,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(own.length!==1||!own[0].active||!own[0].is_admin)throw Error('Non autorisé');
-  directory=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active,auth_user_id,can_view_stats,can_export&order=first_name.asc','GET',null,token);
+  directory=await request('/rest/v1/members?select=id,first_name,last_name,group_code,role,active,auth_user_id,can_view_stats,can_export,email,is_admin&order=first_name.asc','GET',null,token);
   renderDirectory();$('adminStatus').textContent=directory.length+' membre(s) enregistré(s).';
  }catch{$('memberList').replaceChildren();$('adminStatus').textContent='Accès indisponible ou non autorisé.'}
 };
