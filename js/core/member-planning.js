@@ -17,14 +17,15 @@ export async function loadMemberPlanning(request,token){
   mine.replaceChildren(el('p','Chargement…'));full.replaceChildren();
   try{
    const rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher&service_date=gte.'+start+'&service_date=lt.'+end+'&order=service_date','GET',null,token);
+   let myAbs=[];try{const mid=document.body.dataset.memberId;if(mid)myAbs=await request('/rest/v1/absences?select=date_from,date_to,status&cancelled_at=is.null&member_id=eq.'+mid+'&date_to=gte.'+start+'&date_from=lt.'+end,'GET',null,token)}catch{}
    const grid=$('calGrid');grid.replaceChildren();
    if(grid){['L','M','M','J','V','S','D'].forEach(x=>grid.append(el('span',x,'h')));
     const lead=(month.getDay()+6)%7;for(let i=0;i<lead;i++)grid.append(el('span','','e'));
     const by=new Map(rows.map(r=>[r.service_date,r]));const today=iso(new Date());
     for(let d=1;d<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();d++){
      const k=iso(new Date(month.getFullYear(),month.getMonth(),d));const r=by.get(k);
-     grid.append(el('span',String(d),(r?(r.teacher?'t':'s'):'')+(k===today?' td':'')));}
-    const lg=el('p',null,'sub');lg.style.gridColumn='1/-1';lg.textContent='Violet : tu es de service · Rouge : tu es de service et tu enseignes';grid.append(lg);}
+     const ab=myAbs.find(x=>k>=x.date_from&&k<=x.date_to);grid.append(el('span',String(d),(ab?(ab.status==='unjustified'?'ar':'ay'):r?(r.teacher?'t':'s'):'')+(k===today?' td':'')));}
+    const lg=el('p',null,'sub');lg.style.gridColumn='1/-1';lg.textContent='Violet : de service · Rouge : de service et tu enseignes · Jaune : absence · Rouge rayé : absence injustifiée';grid.append(lg);}
    if(!rows.length){mine.replaceChildren(el('p','Aucun service publié pour ce mois.'));}
    else mine.replaceChildren(...rows.map(r=>{
     const d=parse(r.service_date);
@@ -50,6 +51,7 @@ export async function loadMemberPlanning(request,token){
  }
  $('planningPrev').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);render()};
  $('planningNext').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);render()};
+ document.addEventListener('absences:changed',()=>render());
  await render();
  loadNext(request,token);
  await loadNotifications(request,token);

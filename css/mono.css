@@ -87,3 +87,42 @@ button.mono-avatar{width:48px;height:48px;font-size:18px;padding:0;border:3px so
 #logout{display:block!important;width:auto!important;min-height:0!important;margin:18px auto 6px!important;padding:7px 16px!important;font-size:13px!important;line-height:1.2!important;border-radius:16px!important;box-shadow:0 2px 0 #1b5fb0!important}
 #home:has(#memberArea:not([hidden])) #logout{display:none!important}
 #home:has(#view-profile:not([hidden])) #logout{display:block!important}
+/* Absences */
+.mono-tile.m7{background:linear-gradient(145deg,#fff,#f1e3ff)}
+.mono-cal .ay{background:#ffe58a;color:#5c4200}
+.mono-cal .ar{background:repeating-linear-gradient(45deg,#ffc9c4,#ffc9c4 5px,#ff9b94 5px,#ff9b94 8px);color:#8f1f18}
+.abs-card{display:flex;flex-direction:column;gap:10px}
+.abs-f{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.abs-l{font:800 12px Nunito,Arial,sans-serif;color:#6b5382}
+.abs-btn{display:flex;align-items:center;min-height:50px;padding:0 14px;border:0;border-bottom:3px solid #cbb0e9;border-radius:14px 14px 4px 4px;background:#faf6ff;font:700 15px Nunito,Arial,sans-serif;color:#42166b;text-align:left;width:100%;box-shadow:none}
+.abs-two{display:flex;gap:8px}
+.abs-list{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:14px;background:#fff;border:2px solid #eadcfa}
+.abs-list button{min-height:42px;border:0;border-radius:10px;background:transparent;color:#42166b;font:800 14px Nunito,Arial,sans-serif;text-align:left;padding:0 12px;box-shadow:none}
+.abs-list button.sel{background:#63379a;color:#fff}
+.abs-cal{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:#fff;border:2px solid #eadcfa}
+.abs-nav{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize;font:600 17px Fredoka,Arial,sans-serif;color:#42166b}
+.abs-round{width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:#f0e2ff;color:#63379a;font:800 18px Nunito,Arial,sans-serif;padding:0;box-shadow:none}
+.abs-round:disabled{opacity:.4}
+.abs-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.abs-h{font:800 11px Nunito,Arial,sans-serif;color:#6b5382}
+.abs-d{height:38px;padding:0;border:0;border-radius:10px;background:#faf6ff;color:#42166b;font:800 13px Nunito,Arial,sans-serif;box-shadow:none}
+.abs-d.past{background:transparent;color:#b3a7c2}
+.abs-d.mid{background:#eadcfa}.abs-d.end{background:#63379a;color:#fff}
+.abs-d.soon:not(.past):not(.end){border:2px dashed #e5483f}.abs-d.today{outline:2px solid #63379a}
+.abs-hint{margin:0;font:700 11px/1.35 Nunito,Arial,sans-serif;color:#6b5382}
+.abs-go{min-height:48px;border:2px solid #fff;border-radius:24px;background:linear-gradient(#159cf4,#0862c9);color:#fff;font:800 15px Nunito,Arial,sans-serif;box-shadow:0 3px 0 #075495}
+.abs-go:disabled{background:#a7cdf6;box-shadow:0 3px 0 #8fb7e3}
+.abs-empty{margin:10px 0;padding:12px 14px;border-radius:22px;border:2px dashed #cbb0e9;color:#6b5382;font:700 13px/1.4 Nunito,Arial,sans-serif}
+.abs-status{display:flex;flex-direction:column;gap:3px;margin:10px 0;padding:12px 14px;border:2px solid #fff;border-radius:22px;box-shadow:0 3px 8px #734c7322;border-left:8px solid}
+.abs-status.sy{background:#ffe58a;color:#5c4200;border-left-color:#f2b600}
+.abs-status.sr{background:#ffc9c4;color:#8f1f18;border-left-color:#e5483f}
+.abs-status strong{font:600 17px Fredoka,Arial,sans-serif}.abs-status small{font-weight:700;line-height:1.35}
+.abs-htoggle{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0;border:0;background:none;box-shadow:none;font:600 17px Fredoka,Arial,sans-serif;color:#42166b}
+.abs-htoggle small{font:800 12px Nunito,Arial,sans-serif;color:#63379a}
+.abs-row{display:flex;flex-direction:column;gap:2px;padding:8px 0 8px 10px;border-top:1px solid #eadcfa;border-left:8px solid #eadcfa}
+.abs-row.ry{border-left-color:#f2b600}.abs-row.rr{border-left-color:#e5483f}.abs-row.ro{opacity:.6}
+.abs-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px}
+.abs-chip{padding:3px 10px;border-radius:12px;background:#eadcfa;font:800 11px Nunito,Arial,sans-serif;white-space:nowrap}
+.abs-row.ry .abs-chip{background:#ffe58a;color:#5c4200}.abs-row.rr .abs-chip{background:#ffc9c4;color:#8f1f18}
+.abs-row small{color:#6b5382;font-weight:700}
+.abs-cancel{align-self:flex-start;margin-top:4px;padding:5px 12px;border:2px solid #fff;border-radius:14px;background:#f0e2ff;color:#63379a;font:800 12px Nunito,Arial,sans-serif;box-shadow:none}
