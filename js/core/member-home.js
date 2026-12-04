@@ -3,7 +3,7 @@ const API='https://ssjtajnqcdyfhzafllwh.supabase.co';
 const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
 const STORE='superchurch.auth.tab.v1';
 const $=id=>document.getElementById(id);
-let token=null;
+let token=null;let adminAllowed=false;let selectedMode="member";
 const niceName=v=>String(v??'').toLocaleLowerCase('fr-FR').replace(/(^|[\s\-’'])(\p{L})/gu,(_,sep,c)=>sep+c.toLocaleUpperCase('fr-FR'));
 async function request(path,method='GET',body,access){
  const r=await fetch(API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},...(body?{body:JSON.stringify(body)}:{})});
@@ -32,7 +32,7 @@ async function load(){
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Téléphone non renseigné';
   $('birth').textContent='Date de naissance : '+personal[0].birth_date.split('-').reverse().join('/');
-  $('admin').hidden=!m.is_admin;
+  adminAllowed=m.is_admin===true;$('admin').hidden=true;
   try {
    const rights=await request('/rest/v1/rpc/my_department_permissions','POST',{},token);
    const labels=[];
@@ -46,7 +46,7 @@ async function load(){
    $('permissionList').replaceChildren(...labels.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
-$('status').hidden=true;$('home').hidden=false;
+$('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('home').hidden=false;}
  }catch{await logout()}
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){$('home').hidden=true;location.reload()}});
@@ -212,13 +212,13 @@ async function loadTeam(){
  if(generation!==teamGeneration||!token)return;
  teamRows=Array.isArray(members)?members:[];editRows=Array.isArray(editable)?editable:[];
  showTeam();$('teamMember').replaceChildren(...editRows.map(m=>{const o=teamText('option',[niceName(m.first_name),niceName(m.last_name),m.group_code].filter(Boolean).join(' · '));o.value=m.id;return o}));
- $('teamEdit').hidden=!editRows.length;selectTeamMember();
+ $('teamEdit').hidden=true;selectTeamMember();
 }
 $('teamOpen').onclick=async()=>{if(!token)return;$('teamPanel').hidden=false;$('teamSearch').value='';$('teamOpen').disabled=true;try{await loadTeam()}catch{$('teamGroups').replaceChildren();$('teamStatus').textContent='Annuaire indisponible. Reconnecte-toi si nécessaire.'}finally{$('teamOpen').disabled=false}};
 $('teamClose').onclick=()=>{teamGeneration++;teamRows=[];editRows=[];$('teamGroups').replaceChildren();$('teamMember').replaceChildren();$('teamEdit').hidden=true;$('teamPanel').hidden=true;$('teamEditStatus').textContent=''};
 $('teamSearch').oninput=showTeam;$('teamMember').onchange=selectTeamMember;
 $('teamSave').onclick=async()=>{
- if(!token||$('teamEdit').hidden)return;
+ if(!token||!adminAllowed||selectedMode!=='admin'||$('teamEdit').hidden)return;
  const m=editRows.find(x=>x.id===$('teamMember').value);if(!m)return;
  const new_group=$('teamGroup').value,new_role=$('teamRole').value;
  if(new_group===m.group_code&&new_role===m.role){$('teamEditStatus').textContent='Aucun changement.';return}
@@ -257,3 +257,6 @@ function makeAdminEditor(m,rightsOnly=false){
  save.disabled=true;try{await request('/rest/v1/rpc/admin_edit_member','POST',{target_id:m.id,changes},token);await $('adminOpen').onclick();$('adminStatus').textContent='Fiche enregistrée.'}catch{status.textContent='Modification refusée : vérifie les champs, les doublons ou la connexion.'}finally{save.disabled=false}
  };panel.append(form);return panel;
 }
+
+function chooseMode(mode){if(!adminAllowed)return;selectedMode=mode;$('modeChooser').hidden=true;$('modeSwitch').hidden=false;$('home').hidden=false;$('memberArea').hidden=mode==='admin';$('admin').hidden=mode!=='admin';if(mode==='admin'){$('adminOpen').click();}else{$('adminClose').click();}window.scrollTo(0,0)}
+$('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>chooseMode('admin');$('modeSwitch').onclick=()=>{if(!adminAllowed)return;$('adminClose').click();$('admin').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('modeChooser').hidden=false;selectedMode='member';};
