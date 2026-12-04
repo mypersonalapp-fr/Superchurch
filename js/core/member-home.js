@@ -55,16 +55,16 @@ let directory=[];
 function renderDirectory(){
  const query=$('memberSearch').value.trim().toLocaleLowerCase('fr');
  const list=$('memberList');list.replaceChildren();
- const filtered=directory.filter(m=>[m.first_name,m.last_name,m.group_code,m.role].join(' ').toLocaleLowerCase('fr').includes(query));
+ const filtered=directory.filter(m=>[m.first_name,m.last_name,m.group_code,m.role,m.account_status,m.email].join(' ').toLocaleLowerCase('fr').includes(query));
  for(const m of filtered){
   const card=document.createElement('section');card.className='card';card.dataset.group=m.group_code;
   const name=document.createElement('strong');name.textContent=[m.last_name,m.first_name].filter(Boolean).join(' ');
   const info=document.createElement('p');info.textContent=m.group_code+' · '+m.role;
-  const state=document.createElement('p');state.textContent=!m.active?'Désactivé':m.auth_user_id?'Compte associé — activation à vérifier':'Non invité';
+  const state=document.createElement('p');state.textContent=m.account_status;
   const rights=document.createElement('p');rights.textContent='Statistiques : '+(m.can_view_stats?'oui':'non')+' · Export : '+(m.can_export?'oui':'non');
   card.append(name,info,state,rights);
   const email=document.createElement('p');email.textContent=m.email||'Adresse e-mail manquante';card.append(email);
-  if(m.active&&!m.is_admin&&m.role!=='Formation'&&!m.auth_user_id&&m.email){
+  if(m.active&&!m.is_admin&&m.role!=='Formation'&&!m.linked&&m.email){
    const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='✉ Envoyer une invitation';
    const status=document.createElement('p');status.setAttribute('role','status');
    b.onclick=async()=>{
@@ -74,7 +74,7 @@ function renderDirectory(){
     catch{status.textContent='Envoi non confirmé. Vérifie la connexion et actualise la liste avant de réessayer.'}finally{b.disabled=false}
    };card.append(b,status);
   }
-  list.append(card);
+  card.append(makeAdminEditor(m));list.append(card);
  }
  if(!filtered.length)list.textContent='Aucun membre trouvé.';
 }
@@ -85,7 +85,7 @@ $('adminOpen').onclick=async()=>{
   const user=await request('/auth/v1/user','GET',null,token);
   const own=await request('/rest/v1/members?select=is_admin,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(own.length!==1||!own[0].active||!own[0].is_admin)throw Error('Non autorisé');
-  directory=await request('/rest/v1/members?select=id,first_name,last_name,group_code,role,active,auth_user_id,can_view_stats,can_export,email,is_admin&order=first_name.asc','GET',null,token);
+  directory=await request('/rest/v1/rpc/admin_member_list','POST',{},token);
   renderDirectory();$('adminStatus').textContent=directory.length+' membre(s) enregistré(s).';
  }catch{$('memberList').replaceChildren();$('adminStatus').textContent='Accès indisponible ou non autorisé.'}
 };
@@ -168,3 +168,30 @@ $('teamSave').onclick=async()=>{
  catch{$('teamEditStatus').textContent='Modification refusée ou connexion expirée.'}
  finally{selectTeamMember()}
 };
+
+function makeAdminEditor(m){
+ const panel=document.createElement('details');panel.append(teamText('summary','✎ Modifier la fiche'));
+ const form=document.createElement('form');const fields={};const add=(key,label,type,value,options)=>{
+ const l=teamText('label',label),el=document.createElement(options?'select':'input');if(options){for(const v of options){const o=teamText('option',v);o.value=v;el.append(o)}}else el.type=type;
+ if(type==='checkbox')el.checked=!!value;else el.value=value??'';
+ l.append(el);form.append(l);fields[key]=el;return el;
+ };
+ add('first_name','Prénom','text',m.first_name).required=true;
+ add('last_name','Nom','text',m.last_name);
+ add('phone','Téléphone','tel',m.phone);
+ const email=add('email','E-mail','email',m.email);email.disabled=m.linked;
+ if(m.linked)form.append(teamText('p','Adresse de connexion : procédure de changement sécurisé à venir.'));
+ if(m.birth_date)add('birth_date','Date de naissance','date',m.birth_date).required=true;
+ else form.append(teamText('p','Date de naissance : renseignée à la première connexion.'));
+ const protectedRole=m.is_admin||!!m.department_position||m.role==='Administrateur';
+ add('group_code','Groupe','text',m.group_code,['BBZ','SK1','SK2/CK','TTF/TTG','Superchurch','Formation','Administration']).disabled=protectedRole;
+ add('role','Fonction','text',m.role,['Responsable','Moniteur','Aide','Formation','Administrateur']).disabled=protectedRole;
+ add('active','Membre actif','checkbox',m.active).disabled=m.is_admin||m.role==='Administrateur';
+ const save=teamText('button','Enregistrer la fiche');save.type='submit';save.className='btn';const status=teamText('p','');status.setAttribute('role','status');form.append(save,status);
+ form.onsubmit=async e=>{e.preventDefault();if(!token||$('admin').hidden)return;
+ const changes={};for(const [k,el] of Object.entries(fields)){if(el.disabled)continue;const val=el.type==='checkbox'?el.checked:el.value.trim();if(val!==(m[k]??''))changes[k]=val}
+ if(!Object.keys(changes).length){status.textContent='Aucun changement.';return}
+ if(!confirm('Enregistrer les modifications de '+m.first_name+' ?'))return;
+ save.disabled=true;try{await request('/rest/v1/rpc/admin_edit_member','POST',{target_id:m.id,changes},token);await $('adminOpen').onclick();$('adminStatus').textContent='Fiche enregistrée.'}catch{status.textContent='Modification refusée : vérifie les champs, les doublons ou la connexion.'}finally{save.disabled=false}
+ };panel.append(form);return panel;
+}
