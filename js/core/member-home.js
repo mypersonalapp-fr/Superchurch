@@ -3,6 +3,7 @@ import {initAdmin} from './admin-space.js';
 import './mono-nav.js';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
+import {initReceived} from './mono-received.js';
 // Accueil réel isolé des données de démonstration.
 const API='https://ssjtajnqcdyfhzafllwh.supabase.co';
 const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
@@ -29,11 +30,11 @@ async function load(){
   const user=await request('/auth/v1/user','GET',null,token);
   if(!user.email_confirmed_at)throw Error('Non confirmé');
   const filter='&auth_user_id=eq.'+encodeURIComponent(user.id);
-  const rows=await request('/rest/v1/members?select=id,first_name,last_name,group_code,role,active,is_admin,can_plan,phone,email'+filter,'GET',null,token);
+  const rows=await request('/rest/v1/members?select=id,first_name,last_name,group_code,role,active,is_admin,can_plan,notify_absences,phone,email'+filter,'GET',null,token);
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Non autorisé');
   const personal=await request('/rest/v1/member_personal?select=birth_date&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(personal)||personal.length!==1){await logout();return}
-  const m=rows[0];$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+m.role;$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
+  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+m.role;$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
   $('fullName').textContent=[m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ');
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Téléphone non renseigné';
@@ -54,6 +55,7 @@ async function load(){
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});
+{const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
 $('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});
  }catch{await logout()}
@@ -61,7 +63,7 @@ $('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('
 window.addEventListener('pageshow',e=>{if(e.persisted){$('home').hidden=true;location.reload()}});
 load();
 
-let teamRows=[],editRows=[],teamGeneration=0;
+let teamRows=[],editRows=[],teamGeneration=0,myGroup=null;
 const teamLabels={Superchurch:'Direction Superchurch',BBZ:'BabyKidz',SK1:'SuperKids 1','SK2/CK':'SuperKids 2 / Champions','TTF/TTG':'TopTeens'};
 const teamColors={Superchurch:'#e8d8fb',BBZ:'#ffe59c',SK1:'#cce5ff','SK2/CK':'#d9efbf','TTF/TTG':'#f8cfe4'};
 const searchKey=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -76,10 +78,13 @@ function contactLine(parent,label,value,kind){
 function showTeam(){
  const q=searchKey($('teamSearch').value.trim()),root=$('teamGroups');root.replaceChildren();
  const filtered=teamRows.filter(m=>searchKey([m.first_name,m.last_name,m.group_code,teamLabels[m.group_code]].join(' ')).includes(q));
+ const mine=document.createElement('section'),others=document.createElement('section');mine.className=others.className='mono-card';
+ mine.append(teamText('h3','Mon groupe'));others.append(teamText('h3','Les autres groupes'));
  for(const group of [...Object.keys(teamLabels),...new Set(filtered.map(m=>m.group_code).filter(g=>!Object.hasOwn(teamLabels,g)))]){
  const members=filtered.filter(m=>m.group_code===group).sort((a,b)=>a.first_name.localeCompare(b.first_name,'fr')||String(a.last_name||'').localeCompare(String(b.last_name||''),'fr'));
  if(!members.length)continue;
- const panel=document.createElement('details');panel.className='card';panel.open=!!q;panel.style.backgroundColor=teamColors[group]||'';
+ const own=group===myGroup;
+ const panel=document.createElement('details');panel.className='card';panel.open=!!q||own;panel.style.backgroundColor=teamColors[group]||'';
  panel.append(teamText('summary',(teamLabels[group]||group)+' ('+members.length+')'));
  for(const m of members){
  const item=document.createElement('details');item.className='card';
@@ -92,8 +97,10 @@ function showTeam(){
  if(m.birth_date)item.append(teamText('p','Date de naissance : '+m.birth_date.split('-').reverse().join('/')));
  panel.append(item);
  }
- root.append(panel);
+ (own?mine:others).append(panel);
  }
+ if(mine.children.length>1)root.append(mine);
+ if(others.children.length>1)root.append(others);
  $('teamStatus').textContent=filtered.length+' membre(s) affiché(s) sur '+teamRows.length+'.';
 }
 function selectTeamMember(){const m=editRows.find(x=>x.id===$('teamMember').value);$('teamSave').disabled=!m;if(m){$('teamGroup').value=m.group_code;$('teamRole').value=m.role}}

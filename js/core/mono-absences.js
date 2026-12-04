@@ -72,13 +72,13 @@ export function initAbsences({API,KEY,getToken,memberId}){
    const bad=r.status==='unjustified';
    const row=el('div',null,'abs-row'+(r.cancelled_at?' ro':bad?' rr':' ry'));
    const top=el('div',null,'abs-top');
-   top.append(el('strong',r.kind+' · '+(r.date_from===r.date_to?short(r.date_from):short(r.date_from)+' → '+short(r.date_to))),el('span',r.cancelled_at?'Annulée':bad?'Injustifiée':'Normale','abs-chip'));
+   top.append(el('strong',r.kind+' · '+(r.date_from===r.date_to?short(r.date_from):short(r.date_from)+' → '+short(r.date_to))),el('span',r.cancelled_at?'Supprimée':bad?'Injustifiée':'Normale','abs-chip'));
    const dec=new Date(r.declared_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'});
    const lead=r.lead_days===0?'le jour même':r.lead_days===1?'la veille':r.lead_days+' jours avant';
    row.append(top,el('small','Déclarée le '+dec+' · '+lead));
-   if(!r.cancelled_at&&r.date_from>today){
-    const c=el('button','Annuler cette absence','abs-cancel');c.type='button';
-    c.onclick=async()=>{if(!confirm('Annuler cette absence ?'))return;c.disabled=true;try{await call('/rest/v1/rpc/cancel_absence','POST',{p_id:r.id});flash='Absence annulée.';document.dispatchEvent(new Event('absences:changed'));await reload()}catch(e){flash='Non annulée : '+e.message;draw()}};
+   if(!r.cancelled_at&&r.date_from>=today){
+    const c=el('button','Supprimer ma demande','abs-cancel');c.type='button';
+    c.onclick=async()=>{if(!confirm('Supprimer cette demande d\'absence ?'))return;c.disabled=true;try{await call('/rest/v1/rpc/cancel_absence','POST',{p_id:r.id});flash='Demande supprimée.';document.dispatchEvent(new Event('absences:changed'));await reload()}catch(e){flash='Non supprimée : '+e.message;draw()}};
     row.append(c);
    }
    box.append(row);

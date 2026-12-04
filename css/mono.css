@@ -126,3 +126,14 @@ button.mono-avatar{width:48px;height:48px;font-size:18px;padding:0;border:3px so
 .abs-row.ry .abs-chip{background:#ffe58a;color:#5c4200}.abs-row.rr .abs-chip{background:#ffc9c4;color:#8f1f18}
 .abs-row small{color:#6b5382;font-weight:700}
 .abs-cancel{align-self:flex-start;margin-top:4px;padding:5px 12px;border:2px solid #fff;border-radius:14px;background:#f0e2ff;color:#63379a;font:800 12px Nunito,Arial,sans-serif;box-shadow:none}
+/* Réception des absences */
+.mono-tile.m8{background:linear-gradient(145deg,#fff,#ffe0f1)}
+.recv-bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.recv-f{padding:7px 12px;border:2px solid #fff;border-radius:14px;background:#f0e2ff;color:#42166b;font:800 12px Nunito,Arial,sans-serif;box-shadow:none}
+.recv-f.on{background:#63379a;color:#fff}
+.recv{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:10px 12px 10px 14px;border:2px solid #fff;border-radius:18px;background:#fffcf8;border-left:8px solid #eadcfa;box-shadow:0 2px 6px #734c7318}
+.recv.ry{border-left-color:#f2b600}.recv.rr{border-left-color:#e5483f;background:#fff3f2}.recv.ro{opacity:.6}
+.recv.ry .abs-chip{background:#ffe58a;color:#5c4200}.recv.rr .abs-chip{background:#ffc9c4;color:#8f1f18}
+.recv-main{font:800 14px Nunito,Arial,sans-serif;color:#42166b}
+.recv small{color:#6b5382;font-weight:700}
+.recv-svc{display:flex;flex-direction:column;gap:2px;margin-top:4px;padding:8px 10px;border-radius:12px;background:#f0e2ff;font:700 12px Nunito,Arial,sans-serif;color:#42166b}
