@@ -97,3 +97,62 @@ $('memberCreate').addEventListener('submit',async e=>{
  }catch{$('addStatus').textContent='Enregistrement impossible. Vérifie les informations, les doublons et tes droits.'}
  finally{button.disabled=false}
 });
+
+let teamRows=[],editRows=[],teamGeneration=0;
+const teamLabels={Superchurch:'Direction Superchurch',BBZ:'BabyKidz',SK1:'SuperKids 1','SK2/CK':'SuperKids 2 / Champions','TTF/TTG':'TopTeens'};
+const teamColors={Superchurch:'#e8d8fb',BBZ:'#ffe59c',SK1:'#cce5ff','SK2/CK':'#d9efbf','TTF/TTG':'#f8cfe4'};
+const searchKey=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function teamText(tag,value){const el=document.createElement(tag);el.textContent=value;return el}
+function contactLine(parent,label,value,kind){
+ const p=teamText('p',label+' : ');
+ if(value&&kind==='phone'&&/^\+?[0-9 ()-]{6,30}$/.test(value)){const a=teamText('a',value);a.href='tel:'+value.replace(/[^+0-9]/g,'');p.append(a,document.createTextNode(' · '));const sms=teamText('a','SMS');sms.href='sms:'+value.replace(/[^+0-9]/g,'');p.append(sms)}
+ else if(value&&kind==='email'&&/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(value)){const a=teamText('a',value);a.href='mailto:'+value;p.append(a)}
+ else p.append(document.createTextNode(value||'Non renseigné'));
+ parent.append(p);
+}
+function showTeam(){
+ const q=searchKey($('teamSearch').value.trim()),root=$('teamGroups');root.replaceChildren();
+ const filtered=teamRows.filter(m=>searchKey([m.first_name,m.last_name,m.group_code,teamLabels[m.group_code]].join(' ')).includes(q));
+ for(const group of [...Object.keys(teamLabels),...new Set(filtered.map(m=>m.group_code).filter(g=>!Object.hasOwn(teamLabels,g)))]){
+ const members=filtered.filter(m=>m.group_code===group).sort((a,b)=>a.first_name.localeCompare(b.first_name,'fr')||String(a.last_name||'').localeCompare(String(b.last_name||''),'fr'));
+ if(!members.length)continue;
+ const panel=document.createElement('details');panel.className='card';panel.open=!!q;panel.style.backgroundColor=teamColors[group]||'';
+ panel.append(teamText('summary',(teamLabels[group]||group)+' ('+members.length+')'));
+ for(const m of members){
+ const item=document.createElement('details');item.className='card';
+ const summary=document.createElement('summary');const name=[m.first_name,m.last_name].filter(Boolean).join(' ');
+ if(m.role_marker==='Responsable'){summary.append(teamText('strong','👩‍⚖️ '+name))}else summary.textContent=(m.role_marker==='Aide'?'🟣 ':'')+name;
+ item.append(summary,teamText('p','Groupe : '+(teamLabels[group]||group)));
+ if(m.department_position==='head')item.append(teamText('p','Responsable du département'));
+ if(m.department_position==='deputy')item.append(teamText('p','Adjointe du département'));
+ contactLine(item,'Téléphone',m.phone,'phone');contactLine(item,'E-mail',m.email,'email');
+ if(m.birth_date)item.append(teamText('p','Date de naissance : '+m.birth_date.split('-').reverse().join('/')));
+ panel.append(item);
+ }
+ root.append(panel);
+ }
+ $('teamStatus').textContent=filtered.length+' membre(s) affiché(s) sur '+teamRows.length+'.';
+}
+function selectTeamMember(){const m=editRows.find(x=>x.id===$('teamMember').value);$('teamSave').disabled=!m;if(m){$('teamGroup').value=m.group_code;$('teamRole').value=m.role}}
+async function loadTeam(){
+ const generation=++teamGeneration;$('teamStatus').textContent='Chargement…';$('teamEdit').hidden=true;
+ const [members,editable]=await Promise.all([request('/rest/v1/rpc/team_directory','POST',{},token),request('/rest/v1/rpc/editable_team_assignments','POST',{},token)]);
+ if(generation!==teamGeneration||!token)return;
+ teamRows=Array.isArray(members)?members:[];editRows=Array.isArray(editable)?editable:[];
+ showTeam();$('teamMember').replaceChildren(...editRows.map(m=>{const o=teamText('option',[m.first_name,m.last_name,m.group_code].filter(Boolean).join(' · '));o.value=m.id;return o}));
+ $('teamEdit').hidden=!editRows.length;selectTeamMember();
+}
+$('teamOpen').onclick=async()=>{if(!token)return;$('teamPanel').hidden=false;$('teamSearch').value='';$('teamOpen').disabled=true;try{await loadTeam()}catch{$('teamGroups').replaceChildren();$('teamStatus').textContent='Annuaire indisponible. Reconnecte-toi si nécessaire.'}finally{$('teamOpen').disabled=false}};
+$('teamClose').onclick=()=>{teamGeneration++;teamRows=[];editRows=[];$('teamGroups').replaceChildren();$('teamMember').replaceChildren();$('teamEdit').hidden=true;$('teamPanel').hidden=true;$('teamEditStatus').textContent=''};
+$('teamSearch').oninput=showTeam;$('teamMember').onchange=selectTeamMember;
+$('teamSave').onclick=async()=>{
+ if(!token||$('teamEdit').hidden)return;
+ const m=editRows.find(x=>x.id===$('teamMember').value);if(!m)return;
+ const new_group=$('teamGroup').value,new_role=$('teamRole').value;
+ if(new_group===m.group_code&&new_role===m.role){$('teamEditStatus').textContent='Aucun changement.';return}
+ if(!confirm('Enregistrer la nouvelle affectation de '+m.first_name+' ?'))return;
+ $('teamSave').disabled=true;
+ try{await request('/rest/v1/rpc/change_team_assignment','POST',{target_id:m.id,new_group,new_role},token);$('teamEditStatus').textContent='Modification enregistrée.';await loadTeam()}
+ catch{$('teamEditStatus').textContent='Modification refusée ou connexion expirée.'}
+ finally{selectTeamMember()}
+};
