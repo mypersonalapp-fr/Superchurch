@@ -2,7 +2,7 @@
 (()=>{'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels=['BABIES','SK1','SK2','CHAMPIONS','TOPTEENS'],groups=['BBZ','SK1','SK2/CK','SK2/CK','TTF/TTG'],icons=['🧸','🚀','⭐','🏆','🎯'],colors=['#ffe59c','#cce5ff','#d9efbf','#d9efbf','#f8cfe4'];
 const demo=[['Esther','Lina','Noé'],['Julie','Sarah','Eva'],['Paul','Anna','Luc'],['Rose','Élie','Simon']].flatMap((a,i)=>a.map((name,j)=>({id:'demo-'+i+'-'+j,name,group:['BBZ','SK1','SK2/CK','TTF/TTG'][i],role:['Responsable','Moniteur','Aide'][j]})));
-let people=demo,teams={},raw={},merges={},extra=[],imported=false,month='2026-12',day='',monthly=innerWidth>=900,active=null,notifs=[],pending=null;
+let serverDirectory=[],accessToken=null; let people=demo,teams={},raw={},merges={},extra=[],imported=false,month='2026-12',day='',monthly=innerWidth>=900,active=null,notifs=[],pending=null;
 const person=id=>people.find(p=>p.id===id),key=(d,p,r)=>d+'|'+p+'|'+r,fmt=d=>d.slice(8)+'/'+d.slice(5,7),team=k=>teams[k]||[];
 function dates(){let [y,m]=month.split('-').map(Number),a=[];for(let i=1;i<=new Date(y,m,0).getDate();i++)if(new Date(y,m-1,i).getDay()===0)a.push(month+'-'+String(i).padStart(2,'0'));return [...new Set([...a,...extra])].sort()}
 function span(d,p,r){if(imported){for(let j=0;j<r;j++)if(j+(merges[key(d,p,j)]||1)>r)return 0;return merges[key(d,p,r)]||1}if(!p)return 1;return r===0||r===2?2:r===1||r===3?0:1}
@@ -25,8 +25,42 @@ function categories(){if(!active)return;let [d,p,r]=active.split('|'),allowed=ne
  $('addDate').onclick=()=>{let d=$('extra').value;if(d&&!dates().includes(d)){extra.push(d);dirty();render()}};
  $('manual').onclick=()=>$('importPanel').hidden=true;$('importButton').onclick=()=>$('importPanel').hidden=false;
  $('readFile').onclick=async()=>{let b=$('readFile');b.disabled=true;$('preview').textContent='Lecture locale…';try{pending=await window.readPlanningWorkbook($('file').files[0]);$('preview').innerHTML='<p>'+pending.people.filter(p=>p.role!=='Formation').length+' membres · '+pending.dates.length+' dates · '+Object.keys(pending.raw).length+' cellules remplies. Les correspondances et couleurs doivent être vérifiées.</p><button id="applyImport">Remplacer le brouillon par cet import</button>';$('applyImport').onclick=()=>{people=pending.people;teams=pending.teams;raw=pending.raw;merges=pending.merges;extra=pending.dates;month=pending.month;imported=true;$('month').value=month;$('verse').textContent=pending.verse;pending=null;$('preview').textContent='Import chargé en mémoire. Aucun fichier transmis.';$('importPanel').hidden=true;dirty();render()}}catch(e){$('preview').textContent='Import impossible : '+e.message}finally{b.disabled=false}};
- $('save').onclick=()=>{if(imported){$('feedback').textContent='Brouillon importé conservé dans cette session uniquement (données privées).';return}try{localStorage.setItem('sc-planning-carnet-demo-v2',JSON.stringify({month,teams,extra}));$('feedback').textContent='Brouillon fictif enregistré sur cet appareil.'}catch{$('feedback').textContent='Stockage local indisponible.'}};
- $('publish').onclick=()=>{if($('publish').disabled)return;notifs=Object.entries(teams).flatMap(([k,a])=>a.filter(x=>x.teacher).map(x=>person(x.id)?.name+' — Enseignement '+fmt(k.split('|')[0])+' · '+labels[+k.split('|')[2]]+' · '+(+k.split('|')[1]?'Après-midi':'Matin')));$('state').textContent='Publié (simulation)';$('feedback').textContent=notifs.length+' notification(s) simulée(s). Aucune publication réelle.'};
+ async function connectPlanning(){
+ const saved=JSON.parse(sessionStorage.getItem('superchurch.auth.tab.v1')||'null');
+ if(!saved?.refresh_token)throw Error('Connecte-toi depuis Mon espace.');
+ const session=await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:saved.refresh_token});
+ sessionStorage.setItem('superchurch.auth.tab.v1',JSON.stringify({refresh_token:session.refresh_token}));
+ accessToken=session.access_token;
+ serverDirectory=await api('/rest/v1/rpc/planning_import_directory',{});
+ if(!serverDirectory.length)throw Error('Annuaire indisponible ou droits insuffisants.');
+ }
+ async function api(path,body){
+ const res=await fetch('https://ssjtajnqcdyfhzafllwh.supabase.co'+path,{method:'POST',headers:{apikey:'sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA','Content-Type':'application/json',...(accessToken?{Authorization:'Bearer '+accessToken}:{})},body:JSON.stringify(body)});
+ if(!res.ok)throw Error('Requête refusée ('+res.status+').');
+ const text=await res.text();return text?JSON.parse(text):null;
+ }
+ const normalized=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ');
+ async function saveReal(){
+ if(!imported)throw Error('Importe un fichier Excel réel.');
+ if(conflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie toutes les cellules et les doublons.');
+ await connectPlanning();
+ let assignments=[];
+ for(const [k,a] of Object.entries(teams)){
+ const [date,p,r]=k.split('|');const section=labels.slice(+r,+r+span(date,+p,+r)).join('/');
+ for(const x of a){
+ const m=person(x.id); if(!m)throw Error('Membre introuvable.');
+ const matches=serverDirectory.filter(v=>normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last)&&v.group_code===m.group&&v.role===m.role);
+ if(matches.length!==1)throw Error('Fiche absente ou ambiguë : '+m.name+' '+(m.last||''));
+ if(x.training)throw Error('Les affectations Formation nécessitent une règle serveur dédiée.');
+ assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!!x.teacher});
+ }
+ }
+ if(!assignments.length)throw Error('Aucune affectation à enregistrer.');
+ await api('/rest/v1/planning_imports',{month_start:month+'-01',assignments});
+ $('state').textContent='Brouillon serveur';$('feedback').textContent=assignments.length+' affectation(s) enregistrée(s). Aucune publication.';
+ }
+ $('save').onclick=()=>{if(imported){$('save').disabled=true;saveReal().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{$('save').disabled=false});return}try{localStorage.setItem('sc-planning-carnet-demo-v2',JSON.stringify({month,teams,extra}));$('feedback').textContent='Brouillon fictif enregistré sur cet appareil.'}catch{$('feedback').textContent='Stockage local indisponible.'}};
+ $('publish').onclick=()=>{if($('publish').disabled)return;if(imported){$('feedback').textContent='Publication réelle verrouillée : enregistrer le brouillon serveur.';return}notifs=Object.entries(teams).flatMap(([k,a])=>a.filter(x=>x.teacher).map(x=>person(x.id)?.name+' — Enseignement '+fmt(k.split('|')[0])+' · '+labels[+k.split('|')[2]]+' · '+(+k.split('|')[1]?'Après-midi':'Matin')));$('state').textContent='Publié (simulation)';$('feedback').textContent=notifs.length+' notification(s) simulée(s). Aucune publication réelle.'};
  $('bell').onclick=()=>{$('notificationList').innerHTML=notifs.map(n=>'<p>'+esc(n)+'</p>').join('')||'<p>Aucune notification simulée.</p>';$('notifications').showModal()};$('closeNotifications').onclick=()=>$('notifications').close();
  try{let s=JSON.parse(localStorage.getItem('sc-planning-carnet-demo-v2')||'null');if(s&&typeof s.month==='string'){month=s.month;teams=s.teams||{};extra=s.extra||[];$('month').value=month}}catch{}render();
 })();
