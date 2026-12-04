@@ -36,8 +36,8 @@ $('reset').addEventListener('submit',async e=>{e.preventDefault();const button=e
 $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('togglePassword');const visible=p.type==='password';p.type=visible?'text':'password';b.setAttribute('aria-pressed',String(visible));b.setAttribute('aria-label',visible?'Masquer le mot de passe':'Afficher le mot de passe');});
 
  // Validation de la saisie avant transmission des données personnelles protégées.
- const normalizeFirst=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'');
- $('family').addEventListener('input',e=>{e.target.value=e.target.value.toLocaleUpperCase('fr-FR')});
+ const normalizeFirst=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr-FR').replace(/[^a-z '\-]/g,'').replace(/^[a-z]/,c=>c.toUpperCase());
+ $('family').addEventListener('input',e=>{e.target.value=normalizeFirst(e.target.value)});
  $('given').addEventListener('input',e=>{e.target.value=normalizeFirst(e.target.value)});
  const today=new Date();$('birth').max=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
  function checkPassword(){const p=$('newPassword').value;const rules={length:p.length>=12,upper:/[A-Z]/.test(p),lower:/[a-z]/.test(p),digit:/[0-9]/.test(p),symbol:/[^a-zA-Z0-9\s]/.test(p)};for(const el of document.querySelectorAll('[data-rule]'))el.classList.toggle('met',rules[el.dataset.rule]);const same=p.length>0&&p===$('confirmPassword').value;$('matchPassword').textContent=$('confirmPassword').value?(same?'Les mots de passe correspondent.':'Les mots de passe ne correspondent pas.') : '';$('matchPassword').classList.toggle('met',same)}
