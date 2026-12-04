@@ -83,3 +83,7 @@ button.mono-avatar{width:48px;height:48px;font-size:18px;padding:0;border:3px so
 #nextService .svc{grid-template-columns:48px 1fr;gap:10px;margin:6px 0;padding:5px 8px;border-radius:16px}
 #nextService .svc-date{padding:3px 0;border-radius:12px}#nextService .svc-date b{font-size:19px}#nextService .svc-date small{font-size:9px}
 #nextService .svc-main strong{font-size:14px}#nextService .svc-main small{font-size:12px}
+/* Déconnexion : petite, uniquement dans le profil (et l'administration) */
+#logout{display:block!important;width:auto!important;min-height:0!important;margin:18px auto 6px!important;padding:7px 16px!important;font-size:13px!important;line-height:1.2!important;border-radius:16px!important;box-shadow:0 2px 0 #1b5fb0!important}
+#home:has(#memberArea:not([hidden])) #logout{display:none!important}
+#home:has(#view-profile:not([hidden])) #logout{display:block!important}
