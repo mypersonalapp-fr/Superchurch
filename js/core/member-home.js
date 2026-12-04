@@ -122,7 +122,7 @@ $('adminOpen').onclick=async()=>{
   const own=await request('/rest/v1/members?select=is_admin,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(own.length!==1||!own[0].active||!own[0].is_admin)throw Error('Non autorisé');
   directory=await request('/rest/v1/rpc/admin_member_list','POST',{},token);
-  setAdminMode(adminMode);$('adminStatus').textContent=directory.length+' membre(s) enregistré(s).';
+  setAdminMode(adminMode);$('adminStatus').textContent=directory.length+' membre(s) enregistré(s).'; const counts={adMembers:directory.length,adInvites:directory.filter(m=>m.account_status==='Activation en attente').length,adRoles:directory.filter(m=>m.active&&m.role==='Responsable').length};for(const [id,value] of Object.entries(counts)){if($(id))$(id).textContent=String(value)}
  }catch{$('memberList').replaceChildren();$('adminStatus').textContent='Accès indisponible ou non autorisé.'}
 };
 $('adminClose').onclick=()=>{$('adminPanel').hidden=true;directory=[];$('memberList').replaceChildren()};
