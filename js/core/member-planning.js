@@ -19,10 +19,11 @@ export async function loadMemberPlanning(request,token){
    const rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher&service_date=gte.'+start+'&service_date=lt.'+end+'&order=service_date','GET',null,token);
    if(!rows.length){mine.replaceChildren(el('p','Aucun service publié pour ce mois.'));}
    else mine.replaceChildren(...rows.map(r=>{
-    const p=el('p',null,r.teacher?'service-teacher':'service');
-    p.append(el('strong',label(r.service_date)),document.createTextNode(' · '+slotName(r.slot)+' · '+r.group_code+' ('+r.section+')'));
-    if(r.teacher)p.append(el('span',' 📖 Tu enseignes','teacher-flag'));
-    return p;
+    const d=parse(r.service_date);
+    const c=el('div',null,r.teacher?'svc teach':'svc');
+    const dt=el('div',null,'svc-date');dt.append(el('small',DAYS[d.getDay()].replace('.','')),el('b',String(d.getDate())),el('small',d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')));
+    const m=el('div',null,'svc-main');m.append(el('strong',r.teacher?'📖 Tu enseignes':'Service'),el('small',slotName(r.slot)+' · '+r.group_code+(r.section?' · '+r.section:'')));
+    c.append(dt,m);return c;
    }));
    const all=await request('/rest/v1/rpc/planning_month','POST',{p_month:start},token);
    const byDate=new Map();
@@ -42,6 +43,7 @@ export async function loadMemberPlanning(request,token){
  $('planningPrev').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);render()};
  $('planningNext').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);render()};
  await render();
+ loadNext(request,token);
  await loadNotifications(request,token);
 }
 
@@ -52,11 +54,14 @@ async function loadNotifications(request,token){
   const unread=rows.filter(r=>!r.read_at);
   list.replaceChildren(...(rows.length?rows.map(r=>{
    const p=el('p',null,r.read_at?'notif':'notif unread');
-   p.append(el('strong',(r.read_at?'':'● ')+r.title),el('br'),document.createTextNode(r.body));return p;
+   p.append(el('strong',(r.read_at?'':'● ')+r.title),document.createTextNode(r.body),el('small',new Date(r.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})));return p;
   }):[el('p','Aucune notification.')]));
   banner.hidden=!unread.length;
   banner.textContent=unread.length?'🔔 '+unread.length+' nouvelle'+(unread.length>1?'s':'')+' notification'+(unread.length>1?'s':'')+' — touche pour voir':'';
-  banner.onclick=()=>$('notifCard').scrollIntoView({behavior:'smooth'});
+  banner.onclick=()=>document.querySelector('[data-open=notifs]').click();
+  const nc=$('notifCount'),tile=document.querySelector('[data-open=notifs]');tile.querySelector('.dot-new')?.remove();
+  nc.textContent=unread.length?unread.length+' nouvelle'+(unread.length>1?'s':''):'Aucune nouvelle';
+  if(unread.length){const b=el('span',String(unread.length),'dot-new');tile.append(b)}
   mark.hidden=!unread.length;
   mark.onclick=async()=>{
    mark.disabled=true;
@@ -64,4 +69,15 @@ async function loadNotifications(request,token){
    mark.disabled=false;
   };
  }catch{list.replaceChildren(el('p','Notifications indisponibles pour le moment.'))}
+}
+
+async function loadNext(request,token){
+ const box=$('nextService');if(!box)return;
+ try{
+  const rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher&service_date=gte.'+iso(new Date())+'&order=service_date&limit=1','GET',null,token);
+  box.className='mono-next';
+  if(!rows.length){box.replaceChildren(el('small','Prochain service'),el('strong','Aucun service à venir'));return}
+  const r=rows[0];if(r.teacher)box.classList.add('teach');
+  box.replaceChildren(el('small','Prochain service'),el('strong',label(r.service_date)+' · '+slotName(r.slot)),el('span',r.group_code+(r.section?' · '+r.section:'')+(r.teacher?' · 📖 Tu enseignes':'')));
+ }catch{box.replaceChildren(el('small','Prochain service'),el('strong','Indisponible'))}
 }
