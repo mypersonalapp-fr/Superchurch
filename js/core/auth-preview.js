@@ -26,7 +26,7 @@ $('login').addEventListener('submit',async e=>{
  }catch{await logout();message('Connexion impossible. Vérifie tes identifiants ou contacte ton responsable.')}
  finally{$('password').value='';button.disabled=false}
 });
-$('first').onclick=()=>{show('activate');$('activationEmail').readOnly=false;$('activationEmail').value=$('email').value.trim();message('Renseigne ton adresse e-mail. Pour valider ton inscription, ouvre ensuite ton lien personnel reçu par e-mail.')};
+$('first').onclick=()=>{show('login');message('Pour créer ton espace, ouvre le lien personnel de ton invitation depuis ton e-mail. Si le lien est expiré ou ne fonctionne pas, demande une relance à ton administratrice.');};
 $('forgot').onclick=()=>{show('reset');$('resetEmail').value=$('email').value};
 $('back').onclick=()=>show('login');
 $('logout').onclick=logout;
@@ -52,12 +52,13 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
  const cleanName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
  async function startActivation(){
   const fragment=new URLSearchParams(location.hash.slice(1));
-  if(!fragment.has('access_token')&&!fragment.has('error'))return false;
+  const params=new URLSearchParams(location.search);const hash=params.get('token_hash');const type=params.get('type');if(!fragment.has('access_token')&&!fragment.has('error')&&!(hash&&['invite','recovery','email'].includes(type)))return false;
   clearSession();
   history.replaceState(null,'',location.pathname);
   if(fragment.has('error')){message('Lien expiré ou invalide. Demande un nouveau lien.');return true}
   token=fragment.get('access_token');
   try{
+   if(!token&&hash){const verified=await request('/auth/v1/verify','POST',{token_hash:hash,type});token=verified.access_token;}
    const user=await request('/auth/v1/user','GET',null,token);
    if(!user.email_confirmed_at||!user.email)throw Error('Email non confirmé');
    const rows=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active,is_admin&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
