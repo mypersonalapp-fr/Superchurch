@@ -1,6 +1,7 @@
 import {loadMemberPlanning} from './member-planning.js';
 import {initAdmin} from './admin-space.js';
 import './mono-nav.js';
+import {initPosts} from './mono-posts.js';
 // Accueil réel isolé des données de démonstration.
 const API='https://ssjtajnqcdyfhzafllwh.supabase.co';
 const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
@@ -36,9 +37,9 @@ async function load(){
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Téléphone non renseigné';
   $('birth').textContent='Date de naissance : '+personal[0].birth_date.split('-').reverse().join('/');
-  adminAllowed=m.is_admin===true;$('admin').hidden=true;
+  adminAllowed=m.is_admin===true;$('admin').hidden=true;let position=null;
   try {
-   const rights=await request('/rest/v1/rpc/my_department_permissions','POST',{},token);
+   const rights=await request('/rest/v1/rpc/my_department_permissions','POST',{},token);position=rights?.position||null;
    const labels=[];
    if(rights?.position==='head')labels.push('Responsable du département');
    if(rights?.position==='deputy')labels.push('Adjointe du département');
@@ -50,6 +51,7 @@ async function load(){
    $('permissionList').replaceChildren(...labels.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
+{const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'})}
 $('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});
  }catch{await logout()}

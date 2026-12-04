@@ -31,3 +31,24 @@
 .notif{margin:8px 0;padding:10px 12px;border-radius:16px;background:#fffcf8;border:2px solid #fff;box-shadow:0 2px 6px #734c7318}.notif.unread{background:linear-gradient(135deg,#fff7dd,#ffe9a8)}
 .notif strong{display:block}.notif small{color:#6b5382;font-weight:700}
 #notifBanner[data-hold="1"]{display:none!important}
+/* v2 : avatar = profil, cloche discrète */
+.mono-hero{grid-template-columns:auto 1fr auto;padding:10px 12px;border-radius:22px}
+.mono-hero h1{font-size:clamp(20px,5.8vw,26px)}
+button.mono-avatar{width:48px;height:48px;font-size:18px;padding:0;border:3px solid #fff;cursor:pointer}
+.mono-bell{position:relative;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:#fff;padding:0;font-size:18px;box-shadow:0 2px 6px #734c7322}
+.mono-bell .dot-new{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5483f;color:#fff;font:800 11px/18px Nunito,Arial,sans-serif;padding:0 4px}
+#notifBanner{display:none!important}
+.mono-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mono-tile{min-height:78px;padding:10px;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+.mono-tile.m5{background:linear-gradient(145deg,#fff,#e6f3d6)}.mono-tile .ad-ico{width:34px;height:34px;font-size:18px}
+#nextService.mono-card{margin-top:4px}#nextService h3{font:600 17px Fredoka,Arial,sans-serif;margin:0 0 4px}
+.mono-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 10px;text-align:center}
+.mono-cal span{padding:7px 0;border-radius:10px;font-size:13px;font-weight:800;background:#fffcf8}
+.mono-cal .h{background:none;color:#6b5382;font-size:11px;padding:2px 0}.mono-cal .e{background:none}
+.mono-cal .t{background:#ffc9c4;color:#8f1f18}.mono-cal .s{background:#eadcfa;color:#42166b}
+.mono-cal .td{outline:2px solid #63379a}
+.mono-form{margin:10px 0}.mono-form .wide{grid-column:1/-1}.mono-form textarea{resize:vertical;font-family:inherit}
+.post{background:#fffcf8;border:2px solid #fff;border-radius:18px;padding:10px 12px;margin:8px 0;box-shadow:0 2px 6px #734c7318}
+.post h3{margin:0 0 2px;font:600 16px Fredoka,Arial,sans-serif;color:#42166b}.post small{color:#6b5382;font-weight:800;display:block;margin-bottom:6px}
+.post p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.post .pill2{display:inline-block;background:#eadcfa;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:800;color:#5a2f93}

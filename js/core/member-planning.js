@@ -17,6 +17,14 @@ export async function loadMemberPlanning(request,token){
   mine.replaceChildren(el('p','Chargement…'));full.replaceChildren();
   try{
    const rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher&service_date=gte.'+start+'&service_date=lt.'+end+'&order=service_date','GET',null,token);
+   const grid=$('calGrid');grid.replaceChildren();
+   if(grid){['L','M','M','J','V','S','D'].forEach(x=>grid.append(el('span',x,'h')));
+    const lead=(month.getDay()+6)%7;for(let i=0;i<lead;i++)grid.append(el('span','','e'));
+    const by=new Map(rows.map(r=>[r.service_date,r]));const today=iso(new Date());
+    for(let d=1;d<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();d++){
+     const k=iso(new Date(month.getFullYear(),month.getMonth(),d));const r=by.get(k);
+     grid.append(el('span',String(d),(r?(r.teacher?'t':'s'):'')+(k===today?' td':'')));}
+    const lg=el('p',null,'sub');lg.style.gridColumn='1/-1';lg.textContent='Rouge : tu enseignes · Violet : tu es de service';grid.append(lg);}
    if(!rows.length){mine.replaceChildren(el('p','Aucun service publié pour ce mois.'));}
    else mine.replaceChildren(...rows.map(r=>{
     const d=parse(r.service_date);
@@ -74,10 +82,12 @@ async function loadNotifications(request,token){
 async function loadNext(request,token){
  const box=$('nextService');if(!box)return;
  try{
-  const rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher&service_date=gte.'+iso(new Date())+'&order=service_date&limit=1','GET',null,token);
-  box.className='mono-next';
-  if(!rows.length){box.replaceChildren(el('small','Prochain service'),el('strong','Aucun service à venir'));return}
-  const r=rows[0];if(r.teacher)box.classList.add('teach');
-  box.replaceChildren(el('small','Prochain service'),el('strong',label(r.service_date)+' · '+slotName(r.slot)),el('span',r.group_code+(r.section?' · '+r.section:'')+(r.teacher?' · 📖 Tu enseignes':'')));
- }catch{box.replaceChildren(el('small','Prochain service'),el('strong','Indisponible'))}
+  const rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher&service_date=gte.'+iso(new Date())+'&order=service_date&limit=3','GET',null,token);
+  box.replaceChildren(el('h3','À venir'));
+  if(!rows.length){box.append(el('p','Aucun service à venir.'));return}
+  rows.forEach(r=>{const d=parse(r.service_date);const c=el('div',null,r.teacher?'svc teach':'svc');
+   const dt=el('div',null,'svc-date');dt.append(el('small',DAYS[d.getDay()].replace('.','')),el('b',String(d.getDate())),el('small',d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')));
+   const m=el('div',null,'svc-main');m.append(el('strong',slotName(r.slot)+' · '+r.group_code),el('small',(r.teacher?'📖 Tu enseignes':'De service')+(r.section?' · '+r.section:'')));
+   c.append(dt,m);box.append(c)});
+ }catch{box.replaceChildren(el('h3','À venir'),el('p','Indisponible pour le moment.'))}
 }
