@@ -168,3 +168,15 @@ input,select,textarea{font-size:16px}
 #monoHome .mono-tiles{grid-auto-rows:minmax(84px,auto);max-height:none}
 #monoHome .mono-tile{min-height:84px}
 #monoHome .mono-tile .ad-ico svg{width:24px;height:24px}
+
+/* Bande des dimanches */
+.home-cal{padding:8px 10px;gap:4px;margin-bottom:8px}
+.hc-head{font-size:14px;line-height:1}
+.hc-strip{display:flex;gap:6px}
+.hc-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:5px 2px;border-radius:12px;background:#faf6ff;color:#42166b;line-height:1.15}
+.hc-day small{font:800 9px Nunito,Arial,sans-serif;text-transform:uppercase;color:#6b5382}
+.hc-day b{font:600 20px Fredoka,Arial,sans-serif}
+.hc-day.s{background:#eadcfa}.hc-day.t{background:#ffc9c4}.hc-day.t small,.hc-day.t b{color:#8f1f18}
+.hc-day.ay{background:#ffe58a}.hc-day.ay small,.hc-day.ay b{color:#5c4200}
+.hc-day.ar{background:repeating-linear-gradient(45deg,#ffc9c4,#ffc9c4 5px,#ff9b94 5px,#ff9b94 8px)}.hc-day.ar small,.hc-day.ar b{color:#8f1f18}
+.hc-day.td{outline:2px solid #63379a}
