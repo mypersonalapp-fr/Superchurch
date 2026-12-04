@@ -26,7 +26,7 @@ $('login').addEventListener('submit',async e=>{
  }catch{await logout();message('Connexion impossible. Vérifie tes identifiants ou contacte ton responsable.')}
  finally{$('password').value='';button.disabled=false}
 });
-$('first').onclick=()=>{show('activate');message('Ouvre ton lien personnel reçu par e-mail pour activer le formulaire.')};
+$('first').onclick=()=>{show('activate');$('activationEmail').readOnly=false;$('activationEmail').value=$('email').value.trim();message('Renseigne ton adresse e-mail. Pour valider ton inscription, ouvre ensuite ton lien personnel reçu par e-mail.')};
 $('forgot').onclick=()=>{show('reset');$('resetEmail').value=$('email').value};
 $('back').onclick=()=>show('login');
 $('logout').onclick=logout;
@@ -67,7 +67,7 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
    activationMember.hasPersonal=personal.length===1;
    for(const id of ['birth','secretQuestion','secretAnswer']){$(id).disabled=activationMember.hasPersonal;$(id).required=!activationMember.hasPersonal;$(id).closest(id==='secretQuestion'?'select':'.field').hidden=activationMember.hasPersonal;document.querySelector('label[for="'+id+'"]').hidden=activationMember.hasPersonal;}
 
-   show('activate');$('activationEmail').value=user.email;$('activateSubmit').disabled=false;
+   show('activate');$('activationEmail').readOnly=true;$('activationEmail').value=user.email;$('activateSubmit').disabled=false;
    message('Lien vérifié. Confirme ton nom et crée ton mot de passe.');
   }catch{await logout();message('Lien invalide, expiré ou fiche non autorisée. Contacte ton responsable.')}
   return true;
