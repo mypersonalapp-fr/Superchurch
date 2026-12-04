@@ -1,0 +1,62 @@
+/* Écran de connexion Superchurch — maquette jaune validée */
+body:has(.auth){min-height:100dvh;background:radial-gradient(circle at 0 0,#ffae38 0 9%,transparent 9.2%),radial-gradient(circle at 100% 4%,#42bff1 0 10%,transparent 10.2%),radial-gradient(circle at 0 85%,#ff7ac4 0 8%,transparent 8.2%),radial-gradient(circle at 100% 87%,#c9ea53 0 9%,transparent 9.2%),linear-gradient(145deg,#ffe38a,#fff9df 55%,#ffe8a0);background-attachment:fixed}
+.auth{width:100%;max-width:460px;margin:auto;padding: max(12px,env(safe-area-inset-top)) 16px 18px;box-sizing:border-box;min-height:100dvh;color:#25204d}
+.auth header{display:flex;justify-content:center;align-items:center;padding:0;background:none;position:static;gap:0}
+.auth header img{width:clamp(170px,48vw,245px);height:auto;max-height:23dvh;object-fit:contain;filter:drop-shadow(0 5px 3px #8b407a35)}
+.auth .welcome{position:relative;text-align:center;background:#fffdf8;border-radius:48% 48% 24px 24px / 35px 35px 24px 24px;padding:12px 8px 8px;margin:12px 0 0}
+.auth h1{font:700 clamp(32px,9vw,46px) Fredoka,Arial,sans-serif;color:#25204d;line-height:1.04;margin:0 0 6px}
+.auth .intro{font-size:clamp(15px,4.4vw,19px);font-weight:800;line-height:1.25;color:#64517b;margin:0}
+.auth .card{margin:0;padding:16px 8px;background:linear-gradient(#fffdf8,#fffdf8aa);border:0;box-shadow:none;border-radius:0 0 28px 28px}
+.auth label{display:block;font-weight:800;color:#51436d;margin:8px 0 5px}
+.auth .field{display:flex;align-items:center;gap:8px;border:2px solid #ad9cda;background:#fff;border-radius:40px;padding:5px 10px;box-shadow:0 3px 6px #9a72aa20}
+.auth .field:focus-within{outline:2px solid #6638a3}
+.auth .field input{border:0;background:transparent;min-width:0;flex:1;padding:10px 0;font:inherit;font-size:16px;box-shadow:none;outline:none}
+.auth .field-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:#e8dfff;color:#653099;font-size:20px}
+.auth .eye{border:0;background:transparent;color:#69528f;font-size:19px;padding:7px;cursor:pointer}
+.auth .btn{width:100%;background:linear-gradient(#159cf4,#0862c9);box-shadow:0 4px 0 #075495,0 6px 12px #825b4b30;border:3px solid white;border-radius:40px;font:700 clamp(20px,5.8vw,27px) Fredoka,Arial,sans-serif;padding:13px 10px;margin-top:18px;color:white}
+.auth .btn:disabled{opacity:.6}
+.auth .links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px 18px;margin-top:12px}
+.auth .links button{border:0;background:none;color:#7035a1;text-decoration:underline;padding:7px 0;font:800 14px Nunito,Arial,sans-serif}
+.auth .private{border:2px solid #c8b7ee;border-radius:40px;background:#f6eeff;padding:11px 15px;text-align:center;color:#30204f;font-weight:800;font-size:14px;margin:10px 8px 0}
+.auth .message{color:#663284;font-weight:700;text-align:center;margin:8px 0 0}.auth .message:empty{display:none}
+.auth [hidden]{display:none!important}.auth .back{display:block;margin:12px auto 0}
+.auth .sparkles{display:flex;justify-content:space-between;font-size:28px;line-height:1;margin:4px 12px 0}
+@media(max-height:700px){.auth header img{max-height:18dvh}.auth .welcome{margin-top:5px;padding-top:8px}.auth .card{padding-top:6px}.auth .btn{margin-top:12px}.auth .sparkles{display:none}}
+
+.auth .activation-note{font-size:13px;line-height:1.45;color:#64517b;margin:8px 4px}
+.auth #activate select{width:100%;border:2px solid #ad9cda;border-radius:22px;padding:12px;background:white;color:#51436d;font:inherit}
+.auth #activate .password-rules{list-style:none;padding:10px 15px;margin:10px 0;background:#f0e4ff;border-radius:18px;font-size:13px;color:#625278}
+.auth .password-rules li{padding:3px 0}.auth .password-rules li:before{content:'○ ';font-weight:bold}.auth .password-rules li.met:before{content:'✓ '}.auth .met{color:#28703e;font-weight:800}
+
+/* Mon espace et administration : même palette et relief que la connexion. */
+.member-space #home>.card{background:#fffaf0;border:3px solid white;border-radius:26px;margin:12px 0;padding:16px;box-shadow:0 5px 0 #e7bd72,0 8px 18px #8c4e5420;overflow-wrap:anywhere}
+.member-space #adminPanel{margin:14px -5px 0;padding:12px 8px;border-radius:24px;background:#fff2bc;border:2px solid #fff;box-shadow:0 4px 0 #efd178}
+.member-space .admin-heading{display:flex;align-items:center;gap:12px;margin:6px 0 14px;min-width:0}
+.member-space .admin-bubble{display:grid;place-items:center;flex:none;width:52px;height:52px;background:linear-gradient(145deg,#eedcff,#b9a2ee);border:3px solid white;border-radius:50%;box-shadow:0 4px 0 #9070c6;font-size:27px}
+.member-space h2,.member-space h3,.member-space h4{font-family:Fredoka,Arial,sans-serif;color:#55307f;line-height:1.15;margin:0 0 8px}
+.member-space .admin-heading h3{font-size:24px;margin:0 0 4px}
+.member-space .admin-heading p{margin:0;font-size:13px;font-weight:800;color:#6b5382}
+.member-space #adminOpen{font-size:clamp(16px,4.6vw,21px);background:linear-gradient(#ad75ee,#7945c1);box-shadow:0 4px 0 #573199}
+.member-space #addMember{margin:12px 0;background:linear-gradient(#2eb9f7,#087bdb);font-size:21px}
+.member-space #memberList{display:grid;gap:10px;margin:12px 0}
+.member-space #memberList .card{padding:12px;border:2px solid white;border-radius:19px;background:#e6dcfc;box-shadow:0 3px 0 #c7b1ea}
+.member-space #memberList .card[data-group="BBZ"]{background:#fff1b2;box-shadow:0 3px 0 #e3c66e}
+.member-space #memberList .card[data-group="SK1"]{background:#d9efff;box-shadow:0 3px 0 #a2cde9}
+.member-space #memberList .card[data-group="SK2/CK"]{background:#dff4c9;box-shadow:0 3px 0 #b0d98f}
+.member-space #memberList .card[data-group="TTF/TTG"]{background:#ffe0ef;box-shadow:0 3px 0 #e8adc9}
+.member-space #memberList p{margin:4px 0;font-size:13px}
+.member-space #memberCreate{background:#fffdfa;border:3px solid #fff;border-radius:25px;padding:12px 10px;box-shadow:0 4px 0 #e6ca82;margin:12px 0}
+.member-space .member-form-section{border:2px solid white;border-radius:20px;padding:12px 9px;margin:12px 0;box-shadow:0 3px 0 #d9c3e9}
+.member-space .identity{background:#f1e5ff}
+.member-space .assignment{background:#ddf0ff;box-shadow:0 3px 0 #a9d2ec}
+.member-space .permissions{background:#e5f6d5;box-shadow:0 3px 0 #bddba6}
+.member-space .member-form-section h4{font-size:18px}
+.member-space .field{min-width:0;box-sizing:border-box}
+.member-space .field input{width:0}
+.member-space #memberCreate select{width:100%;max-width:100%;box-sizing:border-box;border:2px solid #ad9cda;border-radius:24px;background:white;padding:13px 10px;color:#51436d;font:inherit;font-weight:800}
+.member-space .permission-option{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 8px;margin:8px 0;font-size:14px}
+.member-space .permission-option input{appearance:auto;width:20px;height:20px;flex:none;accent-color:#7841be;margin:0}
+.member-space .admin-secondary{display:block;margin:12px auto 4px;background:#f0e2ff;color:#63379a;font:800 15px Nunito,Arial,sans-serif;border:2px solid #fff;border-radius:24px;padding:10px 22px;box-shadow:0 3px 0 #cbb0e9}
+.member-space #adminStatus,.member-space #addStatus{font-size:14px;font-weight:800;color:#63379a}
+.member-space #adminStatus:empty,.member-space #addStatus:empty{display:none}
+@media(min-width:700px){.member-space{max-width:520px}}
