@@ -22,7 +22,7 @@ export function initAbsences({API,KEY,getToken,memberId}){
  const today=parisToday();
  function status(){
   if(!S.type||!S.from||!S.to)return null;
-  const lead=diff(S.from,today);return {lead,bad:lead<=7};
+  const lead=diff(S.from,today);return {lead,bad:lead<=7&&S.type!=='Maladie'};
  }
  function field(label,value,onclick){
   const w=el('div',null,'abs-f');w.append(el('div',label,'abs-l'));

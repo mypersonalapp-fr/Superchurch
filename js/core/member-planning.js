@@ -55,6 +55,9 @@ export async function loadMemberPlanning(request,token){
  await render();
  loadNext(request,token);
  await loadNotifications(request,token);
+ const refresh=()=>loadNotifications(request,token).catch(()=>{});
+ setInterval(refresh,45000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 }
 
 async function loadNotifications(request,token){

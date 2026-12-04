@@ -137,3 +137,19 @@ button.mono-avatar{width:48px;height:48px;font-size:18px;padding:0;border:3px so
 .recv-main{font:800 14px Nunito,Arial,sans-serif;color:#42166b}
 .recv small{color:#6b5382;font-weight:700}
 .recv-svc{display:flex;flex-direction:column;gap:2px;margin-top:4px;padding:8px 10px;border-radius:12px;background:#f0e2ff;font:700 12px Nunito,Arial,sans-serif;color:#42166b}
+
+/* Comme une appli : pas de zoom au double toucher */
+html,body,button,a,input,select,textarea,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{-webkit-text-size-adjust:100%}
+input,select,textarea{font-size:16px}
+/* Accueil moniteur : occupe tout l'écran, sans grand vide */
+.member-space:has(#monoHome:not([hidden])){min-height:100dvh;display:flex;flex-direction:column}
+.member-space:has(#monoHome:not([hidden])) #home{flex:1;display:flex;flex-direction:column}
+.member-space:has(#monoHome:not([hidden])) #memberArea{flex:1;display:flex;flex-direction:column}
+#monoHome:not([hidden]){flex:1;display:flex;flex-direction:column;gap:2px}
+#monoHome .mono-tiles{grid-auto-rows:minmax(104px,1fr);flex:0 1 auto;max-height:46dvh}
+#monoHome .mono-tile{height:auto;min-height:104px}
+#monoHome .mono-tile .ad-ico svg{width:30px;height:30px}
+#monoHome .mono-tile strong{font-size:13px}
+#monoHome .mono-verse{margin-top:auto}
+#modeSwitch{align-self:flex-start}
