@@ -4,6 +4,7 @@ import './mono-nav.js';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js';
+import {initPush} from './mono-push.js';
 // Accueil réel isolé des données de démonstration.
 const API='https://ssjtajnqcdyfhzafllwh.supabase.co';
 const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
@@ -54,7 +55,7 @@ async function load(){
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
-document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});
+document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
 $('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});

@@ -2,7 +2,7 @@
 (()=>{'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels=['BABIES','SK1','SK2','CHAMPIONS','TOPTEENS'],groups=['BBZ','SK1','SK2/CK','SK2/CK','TTF/TTG'],icons=['🧸','🚀','⭐','🏆','🎯'],colors=['#ffe59c','#cce5ff','#d9efbf','#d9efbf','#f8cfe4'];
 const demo=[['Esther','Lina','Noé'],['Julie','Sarah','Eva'],['Paul','Anna','Luc'],['Rose','Élie','Simon']].flatMap((a,i)=>a.map((name,j)=>({id:'demo-'+i+'-'+j,name,group:['BBZ','SK1','SK2/CK','TTF/TTG'][i],role:['Responsable','Moniteur','Aide'][j]})));
-let serverDirectory=[],accessToken=null,absences=[]; let people=demo,teams={},raw={},merges={},extra=[],imported=false,month='2026-12',day='',monthly=matchMedia('(min-width:700px) and (orientation:landscape)').matches,period=0,active=null,notifs=[],pending=null,candidateFile=null,archiveFile=null,currentDraftId=null,savedClean=false,userId=null;
+let serverDirectory=[],accessToken=null,absences=[]; let people=demo,teams={},raw={},merges={},extra=[],imported=false,month='2026-12',day='',monthly=matchMedia('(min-width:700px) and (orientation:landscape)').matches,period=0,real=false,active=null,notifs=[],pending=null,candidateFile=null,archiveFile=null,currentDraftId=null,savedClean=false,userId=null;
 const person=id=>people.find(p=>p.id===id),key=(d,p,r)=>d+'|'+p+'|'+r,fmt=d=>d.slice(8)+'/'+d.slice(5,7),team=k=>teams[k]||[];
 function dates(){let [y,m]=month.split('-').map(Number),a=[];for(let i=1;i<=new Date(y,m,0).getDate();i++)if(new Date(y,m-1,i).getDay()===0)a.push(month+'-'+String(i).padStart(2,'0'));return [...new Set([...a,...extra])].sort()}
 function span(d,p,r){if(imported){for(let j=0;j<r;j++)if(j+(merges[key(d,p,j)]||1)>r)return 0;return merges[key(d,p,r)]||1}if(!p)return 1;return r===0||r===2?2:r===1||r===3?0:1}
@@ -88,7 +88,7 @@ function categories(){if(!active)return;let [d,p,r]=active.split('|'),allowed=ne
  $('openDraft').onclick=()=>draftAction($('openDraft'),openDraft);
  const normalized=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ');
  async function saveReal(){
- if(!imported)throw Error('Importe un fichier Excel réel.');
+ if(!imported&&!real)throw Error('Connecte-toi depuis Mon espace pour enregistrer.');
  if(conflicts().length||ruleConflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie les cellules, les doublons et la règle de service (pas matin + après-midi, ni deux dimanches de suite).');
  await connectPlanning();
  let assignments=[];
@@ -117,8 +117,8 @@ function categories(){if(!active)return;let [d,p,r]=active.split('|'),allowed=ne
  }
  $('state').textContent='Brouillon serveur';$('feedback').textContent=assignments.length+' affectation(s) enregistrée(s). Pas encore publié.'+archived;
  }
- $('save').onclick=()=>{if(imported){$('save').disabled=true;saveReal().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{$('save').disabled=false});return}try{localStorage.setItem('sc-planning-carnet-demo-v2',JSON.stringify({month,teams,extra}));$('feedback').textContent='Brouillon fictif enregistré sur cet appareil.'}catch{$('feedback').textContent='Stockage local indisponible.'}};
- $('publish').onclick=()=>{if($('publish').disabled)return;if(imported){publishReal();return}notifs=Object.entries(teams).flatMap(([k,a])=>a.filter(x=>x.teacher).map(x=>person(x.id)?.name+' — Enseignement '+fmt(k.split('|')[0])+' · '+labels[+k.split('|')[2]]+' · '+(+k.split('|')[1]?'Après-midi':'Matin')));$('state').textContent='Publié (simulation)';$('feedback').textContent=notifs.length+' notification(s) simulée(s). Aucune publication réelle.'};
+ $('save').onclick=()=>{if(imported||real){$('save').disabled=true;saveReal().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{$('save').disabled=false});return}try{localStorage.setItem('sc-planning-carnet-demo-v2',JSON.stringify({month,teams,extra}));$('feedback').textContent='Brouillon fictif enregistré sur cet appareil.'}catch{$('feedback').textContent='Stockage local indisponible.'}};
+ $('publish').onclick=()=>{if($('publish').disabled)return;if(imported||real){publishReal();return}notifs=Object.entries(teams).flatMap(([k,a])=>a.filter(x=>x.teacher).map(x=>person(x.id)?.name+' — Enseignement '+fmt(k.split('|')[0])+' · '+labels[+k.split('|')[2]]+' · '+(+k.split('|')[1]?'Après-midi':'Matin')));$('state').textContent='Publié (simulation)';$('feedback').textContent=notifs.length+' notification(s) simulée(s). Aucune publication réelle.'};
  async function publishReal(){
  const b=$('publish');b.disabled=true;
  try{
@@ -135,4 +135,5 @@ function categories(){if(!active)return;let [d,p,r]=active.split('|'),allowed=ne
  }
  $('bell').onclick=()=>{$('notificationList').innerHTML=notifs.map(n=>'<p>'+esc(n)+'</p>').join('')||'<p>Aucune notification simulée.</p>';$('notifications').showModal()};$('closeNotifications').onclick=()=>$('notifications').close();
  try{let s=JSON.parse(localStorage.getItem('sc-planning-carnet-demo-v2')||'null');if(s&&typeof s.month==='string'){month=s.month;teams=s.teams||{};extra=s.extra||[];$('month').value=month}}catch{}render();
+ connectPlanning().then(()=>{people=serverDirectory.map(v=>({id:v.id,name:v.first_name.charAt(0).toUpperCase()+v.first_name.slice(1),last:v.last_name,group:v.group_code,role:v.role}));const ok=new Set(people.map(x=>x.id));for(const k of Object.keys(teams)){teams[k]=teams[k].filter(x=>ok.has(x.id));if(!teams[k].length)delete teams[k]}real=true;$('state').textContent='Membres réels ('+people.length+')';render()}).catch(()=>{$('state').textContent='Démonstration (non connecté)'});
 })();
