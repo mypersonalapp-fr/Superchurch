@@ -5,6 +5,7 @@ import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js';
 import {initPush} from './mono-push.js';
+import {initCounter} from './mono-counter.js';
 // Accueil réel isolé des données de démonstration.
 const API='https://ssjtajnqcdyfhzafllwh.supabase.co';
 const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
@@ -31,7 +32,7 @@ async function load(){
   const user=await request('/auth/v1/user','GET',null,token);
   if(!user.email_confirmed_at)throw Error('Non confirmé');
   const filter='&auth_user_id=eq.'+encodeURIComponent(user.id);
-  const rows=await request('/rest/v1/members?select=id,first_name,last_name,group_code,role,active,is_admin,can_plan,notify_absences,phone,email'+filter,'GET',null,token);
+  const rows=await request('/rest/v1/members?select=id,first_name,last_name,group_code,role,active,is_admin,can_plan,can_view_stats,notify_absences,phone,email'+filter,'GET',null,token);
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Non autorisé');
   const personal=await request('/rest/v1/member_personal?select=birth_date&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(personal)||personal.length!==1){await logout();return}
@@ -57,6 +58,7 @@ async function load(){
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
+{const recv2=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.can_view_stats===true;initCounter({API,KEY,getToken:()=>token,canRead:recv2})}
 $('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});
  }catch{await logout()}

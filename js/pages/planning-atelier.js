@@ -2,7 +2,7 @@
 (()=>{'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels=['BABIES','SK1','SK2','CHAMPIONS','TOPTEENS'],groups=['BBZ','SK1','SK2/CK','SK2/CK','TTF/TTG'],icons=['🧸','🚀','⭐','🏆','🎯'],colors=['#ffe59c','#cce5ff','#d9efbf','#d9efbf','#f8cfe4'];
 const demo=[['Esther','Lina','Noé'],['Julie','Sarah','Eva'],['Paul','Anna','Luc'],['Rose','Élie','Simon']].flatMap((a,i)=>a.map((name,j)=>({id:'demo-'+i+'-'+j,name,group:['BBZ','SK1','SK2/CK','TTF/TTG'][i],role:['Responsable','Moniteur','Aide'][j]})));
-let serverDirectory=[],accessToken=null,absences=[]; let people=demo,teams={},raw={},merges={},extra=[],imported=false,month='2026-12',day='',monthly=matchMedia('(min-width:700px) and (orientation:landscape)').matches,period=0,real=false,teachPick=null,active=null,notifs=[],pending=null,candidateFile=null,archiveFile=null,currentDraftId=null,savedClean=false,userId=null;
+let serverDirectory=[],accessToken=null,absences=[]; let people=demo,teams={},raw={},merges={},extra=[],imported=false,month='2026-12',day='',monthly=matchMedia('(min-width:700px) and (orientation:landscape)').matches,period=0,real=false,teachPick=null,cntPick=null,active=null,notifs=[],pending=null,candidateFile=null,archiveFile=null,currentDraftId=null,savedClean=false,userId=null;
 const person=id=>people.find(p=>p.id===id),key=(d,p,r)=>d+'|'+p+'|'+r,fmt=d=>d.slice(8)+'/'+d.slice(5,7),team=k=>teams[k]||[];
 function dates(){let [y,m]=month.split('-').map(Number),a=[];for(let i=1;i<=new Date(y,m,0).getDate();i++)if(new Date(y,m-1,i).getDay()===0)a.push(month+'-'+String(i).padStart(2,'0'));return [...new Set([...a,...extra])].sort()}
 function span(d,p,r){if(imported){for(let j=0;j<r;j++)if(j+(merges[key(d,p,j)]||1)>r)return 0;return merges[key(d,p,r)]||1}if(!p)return 1;return r===0||r===2?2:r===1||r===3?0:1}
@@ -17,22 +17,24 @@ function placedOf(id){const o=[];for(const [k,a] of Object.entries(teams))if(a.s
 function clashWith(id,d,p,skip){if(exempt(id))return null;return placedOf(id).find(o=>o.k!==skip&&near(o,{d,p}))||null}
 function ruleConflicts(){const out=[],ids=new Set(Object.values(teams).flat().map(x=>x.id));for(const id of ids){if(exempt(id))continue;const a=placedOf(id).sort((x,y)=>x.d.localeCompare(y.d)||x.p-y.p);for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(near(a[i],a[j]))out.push({id,a:a[i],b:a[j]})}return out}
 const when=o=>fmt(o.d)+(o.p?' après-midi':' matin');
-function chipHtml(x,k,d,flag,pickMode){const m=person(x.id);if(!m)return '';const name=m.name+(people.filter(y=>y.name===m.name).length>1?' '+(m.last||''):''),ab=absentOn(x.id,d),can=!['Aide','Formation'].includes(m.role)&&!ab;
- const cls='chip2 '+(x.teacher?'teacher ':'')+(m.role==='Aide'?'aide ':'')+(x.training?'training ':'')+(ab?(ab.status==='unjustified'?'abs-r ':'abs-y '):'')+(pickMode&&can?'pick ':'')+(flag?'bad':'');
- const inner=(ab?'🔒 ':x.teacher?'📖 ':m.role==='Responsable'?'👩‍⚖️ ':x.training?'🌱 ':'')+esc(name)+(x.teacher?' <small>enseigne</small>':'');
- return pickMode&&can?'<button class="'+cls+'" data-teach="'+k+'" data-id="'+esc(x.id)+'" aria-label="'+esc(name)+' enseigne">'+inner+'</button>':'<span class="'+cls+'">'+inner+'</span>'}
+function chipHtml(x,k,d,flag,pickMode){const m=person(x.id);if(!m)return '';const name=m.name+(people.filter(y=>y.name===m.name).length>1?' '+(m.last||''):''),ab=absentOn(x.id,d),can=(pickMode==='c'?['Moniteur','Responsable'].includes(m.role):!['Aide','Formation'].includes(m.role))&&!ab;
+ const cls='chip2 '+(x.teacher?'teacher ':'')+(x.counter?'counter ':'')+(m.role==='Aide'?'aide ':'')+(x.training?'training ':'')+(ab?(ab.status==='unjustified'?'abs-r ':'abs-y '):'')+(pickMode&&can?'pick ':'')+(flag?'bad':'');
+ const inner=(ab?'🔒 ':x.teacher?'📖 ':x.counter?'🔢 ':m.role==='Responsable'?'👩‍⚖️ ':x.training?'🌱 ':'')+esc(name)+(x.teacher?' <small>enseigne</small>':'')+(x.counter?' <small>effectif</small>':'');
+ return pickMode&&can?'<button class="'+cls+'" data-'+(pickMode==='c'?'cnt':'teach')+'="'+k+'" data-id="'+esc(x.id)+'" aria-label="'+esc(name)+(pickMode==='c'?' fait l’effectif':' enseigne')+'">'+inner+'</button>':'<span class="'+cls+'">'+inner+'</span>'}
 function render(){const ds=dates();if(!ds.includes(day))day=ds[0];const p=period,cols=monthly?ds:[day],bad=conflicts(),abs=absentConflicts(),rules=ruleConflicts(),ruleKeys=new Set(rules.flatMap(r=>[r.id+'|'+r.a.k,r.id+'|'+r.b.k]));
  $('dayChips').hidden=monthly;$('dayChips').innerHTML=ds.map(d=>'<button class="dchip'+(d===day?' on':'')+'" data-day="'+d+'" aria-label="Dimanche '+fmt(d)+'"><small>Dim</small><b>'+d.slice(8)+'</b><small>'+MOIS[+d.slice(5,7)-1]+'</small></button>').join('');
  $('periodTabs').innerHTML=[0,1].map(i=>'<button class="ptab'+(i===p?' on':'')+'" data-period="'+i+'">'+(i?'⛅ Après-midi':'☀️ Matin')+'</button>').join('');
  const cell=(d,r)=>{const s=span(d,p,r);if(!s)return null;const k=key(d,p,r),a=team(k),title=labels.slice(r,r+s).join(' / ');
-  return {s,k,title,html:(teachPick===k?'<div class="hint">Touche le prénom de celui qui enseigne</div>':'')+a.map(x=>chipHtml(x,k,d,bad.some(b=>b.d===d&&b.id===x.id)||ruleKeys.has(x.id+'|'+k),teachPick===k)).join('')+(raw[k]?'<div class="raw">Excel : '+esc(raw[k].text)+'</div><label><input type="checkbox" data-reviewed="'+k+'" '+(raw[k].reviewed?'checked':'')+'> Import vérifié</label>':'')+(a.some(x=>{const m=person(x.id);return m&&!['Aide','Formation'].includes(m.role)&&!absentOn(x.id,d)})?'<button class="teachbtn'+(teachPick===k?' on':'')+'" data-pick="'+k+'" aria-label="Choisir qui enseigne : '+esc(title)+'">'+(teachPick===k?'✕':(monthly?'📖':'📖 Qui enseigne ?'))+'</button>':'')+'<button class="plus" data-cell="'+k+'" aria-label="Ajouter à '+esc(title)+' '+fmt(d)+'">+</button>'}};
+  return {s,k,title,html:(teachPick===k?'<div class="hint">Touche le prénom de celui qui enseigne</div>':'')+(cntPick===k?'<div class="hint">Touche le prénom de celui qui fait l’effectif</div>':'')+a.map(x=>chipHtml(x,k,d,bad.some(b=>b.d===d&&b.id===x.id)||ruleKeys.has(x.id+'|'+k),teachPick===k?'t':cntPick===k?'c':'')).join('')+(raw[k]?'<div class="raw">Excel : '+esc(raw[k].text)+'</div><label><input type="checkbox" data-reviewed="'+k+'" '+(raw[k].reviewed?'checked':'')+'> Import vérifié</label>':'')+(a.some(x=>{const m=person(x.id);return m&&!['Aide','Formation'].includes(m.role)&&!absentOn(x.id,d)})?'<button class="teachbtn'+(teachPick===k?' on':'')+'" data-pick="'+k+'" aria-label="Choisir qui enseigne : '+esc(title)+'">'+(teachPick===k?'✕':(monthly?'📖':'📖 Qui enseigne ?'))+'</button>':'')+(a.some(x=>{const m=person(x.id);return m&&['Moniteur','Responsable'].includes(m.role)&&!absentOn(x.id,d)})?'<button class="teachbtn cntbtn'+(cntPick===k?' on':'')+'" data-cpick="'+k+'" aria-label="Choisir qui fait l’effectif : '+esc(title)+'">'+(cntPick===k?'✕':(monthly?'🔢':'🔢 Effectif ?'))+'</button>':'')+'<button class="plus" data-cell="'+k+'" aria-label="Ajouter à '+esc(title)+' '+fmt(d)+'">+</button>'}};
  const tile=(r,title)=>'<div class="group" style="background:linear-gradient(#ffffffaa,transparent),'+colors[r]+'"><b>'+icons[r]+'</b>'+title+'</div>';
  if(monthly){$('tables').innerHTML='<section class="panel gridm"><div class="scroll" tabindex="0" aria-label="Planning '+(p?'après-midi':'matin')+'"><table style="--table-width:'+(100+cols.length*140)+'px"><colgroup><col class="rowgroup">'+cols.map(()=>'<col>').join('')+'</colgroup><thead><tr><th>Groupe</th>'+cols.map(d=>'<th>Dim '+fmt(d)+'</th>').join('')+'</tr></thead><tbody>'+labels.map((n,r)=>{if(!cols.some(d=>span(d,p,r)))return '';return '<tr><td>'+tile(r,n)+'</td>'+cols.map(d=>{const c=cell(d,r);if(!c)return '';return '<td rowspan="'+(imported?c.s:1)+'"><div class="cell2'+(c.s>1&&!imported?' wide':'')+'">'+c.html+'</div></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div></section>'}
  else{$('tables').innerHTML=labels.map((n,r)=>{const c=cell(day,r);return c?'<div class="arow">'+tile(r,c.title).replace('class="group"','class="group atile"')+'<div class="achips">'+c.html+'</div></div>':''}).join('')}
  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=b.dataset.day;render()});
  document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{period=+b.dataset.period;render()});
  document.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>open(b.dataset.cell));
- document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{teachPick=teachPick===b.dataset.pick?null:b.dataset.pick;render()});
+ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{teachPick=teachPick===b.dataset.pick?null:b.dataset.pick;cntPick=null;render()});
+ document.querySelectorAll('[data-cpick]').forEach(b=>b.onclick=()=>{cntPick=cntPick===b.dataset.cpick?null:b.dataset.cpick;teachPick=null;render()});
+ document.querySelectorAll('[data-cnt]').forEach(b=>b.onclick=()=>{let a=team(b.dataset.cnt),x=a.find(t=>t.id===b.dataset.id),on=!x.counter;a.forEach(t=>t.counter=false);x.counter=on;cntPick=null;dirty();render()});
  document.querySelectorAll('[data-teach]').forEach(b=>b.onclick=()=>{let a=team(b.dataset.teach),x=a.find(t=>t.id===b.dataset.id),on=!x.teacher;a.forEach(t=>t.teacher=false);x.teacher=on;teachPick=null;dirty();render()});
  document.querySelectorAll('[data-reviewed]').forEach(b=>b.onchange=()=>{raw[b.dataset.reviewed].reviewed=b.checked;dirty();render()});
  const unresolved=Object.values(raw).filter(x=>!x.reviewed).length;
@@ -82,7 +84,7 @@ function categories(){if(!active)return;let [d,p,r]=active.split('|'),allowed=ne
  if(r<0||!nextPeople.some(m=>m.id===a.member_id))throw Error('Une fiche du brouillon est inactive ou introuvable.');
  const k=key(a.service_date,p,r);
  if(parts.length>1)nextMerges[k]=parts.length;
- (nextTeams[k]??=[]).push({id:a.member_id,teacher:a.teacher,training:false});nextDates.push(a.service_date);
+ (nextTeams[k]??=[]).push({id:a.member_id,teacher:a.teacher,counter:!!a.counter,training:false});nextDates.push(a.service_date);
  }
  people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=true;month=d.month_start.slice(0,7);day='';$('month').value=month;currentDraftId=d.id;archiveFile=null;$('verse').textContent='';$('importPanel').hidden=true;render();savedClean=true;$('state').textContent='Brouillon serveur';$('feedback').textContent='Brouillon chargé. Enregistrer crée une nouvelle version ; aucune publication.';
  }
@@ -102,7 +104,7 @@ function categories(){if(!active)return;let [d,p,r]=active.split('|'),allowed=ne
  const matches=serverDirectory.filter(v=>v.id===m.id||normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last)&&v.group_code===m.group&&v.role===m.role);
  if(matches.length!==1)throw Error('Fiche absente ou ambiguë : '+m.name+' '+(m.last||''));
  if(x.training)throw Error('Les affectations Formation nécessitent une règle serveur dédiée.');
- assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!!x.teacher});
+ assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!!x.teacher,counter:!!x.counter});
  }
  }
  if(!assignments.length)throw Error('Aucune affectation à enregistrer.');

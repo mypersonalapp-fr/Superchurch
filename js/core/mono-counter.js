@@ -1,0 +1,72 @@
+// Effectif du dimanche : le moniteur désigné note les enfants (prénom + F/G), le bilan part directement aux responsables et à l'admin.
+const $=id=>document.getElementById(id);
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const GN={BBZ:'BabyKidz',SK1:'SuperKids 1','SK2/CK':'SuperKids 2 / Champions','TTF/TTG':'TopTeens'};
+const MAXC=100;
+const cap=s=>{s=s.trim();return s.charAt(0).toLocaleUpperCase('fr-FR')+s.slice(1).toLocaleLowerCase('fr-FR')};
+const dfmt=s=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+export function initCounter({API,KEY,getToken,canRead}){
+ const root=$('cntRoot'),tile=$('counterTile');if(!root||!tile)return;
+ const H=()=>({apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()});
+ const rpc=async(n,b)=>{const r=await fetch(API+'/rest/v1/rpc/'+n,{method:'POST',headers:H(),body:JSON.stringify(b||{})});if(!r.ok){let m='';try{m=(await r.json()).message}catch{}throw Error(m||'Erreur')}return r.json()};
+ let duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
+ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+ async function load(){
+  try{duties=await rpc('counter_duties')}catch{duties=[]}
+  tile.hidden=!(duties.length||canRead);
+  draw();
+ }
+ function draw(){
+  root.replaceChildren();
+  if(cur){form();return}
+  const mine=el('section',null,'mono-card');mine.append(el('h3','Mon effectif'));
+  const open=duties.filter(d=>!d.submitted);
+  if(!duties.length)mine.append(el('p','Tu n’es désigné(e) pour aucun effectif prochainement.'));
+  for(const d of duties){
+   const b=el('button',null,'cnt-duty');b.type='button';
+   const late=d.service_date>today();
+   b.textContent=dfmt(d.service_date)+' · '+(d.slot==='afternoon'?'après-midi':'matin')+' · '+d.section+(d.submitted?' ✓ transmis':late?' (à venir)':' → remplir');
+   b.disabled=d.submitted||late;b.onclick=()=>{cur=d;girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(b);
+  }
+  root.append(mine);
+  if(canRead)reports();
+ }
+ function form(){
+  const c=el('div',null,'cnt-wrap');
+  c.append(el('div',dfmt(cur.service_date)+' · '+cur.section,'intro'));
+  const top=el('div',null,'cnt-top');top.innerHTML='<b></b> présents';top.firstChild.textContent=girls.length+boys.length;c.append(top);
+  const add=el('div',null,'cnt-add');
+  const inp=el('input');inp.placeholder='Écris le prénom…';inp.maxLength=40;inp.value=nm;inp.setAttribute('aria-label','Prénom de l’enfant');inp.oninput=()=>{nm=inp.value};
+  const bt=el('div',null,'cnt-btns');
+  const mk=(txt,arr)=>{const b=el('button',txt);b.type='button';b.onclick=()=>{if(!nm.trim()){inp.focus();return}arr.push(cap(nm));nm='';draw2()};return b};
+  bt.append(mk('+ Fille',girls),mk('+ Garçon',boys));add.append(inp,bt);c.append(add);
+  const cols=el('div',null,'cnt-cols');
+  const col=(t,arr)=>{const d=el('div',null,'cnt-col');d.append(el('h4',t+' · '+arr.length));arr.forEach((n,i)=>{const k=el('div',null,'cnt-kid');k.append(el('span',n));const x=el('button','✕');x.type='button';x.setAttribute('aria-label','Retirer '+n);x.onclick=()=>{arr.splice(i,1);draw2()};k.append(x);d.append(k)});return d};
+  cols.append(col('Filles',girls),col('Garçons',boys));c.append(cols);
+  const s=el('div',null,'cnt-st');
+  for(const [v,l] of [['RAS','RAS'],['H','Compliqué']]){const b=el('button',l);b.type='button';if(st===v)b.classList.add('on');b.onclick=()=>{st=v;draw2()};s.append(b)}
+  c.append(s);
+  if(st==='H'){const w=el('div',null,'cnt-com');const t=el('textarea');t.rows=3;t.maxLength=MAXC;t.placeholder='Explique en '+MAXC+' caractères max…';t.value=cm;t.setAttribute('aria-label','Ce qui était compliqué');const n=el('small',cm.length+' / '+MAXC);t.oninput=()=>{cm=t.value.slice(0,MAXC);n.textContent=cm.length+' / '+MAXC;send.disabled=!ok()};w.append(t,n);c.append(w)}
+  const send=el('button','Transmettre le bilan','cnt-send');send.type='button';
+  const ok=()=>!busy&&(st==='RAS'||cm.trim().length>0);send.disabled=!ok();
+  send.onclick=async()=>{if(!ok())return;busy=true;send.disabled=true;
+   try{const kids=[...girls.map(n=>({n,s:'F'})),...boys.map(n=>({n,s:'G'}))];
+    await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null});
+    cur=null;msg='Bilan transmis aux responsables et à l’admin.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
+   }catch(e){busy=false;msg=e.message;draw2()}};
+  c.append(send);if(msg)c.append(el('p',msg,'ad-msg'));
+  const back=el('button','‹ Mes effectifs','ad-btn ghost');back.type='button';back.onclick=()=>{cur=null;draw()};c.append(back);
+  root.append(c);
+ }
+ function draw2(){const y=window.scrollY;draw();window.scrollTo(0,y)}
+ async function reports(){
+  const sec=el('section',null,'mono-card');sec.append(el('h3','Bilans reçus'));root.append(sec);
+  try{
+   const r=await fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,group_code,present_count,girls,boys,status,comment&order=service_date.desc&limit=30',{headers:H()});
+   const rows=r.ok?await r.json():[];
+   if(!rows.length)sec.append(el('p','Aucun bilan pour l’instant.'));
+   for(const x of rows){const d=el('div',null,'cnt-rep'+(x.status==='Compliqué'?' hard':''));d.append(el('strong',dfmt(x.service_date)+' · '+x.section),el('div',x.present_count+' présents · '+x.girls+' F · '+x.boys+' G · '+x.status));if(x.comment)d.append(el('div','« '+x.comment+' »'));sec.append(d)}
+  }catch{sec.append(el('p','Bilans indisponibles.'))}
+ }
+ load();
+}

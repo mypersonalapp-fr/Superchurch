@@ -215,6 +215,15 @@ export function initAdmin({API,KEY,getToken}){
    bars.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},g[1]),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.round(all.length/max*100)+'%;background:'+g[2]},h('span',{class:'ad-bar-on',style:'width:'+(all.length?Math.round(on/all.length*100):0)+'%'}))),h('span',{class:'ad-bar-n'},on+'/'+all.length)));}
   bars.append(h('p',{class:'ad-hint'},'Barre foncée : comptes actifs sur le total du groupe.'));
   r.append(bars);
+  const rep=h('section',{class:'ad-card'},h('h3',{},'Bilans du dimanche'),h('p',{class:'ad-hint'},'Chargement…'));r.append(rep);
+  fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,group_code,present_count,girls,boys,status,comment&order=service_date.desc,section&limit=60',{headers:{apikey:KEY,Authorization:'Bearer '+getToken()}}).then(x=>x.ok?x.json():Promise.reject()).then(rows=>{
+   rep.replaceChildren(h('h3',{},'Bilans du dimanche'));
+   if(!rows.length){rep.append(h('p',{class:'ad-hint'},'Aucun bilan transmis pour l’instant.'));return}
+   const dates=[...new Set(rows.map(x=>x.service_date))];
+   for(const d of dates){const l=rows.filter(x=>x.service_date===d);const tot=l.reduce((a,x)=>a+x.present_count,0),f=l.reduce((a,x)=>a+x.girls,0),g=l.reduce((a,x)=>a+x.boys,0);
+    rep.append(h('p',{},h('strong',{},new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' : '+tot+' enfants'),' ('+f+' F · '+g+' G)'));
+    for(const x of l)rep.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},x.section+(x.slot==='afternoon'?' ap.-midi':'')),h('span',{class:'ad-bar-n'},x.present_count+' · '+x.girls+'F '+x.boys+'G'+(x.status==='Compliqué'?' ⚠️ '+x.comment:''))));}
+  }).catch(()=>{rep.replaceChildren(h('h3',{},'Bilans du dimanche'),h('p',{class:'ad-hint'},'Bilans indisponibles.'))});
  }
 
  async function open(){
