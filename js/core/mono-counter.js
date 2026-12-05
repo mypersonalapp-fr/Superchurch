@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const GN={BBZ:'BabyKidz',SK1:'SuperKids 1','SK2/CK':'SuperKids 2 / Champions','TTF/TTG':'TopTeens'};
 const MAXC=100;
+const UNLOCKED=true; // déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service
 const cap=s=>{s=s.trim();return s.charAt(0).toLocaleUpperCase('fr-FR')+s.slice(1).toLocaleLowerCase('fr-FR')};
 const dfmt=s=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 export function initCounter({API,KEY,getToken,canRead}){
@@ -14,7 +15,7 @@ export function initCounter({API,KEY,getToken,canRead}){
  async function load(){
   try{duties=await rpc('counter_duties')}catch{duties=[]}
   const open=duties.some(d=>!d.submitted&&d.service_date<=today());
-  const UNLOCKED=true;/* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead);tile.classList.toggle('locked',tile.disabled);
+  /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead);tile.classList.toggle('locked',tile.disabled);
   const nt=$('counterNote');if(nt)nt.textContent=open?'À remplir aujourd’hui':(UNLOCKED||canRead)?'Ouvert pour les essais':'🔒 Réservé à la personne de service';
   draw();
  }
@@ -30,6 +31,7 @@ export function initCounter({API,KEY,getToken,canRead}){
    b.textContent=dfmt(d.service_date)+' · '+(d.slot==='afternoon'?'après-midi':'matin')+' · '+d.section+(d.submitted?' ✓ transmis':late?' (à venir)':' → remplir');
    b.disabled=d.submitted||late;b.onclick=()=>{cur=d;girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(b);
   }
+  if(UNLOCKED){const t=el('button','🧪 Essayer le carnet (rien n’est envoyé)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
   root.append(mine);
   if(canRead)reports();
  }
@@ -51,7 +53,7 @@ export function initCounter({API,KEY,getToken,canRead}){
   if(st==='H'){const w=el('div',null,'cnt-com');const t=el('textarea');t.rows=3;t.maxLength=MAXC;t.placeholder='Explique en '+MAXC+' caractères max…';t.value=cm;t.setAttribute('aria-label','Ce qui était compliqué');const n=el('small',cm.length+' / '+MAXC);t.oninput=()=>{cm=t.value.slice(0,MAXC);n.textContent=cm.length+' / '+MAXC;send.disabled=!ok()};w.append(t,n);c.append(w)}
   const send=el('button','Transmettre le bilan','cnt-send');send.type='button';
   const ok=()=>!busy&&(st==='RAS'||cm.trim().length>0);send.disabled=!ok();
-  send.onclick=async()=>{if(!ok())return;busy=true;send.disabled=true;
+  send.onclick=async()=>{if(!ok())return;if(cur.demo){msg='Essai : le bilan n’a pas été envoyé. Tout fonctionne.';draw2();return}busy=true;send.disabled=true;
    try{const kids=[...girls.map(n=>({n,s:'F'})),...boys.map(n=>({n,s:'G'}))];
     await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null});
     cur=null;msg='Bilan transmis aux responsables et à l’admin.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
