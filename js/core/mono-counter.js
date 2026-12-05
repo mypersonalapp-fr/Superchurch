@@ -4,6 +4,10 @@ const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textCo
 const GN={BBZ:'BabyKidz',SK1:'SuperKids 1','SK2/CK':'SuperKids 2 / Champions','TTF/TTG':'TopTeens'};
 const MAXC=100;
 const UNLOCKED=true; // déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const HK=sec=>'sc_kids_'+sec;
+const hist=sec=>{try{return JSON.parse(localStorage.getItem(HK(sec))||'[]')}catch{return[]}};
+const remember=(sec,names)=>{try{const m=new Map();for(const n of [...hist(sec),...names]){const k=norm(n);if(k&&!m.has(k))m.set(k,n)}localStorage.setItem(HK(sec),JSON.stringify([...m.values()].slice(-300)))}catch{}};
 const cap=s=>{s=s.trim();return s.charAt(0).toLocaleUpperCase('fr-FR')+s.slice(1).toLocaleLowerCase('fr-FR')};
 const dfmt=s=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 export function initCounter({API,KEY,getToken,canRead}){
@@ -43,8 +47,10 @@ export function initCounter({API,KEY,getToken,canRead}){
   const add=el('div',null,'cnt-add');
   const inp=el('input');inp.placeholder='Écris le prénom…';inp.maxLength=40;inp.value=nm;inp.setAttribute('aria-label','Prénom de l’enfant');inp.oninput=()=>{nm=inp.value};
   const bt=el('div',null,'cnt-btns');
-  const mk=(txt,arr)=>{const b=el('button',txt);b.type='button';b.onclick=()=>{if(!nm.trim()){inp.focus();return}arr.push(cap(nm));nm='';draw2()};return b};
-  bt.append(mk('+ Fille',girls),mk('+ Garçon',boys));add.append(inp,bt);c.append(add);
+  const dl=el('datalist');dl.id='cnt-names';for(const n of hist(cur.section)){const o=el('option');o.value=n;dl.append(o)}inp.setAttribute('list','cnt-names');inp.setAttribute('autocomplete','off');add.prepend(dl);
+  const dup=el('p',null,'ad-msg');dup.hidden=true;let pend='';
+  const mk=(txt,arr)=>{const b=el('button',txt);b.type='button';b.onclick=()=>{if(!nm.trim()){inp.focus();return}const k=norm(nm),n=cap(nm);const ex=[...girls,...boys].filter(x=>norm(x)===k).length;if(ex&&pend!==k+txt){pend=k+txt;dup.textContent='« '+n+' » est déjà dans la liste ('+ex+'). Appuie encore pour en ajouter un autre (ex. deux enfants du même prénom).';dup.hidden=false;return}pend='';arr.push(n);nm='';draw2()};return b};
+  bt.append(mk('+ Fille',girls),mk('+ Garçon',boys));add.append(inp,bt,dup);c.append(add);
   const cols=el('div',null,'cnt-cols');
   const col=(t,arr)=>{const d=el('div',null,'cnt-col');d.append(el('h4',t+' · '+arr.length));arr.forEach((n,i)=>{const k=el('div',null,'cnt-kid');k.append(el('span',n));const x=el('button','✕');x.type='button';x.setAttribute('aria-label','Retirer '+n);x.onclick=()=>{arr.splice(i,1);draw2()};k.append(x);d.append(k)});return d};
   cols.append(col('Filles',girls),col('Garçons',boys));c.append(cols);
@@ -56,7 +62,7 @@ export function initCounter({API,KEY,getToken,canRead}){
   const ok=()=>!busy&&(st==='RAS'||cm.trim().length>0);send.disabled=!ok();
   send.onclick=async()=>{if(!ok())return;busy=true;send.disabled=true;
    try{const kids=[...girls.map(n=>({n,s:'F'})),...boys.map(n=>({n,s:'G'}))];
-    await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_test:!!cur.demo});
+    remember(cur.section,[...girls,...boys]);await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_test:!!cur.demo});
     const wasDemo=cur.demo;cur=null;msg=wasDemo?'Faux bilan envoyé (essai). Regarde Statistiques et les notifications de l’admin et d’Afie.':'Bilan transmis à l’admin et à la direction.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
    }catch(e){busy=false;msg=e.message;draw2()}};
   c.append(send);if(msg)c.append(el('p',msg,'ad-msg'));
