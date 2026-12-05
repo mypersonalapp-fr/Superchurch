@@ -31,13 +31,14 @@ export function initCounter({API,KEY,getToken,canRead}){
    b.textContent=dfmt(d.service_date)+' · '+(d.slot==='afternoon'?'après-midi':'matin')+' · '+d.section+(d.submitted?' ✓ transmis':late?' (à venir)':' → remplir');
    b.disabled=d.submitted||late;b.onclick=()=>{cur=d;girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(b);
   }
-  if(UNLOCKED){const t=el('button','🧪 Essayer le carnet (rien n’est envoyé)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
+  if(UNLOCKED){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
   root.append(mine);
   if(canRead)reports();
  }
  function form(){
   const c=el('div',null,'cnt-wrap');
-  c.append(el('div',dfmt(cur.service_date)+' · '+cur.section,'intro'));
+  c.append(el('div',cur.demo?'🧪 ESSAI · '+dfmt(cur.service_date):dfmt(cur.service_date)+' · '+cur.section,'intro'));
+  if(cur.demo){const sel=el('select',null,'ad-input');sel.setAttribute('aria-label','Équipe de l’essai');for(const [v,l] of [['BABIES','BabyKidz'],['SK1','SuperKids 1'],['SK2','SuperKids 2'],['CHAMPIONS','Champions'],['TOPTEENS','TopTeens']]){const o=el('option',l);o.value=v;sel.append(o)}sel.value=cur.section;sel.onchange=()=>{cur.section=sel.value};c.append(sel)}
   const top=el('div',null,'cnt-top');top.innerHTML='<b></b> présents';top.firstChild.textContent=girls.length+boys.length;c.append(top);
   const add=el('div',null,'cnt-add');
   const inp=el('input');inp.placeholder='Écris le prénom…';inp.maxLength=40;inp.value=nm;inp.setAttribute('aria-label','Prénom de l’enfant');inp.oninput=()=>{nm=inp.value};
@@ -53,10 +54,10 @@ export function initCounter({API,KEY,getToken,canRead}){
   if(st==='H'){const w=el('div',null,'cnt-com');const t=el('textarea');t.rows=3;t.maxLength=MAXC;t.placeholder='Explique en '+MAXC+' caractères max…';t.value=cm;t.setAttribute('aria-label','Ce qui était compliqué');const n=el('small',cm.length+' / '+MAXC);t.oninput=()=>{cm=t.value.slice(0,MAXC);n.textContent=cm.length+' / '+MAXC;send.disabled=!ok()};w.append(t,n);c.append(w)}
   const send=el('button','Transmettre le bilan','cnt-send');send.type='button';
   const ok=()=>!busy&&(st==='RAS'||cm.trim().length>0);send.disabled=!ok();
-  send.onclick=async()=>{if(!ok())return;if(cur.demo){msg='Essai : le bilan n’a pas été envoyé. Tout fonctionne.';draw2();return}busy=true;send.disabled=true;
+  send.onclick=async()=>{if(!ok())return;busy=true;send.disabled=true;
    try{const kids=[...girls.map(n=>({n,s:'F'})),...boys.map(n=>({n,s:'G'}))];
-    await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null});
-    cur=null;msg='Bilan transmis aux responsables et à l’admin.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
+    await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_test:!!cur.demo});
+    const wasDemo=cur.demo;cur=null;msg=wasDemo?'Faux bilan envoyé (essai). Regarde Statistiques et les notifications de l’admin et d’Afie.':'Bilan transmis à l’admin et à la direction.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
    }catch(e){busy=false;msg=e.message;draw2()}};
   c.append(send);if(msg)c.append(el('p',msg,'ad-msg'));
   const back=el('button','‹ Mes effectifs','ad-btn ghost');back.type='button';back.onclick=()=>{cur=null;draw()};c.append(back);
@@ -66,10 +67,11 @@ export function initCounter({API,KEY,getToken,canRead}){
  async function reports(){
   const sec=el('section',null,'mono-card');sec.append(el('h3','Bilans reçus'));root.append(sec);
   try{
-   const r=await fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,group_code,present_count,girls,boys,status,comment&order=service_date.desc&limit=30',{headers:H()});
+   const r=await fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,group_code,present_count,girls,boys,status,comment,is_test&order=service_date.desc&limit=30',{headers:H()});
    const rows=r.ok?await r.json():[];
+   if(UNLOCKED&&rows.some(x=>x.is_test)){const cl=el('button','🗑 Supprimer tous les essais','ad-btn ghost');cl.type='button';cl.onclick=async()=>{if(!confirm('Supprimer tous les faux bilans et leurs notifications ?'))return;try{await rpc('clear_test_reports');await load()}catch(e){cl.textContent='Refusé : '+e.message}};sec.append(cl)}
    if(!rows.length)sec.append(el('p','Aucun bilan pour l’instant.'));
-   for(const x of rows){const d=el('div',null,'cnt-rep'+(x.status==='Compliqué'?' hard':''));d.append(el('strong',dfmt(x.service_date)+' · '+x.section),el('div',x.present_count+' présents · '+x.girls+' F · '+x.boys+' G · '+x.status));if(x.comment)d.append(el('div','« '+x.comment+' »'));sec.append(d)}
+   for(const x of rows){const d=el('div',null,'cnt-rep'+(x.status==='Compliqué'?' hard':''));d.append(el('strong',(x.is_test?'🧪 Essai · ':'')+dfmt(x.service_date)+' · '+x.section),el('div',x.present_count+' présents · '+x.girls+' F · '+x.boys+' G · '+x.status));if(x.comment)d.append(el('div','« '+x.comment+' »'));sec.append(d)}
   }catch{sec.append(el('p','Bilans indisponibles.'))}
  }
  load();
