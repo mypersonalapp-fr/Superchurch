@@ -89,3 +89,4 @@
 .st-ring-t{font-size:18px}.st-chips{gap:4px}.st-chips .st-chip{min-height:44px;padding:0 9px;font-size:12px}.st-card h4{font-size:15px;margin:0 0 4px}.st-card{padding:10px 12px;margin:6px 0}
 .st-cmp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.st-bigl{font-weight:800;font-size:14px}.st-delta{border-radius:14px;padding:6px 10px;font-weight:900;font-size:14px;white-space:nowrap}.st-delta.up{background:#DDF3E5;color:#1E6B3E}.st-delta.down{background:#FFE0D0;color:#9A3412}.st-delta.eq{background:#EFE6F8;color:#49266b}
 .st-trend-l{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin:4px 0}.st-trend-l small{color:#6b5190}
+.st-cap{margin:2px 0 4px;font-size:12px;font-weight:900;color:#6b5190;text-transform:uppercase;letter-spacing:.04em}.st-vs{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.st-vs small{color:#6b5190;font-weight:800;font-size:11px}

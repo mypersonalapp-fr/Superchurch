@@ -138,17 +138,16 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   const c=(col,dash)=>{const e=document.createElementNS(NS,'circle');for(const [k,v] of Object.entries({cx:50,cy:50,r:42,fill:'none','stroke-width':12,stroke:col,'stroke-linecap':'round'}))e.setAttribute(k,v);if(dash!=null){e.setAttribute('stroke-dasharray',dash+' 999');e.setAttribute('transform','rotate(-90 50 50)')}return e};
   svg.append(c('#F3D6D6'),c('#4CAF7A',(C*pct/100).toFixed(1)));const t=document.createElementNS(NS,'text');t.setAttribute('x',50);t.setAttribute('y',57);t.setAttribute('text-anchor','middle');t.setAttribute('class','st-ring-t');t.textContent=pct+' %';svg.append(t);return svg}
  function vHub(c){
-  const all=[...D.prev,...D.rep].filter(x=>incTest||!x.is_test),ser=[...new Set(all.map(x=>x.service_date))].filter(d=>d<=today()).sort().map(d=>{const l=all.filter(x=>x.service_date===d);return{d,n:l.reduce((a,x)=>a+x.present_count,0),f:l.reduce((a,x)=>a+x.girls,0),g:l.reduce((a,x)=>a+x.boys,0)}});
-  const last=ser.length&&ser[ser.length-1].d.startsWith(month)?ser[ser.length-1]:null,prev=last&&ser.length>1?ser[ser.length-2]:null;
+  const all=[...D.prev,...D.rep].filter(x=>incTest||!x.is_test),ser=[...new Set(all.map(x=>x.service_date))].filter(d=>d<=today()).sort().map(d=>({d,n:all.filter(x=>x.service_date===d).reduce((a,x)=>a+x.present_count,0)}));
+  const mser=ser.filter(x=>x.d.startsWith(month)),last=mser.length?mser[mser.length-1]:null,prev=last&&ser.length>1?ser[ser.indexOf(last)-1]:null;
   const P=persStats(),mono=P.filter(x=>x.r==='mono'),mp=mono.reduce((a,x)=>a+x.tot,0),monoPct=mp?Math.round(mono.reduce((a,x)=>a+x.pres,0)/mp*100):0;
   c.append(monthNav());
-  if(last){
-   const dl=prev?last.n-prev.n:null,mx=Math.max(1,last.n,prev?prev.n:0);
-   c.append(card(h('div',{class:'st-cmp-top'},h('div',{},h('strong',{class:'st-big'},String(last.n)),h('span',{class:'st-bigl'},' enfants le '+dlong(last.d))),dl==null?null:h('span',{class:'st-delta '+(dl>0?'up':dl<0?'down':'eq')},(dl>0?'▲ +'+dl:dl<0?'▼ '+dl:'= stable'))),
-    prev?bar(dlong(prev.d),prev.n/mx*100,prev.n,'#C9B4E3'):null,bar(dlong(last.d),last.n/mx*100,last.n,'#B04CC4'),
-    (()=>{const t=trend();return t?h('div',{class:'st-trend-l'},h('span',{},'Moyenne du mois : '+fmt(Math.round(t.cur.avg*10)/10)),t.pv?delta(t.d):null,t.pv?h('small',{},'vs '+mlab(t.pv.k)):null):null})(),
-    h('p',{class:'ad-hint'},prev?(dl>0?'Plus d’enfants que le dimanche précédent.':dl<0?'Moins d’enfants que le dimanche précédent.':'Autant d’enfants que le dimanche précédent.'):'Pas de dimanche précédent à comparer.')),
-    h('div',{class:'ad-kpis st-k3'},kpi(last.f,'filles'),kpi(last.g,'garçons'),kpi(monoPct+' %','monos présents')));
+  if(mser.length){
+   const tot=mser.reduce((a,x)=>a+x.n,0),avg=tot/mser.length,mx=Math.max(1,...mser.map(x=>x.n)),t=trend();
+   c.append(card(h('p',{class:'st-cap'},'Moyenne par dimanche'),h('div',{class:'st-cmp-top'},h('div',{},h('strong',{class:'st-big'},fmt(Math.round(avg*10)/10)),h('span',{class:'st-bigl'},' enfants')),t&&t.pv?h('div',{class:'st-vs'},delta(t.d),h('small',{},'vs '+mlab(t.pv.k)+' ('+fmt(Math.round(t.pv.avg*10)/10)+')')):null),
+    h('p',{class:'st-cap'},'Dimanche par dimanche'),mser.map(x=>bar(dlong(x.d),x.n/mx*100,x.n,x===last?'#B04CC4':'#C9B4E3')),
+    prev?h('p',{class:'ad-hint'},'Dernier dimanche ('+dlong(last.d)+') : '+(last.n>prev.n?'+':'')+(last.n-prev.n)+' enfants par rapport au '+dlong(prev.d)):null),
+    h('div',{class:'ad-kpis st-k3'},kpi(mser.length,'dimanches'),kpi(tot,'enfants au total'),kpi(monoPct+' %','monos présents')));
   }else c.append(card(h('p',{class:'ad-hint'},'Aucun dimanche passé ce mois-ci.')));
   const al=alertsData(),nal=al.bad.length+al.miss.length+al.late.length;
   const tile=(i,l,s,k,bg,fn)=>h('button',{type:'button',class:'st-tile',style:'background:'+bg,onclick:fn||(()=>{scr=k;paint()})},h('span',{class:'st-ti'},i),h('strong',{},l),h('small',{},s));
