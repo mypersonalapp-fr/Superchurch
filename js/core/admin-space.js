@@ -215,15 +215,63 @@ export function initAdmin({API,KEY,getToken}){
    bars.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},g[1]),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.round(all.length/max*100)+'%;background:'+g[2]},h('span',{class:'ad-bar-on',style:'width:'+(all.length?Math.round(on/all.length*100):0)+'%'}))),h('span',{class:'ad-bar-n'},on+'/'+all.length)));}
   bars.append(h('p',{class:'ad-hint'},'Barre foncée : comptes actifs sur le total du groupe.'));
   r.append(bars);
-  const rep=h('section',{class:'ad-card'},h('h3',{},'Bilans du dimanche'),h('p',{class:'ad-hint'},'Chargement…'));r.append(rep);
-  fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,group_code,present_count,girls,boys,status,comment,is_test&order=service_date.desc,section&limit=60',{headers:{apikey:KEY,Authorization:'Bearer '+getToken()}}).then(x=>x.ok?x.json():Promise.reject()).then(rows=>{
-   rep.replaceChildren(h('h3',{},'Bilans du dimanche'));
-   if(!rows.length){rep.append(h('p',{class:'ad-hint'},'Aucun bilan transmis pour l’instant.'));return}
-   const dates=[...new Set(rows.map(x=>x.service_date))];
-   for(const d of dates){const l=rows.filter(x=>x.service_date===d);const tot=l.reduce((a,x)=>a+x.present_count,0),f=l.reduce((a,x)=>a+x.girls,0),g=l.reduce((a,x)=>a+x.boys,0);
-    rep.append(h('p',{},h('strong',{},new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' : '+tot+' enfants'),' ('+f+' F · '+g+' G)'));
-    for(const x of l)rep.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},(x.is_test?'🧪 ':'')+x.section+(x.slot==='afternoon'?' ap.-midi':'')),h('span',{class:'ad-bar-n'},x.present_count+' · '+x.girls+'F '+x.boys+'G'+(x.status==='Compliqué'?' ⚠️ '+x.comment:''))));}
-  }).catch(()=>{rep.replaceChildren(h('h3',{},'Bilans du dimanche'),h('p',{class:'ad-hint'},'Bilans indisponibles.'))});
+  const rep=h('section',{class:'ad-card'});r.append(rep);renderEffectifs(rep);
+ }
+
+
+ // ---------- Statistiques d'effectif ----------
+ const SEC={BABIES:'BabyKidz','BABIES/SK1':'BabyKidz / SK1',SK1:'SuperKids 1',SK2:'SuperKids 2',CHAMPIONS:'Champions','SK2/CHAMPIONS':'SK2 / Champions',TOPTEENS:'TopTeens'};
+ const COL={BABIES:'#FCEBB6','BABIES/SK1':'#FCEBB6',SK1:'#D6E9FB',SK2:'#DDEFC6',CHAMPIONS:'#E9F3CF','SK2/CHAMPIONS':'#DDEFC6',TOPTEENS:'#F8D6E6'};
+ const dlong=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+ async function renderEffectifs(rep){
+  let incTest=true,rows=null,exp=[];
+  const head=()=>h('h3',{},'Effectifs du dimanche');
+  rep.replaceChildren(head(),h('p',{class:'ad-hint'},'Chargement…'));
+  const A={headers:{apikey:KEY,Authorization:'Bearer '+getToken()}};
+  try{
+   const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+   const [a,b]=await Promise.all([fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,group_code,present_count,girls,boys,kids,status,comment,is_test,submitted_at&order=service_date.desc&limit=400',A),fetch(API+'/rest/v1/planning_services?select=service_date,slot,section&counter=eq.true&service_date=lte.'+today,A)]);
+   if(!a.ok)throw Error();rows=await a.json();exp=b.ok?await b.json():[];
+  }catch{rep.replaceChildren(head(),h('p',{class:'ad-hint'},'Statistiques indisponibles.'));return}
+  const draw=()=>{
+   const R=rows.filter(x=>incTest||!x.is_test);
+   const kids=[];
+   const tg=h('label',{class:'ad-check'},h('input',{type:'checkbox',checked:incTest,onchange:e=>{incTest=e.target.checked;draw()}}),' Inclure les essais 🧪');
+   rep.replaceChildren(head(),tg);
+   if(!R.length){rep.append(h('p',{class:'ad-hint'},'Aucun bilan transmis pour l’instant.'));return}
+   const dates=[...new Set(R.map(x=>x.service_date))].sort();
+   const tot=R.reduce((a,x)=>a+x.present_count,0),f=R.reduce((a,x)=>a+x.girls,0),g=R.reduce((a,x)=>a+x.boys,0);
+   const per=dates.map(d=>{const l=R.filter(x=>x.service_date===d);return{d,n:l.reduce((a,x)=>a+x.present_count,0),f:l.reduce((a,x)=>a+x.girls,0),g:l.reduce((a,x)=>a+x.boys,0)}});
+   const avg=Math.round(tot/dates.length*10)/10,best=per.reduce((m,x)=>x.n>m.n?x:m,per[0]);
+   const kpi=(v,l)=>h('div',{class:'ad-kpi'},h('strong',{},String(v)),h('small',{},l));
+   rep.append(h('div',{class:'ad-kpis'},kpi(tot,'enfants comptés'),kpi(dates.length,dates.length>1?'dimanches':'dimanche'),kpi(avg,'moyenne / dimanche'),kpi(best.n,'record ('+dlong(best.d)+')')));
+   // Filles / garçons
+   const pf=tot?Math.round(f/tot*100):0;
+   rep.append(h('h4',{},'Filles / garçons'),h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-track',style:'flex:1;display:flex;height:22px'},h('span',{style:'width:'+pf+'%;background:#B04CC4'}),h('span',{style:'width:'+(100-pf)+'%;background:#6E9BD6'}))),h('p',{class:'ad-hint'},f+' filles ('+pf+' %) · '+g+' garçons ('+(100-pf)+' %)'));
+   // Évolution par dimanche
+   const mx=Math.max(1,...per.map(x=>x.n));
+   rep.append(h('h4',{},'Évolution'));
+   for(const x of per.slice(-8))rep.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},dlong(x.d)),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.round(x.n/mx*100)+'%;background:#B04CC4'})),h('span',{class:'ad-bar-n'},String(x.n))));
+   // Par équipe (moyenne par dimanche)
+   const secs=[...new Set(R.map(x=>x.section))];
+   const avgs=secs.map(sc=>{const l=R.filter(x=>x.section===sc);return{sc,avg:l.reduce((a,x)=>a+x.present_count,0)/l.length,n:l.length,f:l.reduce((a,x)=>a+x.girls,0),g:l.reduce((a,x)=>a+x.boys,0)}}).sort((a,b)=>b.avg-a.avg);
+   const m2=Math.max(1,...avgs.map(x=>x.avg));
+   rep.append(h('h4',{},'Par équipe (moyenne par dimanche)'));
+   for(const x of avgs)rep.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},SEC[x.sc]||x.sc),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.round(x.avg/m2*100)+'%;background:'+(COL[x.sc]||'#ddd')})),h('span',{class:'ad-bar-n'},(Math.round(x.avg*10)/10)+' · '+x.f+'F '+x.g+'G')));
+   // Suivi des transmissions (vrais bilans uniquement)
+   const real=rows.filter(x=>!x.is_test),expN=exp.length,done=exp.filter(e=>real.some(x=>x.service_date===e.service_date&&x.slot===e.slot&&x.section===e.section)).length;
+   const late=real.filter(x=>x.submitted_at&&new Date(x.submitted_at).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})>x.service_date).length;
+   rep.append(h('h4',{},'Suivi des bilans'),h('p',{class:'ad-hint'},expN?(done+' / '+expN+' bilans reçus pour les effectifs désignés ('+Math.round(done/expN*100)+' %)'+(late?' · '+late+' transmis le lundi':'')+(expN-done?' · '+(expN-done)+' manquant(s)':'')):'Aucun effectif désigné et passé pour le moment.'));
+   // Enfants réguliers
+   const cnt=new Map();for(const x of R)for(const k of (x.kids||[])){const key=k.n.toLowerCase()+'|'+k.s;const o=cnt.get(key)||{n:k.n,s:k.s,c:0};o.c++;cnt.set(key,o)}
+   const top=[...cnt.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'fr')).slice(0,6);
+   if(cnt.size)rep.append(h('h4',{},'Enfants différents : '+cnt.size),h('p',{class:'ad-hint'},'Les plus réguliers : '+top.map(x=>x.n+' ('+x.s+') ×'+x.c).join(' · ')));
+   // Alertes
+   const bad=R.filter(x=>x.status==='Compliqué');
+   rep.append(h('h4',{},'Dimanches compliqués : '+bad.length));
+   for(const x of bad.slice(0,6))rep.append(h('p',{class:'ad-hint'},'⚠️ '+(x.is_test?'🧪 ':'')+dlong(x.service_date)+' · '+(SEC[x.section]||x.section)+' : '+x.comment));
+  };
+  draw();
  }
 
  async function open(){
