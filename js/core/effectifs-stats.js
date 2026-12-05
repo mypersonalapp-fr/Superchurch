@@ -35,7 +35,7 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v
    rep.append(h('div',{class:'ad-kpis'},kpi(tot,'enfants comptés'),kpi(dates.length,dates.length>1?'dimanches':'dimanche'),kpi(avg,'moyenne / dimanche'),kpi(best.n,'record ('+dlong(best.d)+')')));
    // Filles / garçons
    const pf=tot?Math.round(f/tot*100):0;
-   rep.append(h('h4',{},'Filles / garçons'),h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-track',style:'flex:1;display:flex;height:22px'},h('span',{style:'width:'+pf+'%;background:#B04CC4'}),h('span',{style:'width:'+(100-pf)+'%;background:#6E9BD6'}))),h('p',{class:'ad-hint'},f+' filles ('+pf+' %) · '+g+' garçons ('+(100-pf)+' %)'));
+   rep.append(h('h4',{},'Filles / garçons'),h('div',{style:'display:flex;height:22px;border-radius:11px;overflow:hidden;width:100%'},h('span',{style:'width:'+pf+'%;background:#B04CC4'}),h('span',{style:'width:'+(100-pf)+'%;background:#6E9BD6'})),h('p',{class:'ad-hint'},f+' filles ('+pf+' %) · '+g+' garçons ('+(100-pf)+' %)'));
    // Évolution par dimanche
    const mx=Math.max(1,...per.map(x=>x.n));
    rep.append(h('h4',{},'Évolution'));
@@ -45,7 +45,8 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v
    const avgs=secs.map(sc=>{const l=R.filter(x=>x.section===sc);return{sc,avg:l.reduce((a,x)=>a+x.present_count,0)/l.length,n:l.length,f:l.reduce((a,x)=>a+x.girls,0),g:l.reduce((a,x)=>a+x.boys,0)}}).sort((a,b)=>b.avg-a.avg);
    const m2=Math.max(1,...avgs.map(x=>x.avg));
    rep.append(h('h4',{},'Par équipe (moyenne par dimanche)'));
-   for(const x of avgs)rep.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},SEC[x.sc]||x.sc),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.round(x.avg/m2*100)+'%;background:'+(COL[x.sc]||'#ddd')})),h('span',{class:'ad-bar-n'},(Math.round(x.avg*10)/10)+' · '+x.f+'F '+x.g+'G')));
+   for(const x of avgs)rep.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},SEC[x.sc]||x.sc),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.round(x.avg/m2*100)+'%;background:'+(COL[x.sc]||'#ddd')})),h('span',{class:'ad-bar-n'},String(Math.round(x.avg*10)/10))));
+   rep.append(h('p',{class:'ad-hint'},avgs.map(x=>(SEC[x.sc]||x.sc)+' : '+x.f+' F · '+x.g+' G').join(' — ')));
    // Suivi des transmissions (vrais bilans uniquement)
    const real=rows.filter(x=>!x.is_test),expN=exp.length,done=exp.filter(e=>real.some(x=>x.service_date===e.service_date&&x.slot===e.slot&&x.section===e.section)).length;
    const late=real.filter(x=>x.submitted_at&&new Date(x.submitted_at).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})>x.service_date).length;
@@ -63,7 +64,7 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v
     const cnt=new Map();for(const x of MR)for(const k of (x.kids||[])){const key=x.section+'|'+k.n.toLowerCase()+'|'+k.s;const o=cnt.get(key)||{n:k.n,s:k.s,sec:x.section,c:0};o.c++;cnt.set(key,o)}
     const all=[...cnt.values()].map(o=>({...o,t:secDates.get(o.sec).size}));
     const always=all.filter(o=>o.t>=2&&o.c===o.t).sort((a,b)=>a.sec.localeCompare(b.sec)||a.n.localeCompare(b.n,'fr'));
-    if(always.length){rep.append(h('p',{class:'ad-hint'},'🏅 Toujours présents ce mois-ci :'));for(const o of always)rep.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},o.n+' ('+o.s+')'),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:100%;background:'+(COL[o.sec]||'#B04CC4')})),h('span',{class:'ad-bar-n'},o.c+'/'+o.t+' · '+(SEC[o.sec]||o.sec))))}
+    if(always.length){rep.append(h('p',{class:'ad-hint'},'🏅 Toujours présents ce mois-ci :'));for(const o of always)rep.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},o.n+' ('+o.s+') · '+(SEC[o.sec]||o.sec)),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:100%;background:'+(COL[o.sec]||'#B04CC4')})),h('span',{class:'ad-bar-n'},o.c+'/'+o.t)))}
     else rep.append(h('p',{class:'ad-hint'},'Aucun enfant présent à tous les dimanches de ce mois.'));
     const near=all.filter(o=>o.t>=2&&o.c<o.t&&o.c/o.t>=0.75).sort((a,b)=>b.c/b.t-a.c/a.t||a.n.localeCompare(b.n,'fr')).slice(0,8);
     if(near.length)rep.append(h('p',{class:'ad-hint'},'Presque toujours : '+near.map(o=>o.n+' '+o.c+'/'+o.t).join(' · ')));
