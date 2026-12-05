@@ -13,7 +13,9 @@ export function initCounter({API,KEY,getToken,canRead}){
  const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
  async function load(){
   try{duties=await rpc('counter_duties')}catch{duties=[]}
-  tile.hidden=!(duties.length||canRead);
+  const open=duties.some(d=>!d.submitted&&d.service_date<=today());
+  tile.disabled=!(open||canRead);tile.classList.toggle('locked',tile.disabled);
+  const nt=$('counterNote');if(nt)nt.textContent=open?'À remplir aujourd’hui':canRead?'Bilans reçus':'🔒 Réservé à la personne de service';
   draw();
  }
  function draw(){
