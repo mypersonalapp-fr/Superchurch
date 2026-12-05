@@ -1,4 +1,5 @@
 // Effectif du dimanche : le moniteur désigné note les enfants (prénom + F/G), le bilan part directement aux responsables et à l'admin.
+import {renderEffectifs} from './effectifs-stats.js';
 const $=id=>document.getElementById(id);
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const GN={BBZ:'BabyKidz',SK1:'SuperKids 1','SK2/CK':'SuperKids 2 / Champions','TTF/TTG':'TopTeens'};
@@ -65,6 +66,7 @@ export function initCounter({API,KEY,getToken,canRead}){
  }
  function draw2(){const y=window.scrollY;draw();window.scrollTo(0,y)}
  async function reports(){
+  const st=el('section',null,'mono-card');root.append(st);renderEffectifs(st,{API,KEY,getToken});
   const sec=el('section',null,'mono-card');sec.append(el('h3','Bilans reçus'));root.append(sec);
   try{
    const r=await fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,group_code,present_count,girls,boys,status,comment,is_test&order=service_date.desc&limit=30',{headers:H()});
