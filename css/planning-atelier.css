@@ -42,3 +42,13 @@ main>.toolbar:has(#publish){gap:6px}
 #picker{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:78dvh;border-radius:28px 28px 0 0;border-width:4px 0 0 0;background:#fff;box-shadow:0 -6px 24px #3a1c5e47}
 #picker #done{position:sticky;bottom:0;width:100%;height:48px;margin-top:8px}
 }
+.placed{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:36px;align-items:center}.pillx{border:0;cursor:pointer;font:800 13px Nunito,Arial,sans-serif;min-height:36px;border-radius:18px;padding:0 12px}.nobody{font-size:13px;font-weight:700;color:#6b5190}
+/* Portrait (maquette A) : en-tête épuré, barre Enregistrer / Publier fixe en bas */
+@media(orientation:portrait){
+header img{display:none}header{justify-content:space-between}h1{margin:0;font-size:22px;text-align:center;flex:1}
+.notice{display:none}
+main>.toolbar:has(#publish){position:sticky;bottom:0;z-index:5;background:linear-gradient(transparent,#fff6cf 30%);padding:8px 0 4px;justify-content:center;gap:8px}
+main>.toolbar:has(#publish) button{flex:1;height:48px;border-radius:24px}
+main>p:not(.notice):not(#feedback){font-size:12px;text-align:center;margin:6px 0}
+}
+@media(orientation:portrait){main>.toolbar:has(#publish) button{font-size:14px;line-height:1.1;padding:0 8px;min-height:48px;height:auto}main>.toolbar:has(#publish){background:none}}
