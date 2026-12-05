@@ -144,7 +144,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   c.append(monthNav());
   if(mser.length){
    const tot=mser.reduce((a,x)=>a+x.n,0),avg=tot/mser.length,mx=Math.max(1,...mser.map(x=>x.n)),t=trend();
-   c.append(card(h('p',{class:'st-cap'},'Moyenne par dimanche'),h('div',{class:'st-cmp-top'},h('div',{},h('strong',{class:'st-big'},fmt(Math.round(avg*10)/10)),h('span',{class:'st-bigl'},' enfants')),t&&t.pv?h('div',{class:'st-vs'},delta(t.d),h('small',{},'vs '+mlab(t.pv.k)+' ('+fmt(Math.round(t.pv.avg*10)/10)+')')):null),
+   c.append(card(h('p',{class:'st-cap'},'Moyenne par dimanche'),h('div',{class:'st-cmp-top'},h('div',{},h('strong',{class:'st-big'},f2(avg)),h('span',{class:'st-bigl'},' enfants'),h('small',{class:'st-sm'},tot+' ÷ '+mser.length+' dimanches')),t&&t.pv?h('div',{class:'st-vs'},delta(t.d),h('small',{},'vs '+mlab(t.pv.k)+' ('+f2(t.pv.avg)+')')):null),
     h('p',{class:'st-cap'},'Dimanche par dimanche'),mser.map(x=>bar(dlong(x.d),x.n/mx*100,x.n,x===last?'#B04CC4':'#C9B4E3')),
     prev?h('p',{class:'ad-hint'},'Dernier dimanche ('+dlong(last.d)+') : '+(last.n>prev.n?'+':'')+(last.n-prev.n)+' enfants par rapport au '+dlong(prev.d)):null),
     h('div',{class:'ad-kpis st-k3'},kpi(mser.length,'dimanches'),kpi(tot,'enfants au total'),kpi(monoPct+' %','monos présents')));
@@ -154,14 +154,25 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   c.append(h('div',{class:'st-tiles'},tile('👧','Enfants','Filles, garçons, groupes','enf','#F2E6FF'),tile('🧑‍🏫','Équipe','Monos et aides','eq','#D6E9FB'),tile('📤','Exports','PDF et Excel','ex','#FFE680'),tile('⚠️','Alertes',nal?nal+' à voir':'Rien à signaler','al','#F8D6E6'),comptes?tile('👥','Comptes','Actifs, inactifs','cpt','#DDEFC6'):null));
   c.append(h('label',{class:'ad-check'},h('input',{type:'checkbox',checked:incTest,onchange:e=>{incTest=e.target.checked;paint()}}),' Inclure les essais 🧪'));
  }
+ const f2=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');
+ function tbl(head,rows,foot,hi){return h('div',{class:'st-tblw'},h('table',{class:'st-tbl'},h('thead',{},h('tr',{},head.map((x,i)=>h('th',{class:i?'n':''},x)))),h('tbody',{},rows.map(r=>h('tr',{class:r.hi?'hi':''},r.c.map((x,i)=>h('td',{class:i?'n':''},x))))),h('tfoot',{},foot.map(r=>h('tr',{},r.map((x,i)=>h('td',{class:i?'n':''},x)))))))}
  function vEnf(c){
   c.append(title('Enfants'),sunChips());
-  c.append(h('div',{class:'st-teams'},[{k:'all',s:'Tous',c:'#EADCFA'},...TEAMS].map(t=>{const v=avgTeam(t.k);return h('button',{type:'button',class:'st-team-t'+(team===t.k?' on':''),style:'background:'+t.c,onclick:()=>{team=t.k;paint()}},h('strong',{},fmt(v[0]+v[1])),h('small',{},t.s))})));
-  const v=avgTeam(team),tot=v[0]+v[1],mx=Math.max(1,v[0],v[1]),tt=team==='all'?null:TN[team];
-  c.append(card(h('h4',{},(tt?tt.n:'Tous les groupes')+' · '+(sun==='M'?'moyenne par dimanche':dlong(sun||today()))),bar('👧 Filles',v[0]/mx*100,fmt(v[0]),tt?tt.c2:'#B04CC4'),bar('👦 Garçons',v[1]/mx*100,fmt(v[1]),'#6E9BD6'),h('p',{class:'ad-hint'},tot?fmt(tot)+' enfants · '+Math.round(v[0]/tot*100)+' % de filles':'Aucun bilan pour cette période.')));
-  const ev=dates().map(d=>{const s=sumTeam(d,team);return{d,n:s[0]+s[1]}}).filter(e=>e.n),em=Math.max(1,...ev.map(e=>e.n));
-  const tr=trend();if(tr&&team==='all'){const mx2=Math.max(1,...tr.ms.map(x=>x.avg));c.append(card(h('div',{class:'st-cmp-top'},h('h4',{},'Mois par mois'),tr.pv?delta(tr.d):null),tr.ms.map(x=>bar(mlab(x.k),x.avg/mx2*100,fmt(Math.round(x.avg*10)/10),x.k===month?'#B04CC4':'#C9B4E3')),h('p',{class:'ad-hint'},'Moyenne d’enfants par dimanche.'+(tr.pv?' Écart avec '+mlab(tr.pv.k)+'.':''))))}
-  if(ev.length)c.append(card(h('h4',{},'Évolution des dimanches'),ev.map(e=>bar(dlong(e.d),e.n/em*100,e.n,tt?tt.c2:'#B04CC4'))));
+  const ds=dates().filter(d=>R().some(x=>x.service_date===d)),pick=sun==='M'||!sun?ds:ds.filter(d=>d===sun);
+  const cnt=(d,k)=>{const s=sumTeam(d,k);return s[0]+s[1]},has=(d,k)=>R().some(x=>x.service_date===d&&(k==='all'||teamOf(x.section)===k));
+  const sumOver=k=>pick.reduce((a,d)=>{const s=sumTeam(d,k);return[a[0]+s[0],a[1]+s[1]]},[0,0]);
+  c.append(h('div',{class:'st-teams'},[{k:'all',s:'Tous',c:'#EADCFA'},...TEAMS].map(t=>{const v=sumOver(t.k);return h('button',{type:'button',class:'st-team-t'+(team===t.k?' on':''),style:'background:'+t.c,onclick:()=>{team=t.k;paint()}},h('strong',{},String(v[0]+v[1])),h('small',{},t.s))})));
+  const v=sumOver(team),tot=v[0]+v[1],mx=Math.max(1,v[0],v[1]),tt=team==='all'?null:TN[team],nd=pick.filter(d=>has(d,team)).length;
+  c.append(card(h('h4',{},(tt?tt.n:'Tous les groupes')+' · '+(sun==='M'?'total du mois':dlong(sun||today()))),bar('👧 Filles',v[0]/mx*100,v[0],tt?tt.c2:'#B04CC4'),bar('👦 Garçons',v[1]/mx*100,v[1],'#6E9BD6'),h('p',{class:'ad-hint'},tot?tot+' enfants'+(sun==='M'&&nd?' sur '+nd+' dimanche'+(nd>1?'s':'')+' · moyenne '+f2(tot/nd)+' par dimanche':'')+' · '+Math.round(v[0]/tot*100)+' % de filles':'Aucun bilan pour cette période.')));
+  if(!ds.length)return;
+  const rows=ds.map(d=>({hi:d===sun,c:team==='all'?[dlong(d),...TEAMS.map(t=>has(d,t.k)?String(cnt(d,t.k)):'–'),String(cnt(d,'all'))]:[dlong(d),has(d,team)?String(sumTeam(d,team)[0]):'–',has(d,team)?String(sumTeam(d,team)[1]):'–',has(d,team)?String(cnt(d,team)):'–']}));
+  let head,foot;
+  if(team==='all'){head=['Dim.',...TEAMS.map(t=>t.s.replace('/Ch.','')),'Total'];const ks=[...TEAMS.map(t=>t.k),'all'],tots=ks.map(k=>ds.reduce((a,d)=>a+cnt(d,k),0)),ns=ks.map(k=>ds.filter(d=>has(d,k)).length);foot=[['Total',...tots.map(String)],['Moyenne',...tots.map((t,i)=>ns[i]?f2(t/ns[i]):'–')]]}
+  else{head=['Dimanche','Filles','Garçons','Total'];const F=ds.reduce((a,d)=>a+sumTeam(d,team)[0],0),G=ds.reduce((a,d)=>a+sumTeam(d,team)[1],0),n=ds.filter(d=>has(d,team)).length;foot=[['Total',String(F),String(G),String(F+G)],['Moyenne',n?f2(F/n):'–',n?f2(G/n):'–',n?f2((F+G)/n):'–']]}
+  c.append(card(h('h4',{},'Effectif réel, dimanche par dimanche'),tbl(head,rows,foot),h('p',{class:'ad-hint'},'« – » : pas d’effectif reçu ce dimanche-là. Moyenne = total ÷ nombre de dimanches avec effectif.')));
+  if(team==='all'){const fr2=ds.map(d=>({hi:d===sun,c:[dlong(d),String(sumTeam(d,'all')[0]),String(sumTeam(d,'all')[1]),String(cnt(d,'all'))]})),F=ds.reduce((a,d)=>a+sumTeam(d,'all')[0],0),G=ds.reduce((a,d)=>a+sumTeam(d,'all')[1],0);
+   c.append(card(h('h4',{},'Filles et garçons, tous groupes'),tbl(['Dimanche','Filles','Garçons','Total'],fr2,[['Total',String(F),String(G),String(F+G)],['Moyenne',f2(F/ds.length),f2(G/ds.length),f2((F+G)/ds.length)]])))}
+  const tr=trend();if(tr&&team==='all'){const mx2=Math.max(1,...tr.ms.map(x=>x.avg));c.append(card(h('div',{class:'st-cmp-top'},h('h4',{},'Mois par mois'),tr.pv?delta(tr.d):null),tr.ms.map(x=>bar(mlab(x.k),x.avg/mx2*100,f2(x.avg),x.k===month?'#B04CC4':'#C9B4E3')),h('p',{class:'ad-hint'},'Moyenne d’enfants par dimanche.')))}
  }
  function vEq(c){
   c.append(title('Équipe'));
