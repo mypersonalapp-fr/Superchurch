@@ -96,11 +96,12 @@ export async function renderStatsTab(root,{API,KEY,getToken}){
   c.append(h('div',{class:'ad-kpis'},kpi(pct('mono')+' %','monos présents'),kpi(pct('aide')+' %','aides présentes'),kpi(nAbs,'absences')));
   for(const t of TEAMS.filter(t=>inTeam(t.k))){
    const l=P.filter(x=>x.k===t.k);if(!l.length)continue;
-   c.append(h('h4',{style:'border-left:8px solid '+t.c+';padding-left:8px'},t.n));
+   const rs=r=>{const q=l.filter(x=>x.r===r),T=q.reduce((a,x)=>a+x.tot,0);return q.length?Math.round(q.reduce((a,x)=>a+x.pres,0)/T*100)+' %':'—'};
+   const d=h('details',{class:'st-acc',style:'border-left:8px solid '+t.c},h('summary',{},h('strong',{},t.n),h('span',{},'Monos '+rs('mono')+' · Aides '+rs('aide'))));
+   if(team!=='all')d.open=true;
    for(const r of ['mono','aide']){const L=l.filter(x=>x.r===r).sort((a,b)=>fr(a.name,b.name));if(!L.length)continue;
-    c.append(h('p',{class:'ad-hint'},r==='mono'?'Moniteurs':'Aides'));
-    for(const x of L)c.append(h('div',{class:'st-person'},h('span',{class:'st-pn'},x.name),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.round(x.pres/x.tot*100)+'%;background:'+(x.miss.length?'#E0A800':'#4CAF7A')})),h('span',{class:'ad-bar-n'},x.pres+'/'+x.tot),x.miss.length?h('small',{},'absent : '+x.miss.join(', ')):null))}
-  }
+    d.append(h('p',{class:'ad-hint'},r==='mono'?'Moniteurs':'Aides'),h('div',{class:'st-pills'},L.map(x=>h('span',{class:'st-pill'+(x.miss.length?' no':'')},x.name+' '+x.pres+'/'+x.tot+(x.miss.length?' · abs. '+x.miss.join(', '):'')))))}
+   c.append(d)}
  }
  function viewF(c){
   const ds=dates();
