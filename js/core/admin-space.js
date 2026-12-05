@@ -199,7 +199,7 @@ export function initAdmin({API,KEY,getToken}){
  }
 
  // ---------- Statistiques ----------
- function renderStats(r){
+ function renderComptes(r){
   const total=dir.length,actifs=dir.filter(isActive).length,inactifs=total-actifs,pending=dir.filter(m=>m.account_status==='Activation en attente').length;
   const pct=total?Math.round(actifs/total*100):0;const C=2*Math.PI*42;
   const svgNS='http://www.w3.org/2000/svg';
@@ -216,8 +216,8 @@ export function initAdmin({API,KEY,getToken}){
    bars.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},g[1]),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.round(all.length/max*100)+'%;background:'+g[2]},h('span',{class:'ad-bar-on',style:'width:'+(all.length?Math.round(on/all.length*100):0)+'%'}))),h('span',{class:'ad-bar-n'},on+'/'+all.length)));}
   bars.append(h('p',{class:'ad-hint'},'Barre foncée : comptes actifs sur le total du groupe.'));
   r.append(bars);
-  const rep=h('section',{class:'ad-card'});r.append(rep);renderStatsTab(rep,{API,KEY,getToken});
  }
+ function renderStats(r){const rep=h('section',{class:'ad-card'});r.append(rep);renderStatsTab(rep,{API,KEY,getToken,comptes:renderComptes})}
 
 
  async function open(){
