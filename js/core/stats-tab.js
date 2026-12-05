@@ -1,0 +1,212 @@
+import {makeXlsx} from './xlsx-lite.js';
+// Onglet « Statistiques » (admin et direction du département) : enfants, monos/aides, fiches de présence imprimables, alertes.
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e[k]=v;else if(k==='checked'){e.checked=!!v}else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr=(a,b)=>a.localeCompare(b,'fr');
+const TEAMS=[{k:'BBZ',n:'BabyKidz',s:'BBK',c:'#FCEBB6',c2:'#E5BE4A'},{k:'SK1',n:'SuperKids 1',s:'SK1',c:'#D6E9FB',c2:'#7FB2E4'},{k:'SK2',n:'SK2 / Champions',s:'SK2/Ch.',c:'#DDEFC6',c2:'#93C760'},{k:'TT',n:'TopTeens',s:'TopT.',c:'#F8D6E6',c2:'#E08DB5'}];
+const teamOf=s=>String(s).startsWith('BABIES')?'BBZ':s==='SK1'?'SK1':s==='TOPTEENS'?'TT':'SK2';
+const TN=Object.fromEntries(TEAMS.map(t=>[t.k,t]));
+const dfr=d=>d.split('-').reverse().join('/');
+const dlong=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const dfull=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const lastDay=m=>{const [y,mo]=m.split('-').map(Number);return new Date(Date.UTC(y,mo,0)).toISOString().slice(0,10)};
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+const shift=(m,n)=>{const [y,mo]=m.split('-').map(Number);return new Date(Date.UTC(y,mo-1+n,1)).toISOString().slice(0,7)};
+const csvCell=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function download(name,lines){const blob=new Blob(['﻿'+lines.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const cap=t=>String(t||'').charAt(0).toUpperCase()+String(t||'').slice(1);
+const pname=p=>cap(p.first_name)+(p.last_name?' '+p.last_name.charAt(0).toUpperCase()+'.':'');
+
+
+export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
+ let month=today().slice(0,7),scr='hub',team='all',sun=null,doc=0,grp='all',incTest=true,D=null,err=false;
+ const A=()=>({apikey:KEY,Authorization:'Bearer '+getToken()});
+ async function load(){
+  D=null;err=false;paint();
+  const f=month+'-01',l=lastDay(month);
+  try{
+   const pf=shift(month,-5)+'-01',pl=lastDay(shift(month,-1));
+   const [a,b,c,pv]=await Promise.all([
+    fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,present_count,girls,boys,kids,status,comment,is_test,submitted_at&service_date=gte.'+f+'&service_date=lte.'+l+'&order=service_date',{headers:A()}),
+    fetch(API+'/rest/v1/rpc/planning_month',{method:'POST',headers:{...A(),'Content-Type':'application/json'},body:JSON.stringify({p_month:f})}),
+    fetch(API+'/rest/v1/absences?select=member_id,date_from,date_to,kind,status&cancelled_at=is.null&date_from=lte.'+l+'&date_to=gte.'+f,{headers:A()}),
+    fetch(API+'/rest/v1/sunday_reports?select=service_date,present_count,girls,boys,is_test&service_date=gte.'+pf+'&service_date=lte.'+pl+'&order=service_date',{headers:A()})]);
+   if(!a.ok)throw Error();
+   D={rep:await a.json(),plan:b.ok?await b.json():[],abs:c.ok?await c.json():[],prev:pv.ok?await pv.json():[]};
+   const ds=dates();if(sun!=='M'&&!ds.includes(sun))sun=ds.length?ds[ds.length-1]:'M';
+  }catch{err=true}
+  paint();
+ }
+ const absent=(id,d)=>D.abs.some(a=>a.member_id===id&&a.date_from<=d&&a.date_to>=d);
+ const absKind=(id,d)=>(D.abs.find(a=>a.member_id===id&&a.date_from<=d&&a.date_to>=d)||{}).kind||'';
+ const R=()=>D.rep.filter(x=>incTest||!x.is_test);
+ const dates=()=>{const t=today();return [...new Set([...R().map(x=>x.service_date),...D.plan.map(x=>x.service_date)])].filter(d=>d<=t).sort()};
+ function people(d,k){
+  const seen=new Map();
+  for(const p of D.plan)if(p.service_date===d&&teamOf(p.section)===k&&!seen.has(p.member_id))seen.set(p.member_id,p);
+  const out={mono:{p:[],a:[]},aide:{p:[],a:[]}};
+  for(const p of seen.values()){const r=p.role==='Aide'||p.role==='Formation'?'aide':'mono';out[r][absent(p.member_id,d)?'a':'p'].push(pname(p))}
+  for(const r of ['mono','aide'])for(const s of ['p','a'])out[r][s].sort(fr);
+  return out;
+ }
+ function fiche(d){
+  return TEAMS.map(t=>{
+   const rs=R().filter(x=>x.service_date===d&&teamOf(x.section)===t.k),kids=rs.flatMap(x=>x.kids||[]);
+   const ppl=people(d,t.k);
+   return{t,rs,F:kids.filter(k=>k.s==='F').sort((a,b)=>fr(a.n,b.n)).map(k=>(k.new?'🆕 ':'')+k.n),G:kids.filter(k=>k.s!=='F').sort((a,b)=>fr(a.n,b.n)).map(k=>(k.new?'🆕 ':'')+k.n),nn:kids.filter(k=>k.new).length,n:rs.reduce((a,x)=>a+x.present_count,0),ppl,bad:rs.filter(x=>x.status==='Compliqué'),test:rs.some(x=>x.is_test)};
+  }).filter(f=>f.rs.length||f.ppl.mono.p.length+f.ppl.mono.a.length+f.ppl.aide.p.length+f.ppl.aide.a.length);
+ }
+ const inTeam=k=>team==='all'||team===k;
+ const sunDates=()=>sun==='M'||!sun?dates():[sun];
+ const rowsCsv=ds=>[['Date','Équipe','Catégorie','Prénom','Sexe','Présence'],...ds.flatMap(d=>fiche(d).filter(f=>inTeam(f.t.k)).flatMap(f=>[
+  ...f.F.map(n=>[dfr(d),f.t.n,'Enfant',n,'Fille','Présent']),...f.G.map(n=>[dfr(d),f.t.n,'Enfant',n,'Garçon','Présent']),
+  ...['mono','aide'].flatMap(r=>[...f.ppl[r].p.map(n=>[dfr(d),f.t.n,r==='mono'?'Moniteur':'Aide',n,'','Présent']),...f.ppl[r].a.map(n=>[dfr(d),f.t.n,r==='mono'?'Moniteur':'Aide',n,'','Absent'])])]))];
+ function sheetHtml(ds,title){
+  const list=l=>l.length?l.map(esc).join(', '):'—';
+  const page=d=>{const F=fiche(d).filter(f=>inTeam(f.t.k));const tot=F.reduce((a,f)=>a+f.n,0);
+   return '<section class="pg"><h2>'+esc(dfull(d))+'</h2><p class="sub">'+tot+' enfants'+(F.some(f=>f.test)?' · <b>essai</b>':'')+'</p>'+F.map(f=>
+    '<div class="tm" style="border-top:6px solid '+f.t.c+'"><h3>'+esc(f.t.n)+' <span>'+f.n+' enfants · '+f.F.length+' filles · '+f.G.length+' garçons'+(f.nn?' · '+f.nn+' nouveau'+(f.nn>1?'x':''):'')+'</span></h3><div class="cols"><div><b>Filles</b><ol>'+(f.F.map(n=>'<li>'+esc(n)+'</li>').join('')||'<li class="no">—</li>')+'</ol></div><div><b>Garçons</b><ol>'+(f.G.map(n=>'<li>'+esc(n)+'</li>').join('')||'<li class="no">—</li>')+'</ol></div></div>'+
+    '<p><b>Moniteurs présents :</b> '+list(f.ppl.mono.p)+'<br><b>Moniteurs absents :</b> '+list(f.ppl.mono.a)+'<br><b>Aides présentes :</b> '+list(f.ppl.aide.p)+'<br><b>Aides absentes :</b> '+list(f.ppl.aide.a)+'</p>'+(f.bad.length?'<p class="warn">⚠ '+f.bad.map(x=>esc(x.comment)).join(' · ')+'</p>':'')+'</div>').join('')+(F.length?'':'<p>Aucune donnée.</p>')+'</section>'};
+  let sum='';
+  if(ds.length>1){const rows=ds.map(d=>{const F=fiche(d).filter(f=>inTeam(f.t.k));const m=F.reduce((a,f)=>[a[0]+f.ppl.mono.p.length+f.ppl.aide.p.length,a[1]+f.ppl.mono.a.length+f.ppl.aide.a.length],[0,0]);return '<tr><td>'+dfr(d)+'</td><td>'+F.reduce((a,f)=>a+f.n,0)+'</td><td>'+F.reduce((a,f)=>a+f.F.length,0)+'</td><td>'+F.reduce((a,f)=>a+f.G.length,0)+'</td><td>'+m[0]+'</td><td>'+m[1]+'</td></tr>'}).join('');
+   sum='<section class="pg"><h2>'+esc(title)+'</h2><table><tr><th>Dimanche</th><th>Enfants</th><th>Filles</th><th>Garçons</th><th>Équipe présente</th><th>Équipe absente</th></tr>'+rows+'</table></section>'}
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Nunito,Arial,sans-serif;color:#2c1a45;margin:0;font-size:13px}.pg{page-break-after:always}h1{font-size:12px;color:#7b2d8e;margin:0 0 4px;letter-spacing:.08em;text-transform:uppercase}h2{margin:0;font-size:22px;text-transform:capitalize}.sub{margin:2px 0 12px;color:#6b5190}.tm{border:1px solid #d9c9ee;border-radius:10px;padding:8px 12px;margin:0 0 10px;break-inside:avoid}h3{margin:0 0 6px;font-size:16px}h3 span{font-size:12px;font-weight:400;color:#6b5190}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}ol{margin:2px 0 6px;padding-left:20px;columns:1}li.no{list-style:none;color:#999}.warn{background:#fff3b0;padding:4px 8px;border-radius:6px}table{border-collapse:collapse;width:100%;margin-top:10px}td,th{border:1px solid #d9c9ee;padding:6px 8px;text-align:center}th{background:#f2e6ff}</style></head><body><h1>Superchurch · Fiche de présence</h1>'+sum+ds.map(page).join('')+'</body></html>';
+ }
+ function printSheet(ds,title){const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pour imprimer / enregistrer en PDF.');return}w.document.write(sheetHtml(ds,title));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch{}},500)}
+
+ // ----- liste des prénoms (présences sur la période) -----
+ function namesData(ds){
+  return TEAMS.filter(t=>inTeam(t.k)).map(t=>{
+   const days=ds.filter(d=>R().some(x=>x.service_date===d&&teamOf(x.section)===t.k)),m=new Map();
+   for(const d of days)for(const x of R().filter(x=>x.service_date===d&&teamOf(x.section)===t.k))for(const k of x.kids||[]){const key=k.n.toLowerCase()+'|'+(k.s==='F'?'F':'G');const o=m.get(key)||{n:k.n,s:k.s==='F'?'F':'G',c:0,nw:false};o.c++;if(k.new)o.nw=true;m.set(key,o)}
+   const L=[...m.values()];
+   return{t,total:days.length,F:L.filter(o=>o.s==='F').sort((a,b)=>fr(a.n,b.n)),G:L.filter(o=>o.s==='G').sort((a,b)=>fr(a.n,b.n))};
+  }).filter(x=>x.F.length+x.G.length);
+ }
+ function namesHtml(ds,title){
+  const li=(l,tot,multi)=>l.map(o=>'<li>'+(o.nw?'🆕 ':'')+esc(o.n)+(multi?' <span style="color:#6B5190">'+o.c+'/'+tot+'</span>':'')+'</li>').join('')||'<li class="no">—</li>';
+  const multi=ds.length>1;
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Nunito,Arial,sans-serif;color:#2c1a45;margin:0;font-size:13px}h1{font-size:12px;color:#7b2d8e;margin:0 0 4px;letter-spacing:.08em;text-transform:uppercase}h2{margin:0;font-size:22px;text-transform:capitalize}.sub{margin:2px 0 12px;color:#6b5190}.tm{border:1px solid #d9c9ee;border-radius:10px;padding:8px 12px;margin:0 0 10px;break-inside:avoid}h3{margin:0 0 6px;font-size:16px}h3 span{font-size:12px;font-weight:400;color:#6b5190}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}ol{margin:2px 0 6px;padding-left:20px}li.no{list-style:none;color:#999}</style></head><body><h1>Superchurch · Prénoms des enfants</h1><h2>'+esc(title)+'</h2><p class="sub">'+(multi?'Présences sur '+ds.length+' dimanches (ex. 3/4).':'Dimanche seul.')+'</p>'
+   +namesData(ds).map(x=>'<div class="tm" style="border-top:6px solid '+x.t.c+'"><h3>'+esc(x.t.n)+' <span>'+(x.F.length+x.G.length)+' enfants</span></h3><div class="cols"><div><b>Filles ('+x.F.length+')</b><ol>'+li(x.F,x.total,multi)+'</ol></div><div><b>Garçons ('+x.G.length+')</b><ol>'+li(x.G,x.total,multi)+'</ol></div></div></div>').join('')+'</body></html>';
+ }
+ function openHtml(html){const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pour imprimer / enregistrer en PDF.');return}w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch{}},500)}
+ const withGrp=fn=>{const t0=team;team=grp;try{return fn()}finally{team=t0}};
+ const periodLabel=()=>sun==='M'||!sun?new Date(month+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):dfull(sun);
+ const grpName=()=>grp==='all'?'Tous les groupes':TN[grp].n;
+ function doPdf(){withGrp(()=>{const ds=sunDates();if(doc===0)openHtml(sheetHtml(ds,'Présences · '+periodLabel()+' · '+grpName()).replace('</body>','<script>setTimeout(function(){},0)</script></body>'));else openHtml(namesHtml(ds,periodLabel()+' · '+grpName()))})}
+ function saveBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+ function doCsv(){withGrp(()=>{const ds=sunDates();const tag=(sun==='M'||!sun?month:sun)+(grp==='all'?'':'-'+grp);let sheets;
+  if(doc===0){
+   const rec=[['Dimanche','Équipe','Enfants','Filles','Garçons','Monos présents','Monos absents','Aides présentes','Aides absentes'],...ds.flatMap(d=>fiche(d).filter(f=>inTeam(f.t.k)).map(f=>[dfr(d),f.t.n,f.n,f.F.length,f.G.length,f.ppl.mono.p.length,f.ppl.mono.a.length,f.ppl.aide.p.length,f.ppl.aide.a.length]))];
+   sheets=[{name:'Récap',rows:rec,widths:[13,18,10,9,10,15,14,15,14],filter:true},{name:'Détail',rows:rowsCsv(ds),widths:[13,18,13,18,10,11],filter:true}];
+  }else{
+   const nd=namesData(ds);
+   sheets=[{name:'Prénoms',rows:[['Équipe','Sexe','Prénom','Présences','Sur'],...nd.flatMap(x=>[...x.F.map(o=>[x.t.n,'Fille',o.n,o.c,x.total]),...x.G.map(o=>[x.t.n,'Garçon',o.n,o.c,x.total])])],widths:[18,10,18,11,6],filter:true},{name:'Récap',rows:[['Équipe','Filles','Garçons','Total'],...nd.map(x=>[x.t.n,x.F.length,x.G.length,x.F.length+x.G.length])],widths:[18,9,10,9]}];
+  }
+  saveBlob((doc===0?'presences-':'prenoms-')+tag+'.xlsx',makeXlsx(sheets))})}
+ // ----- calculs -----
+ function persStats(){
+  const ds=dates(),m=new Map();
+  for(const d of ds)for(const t of TEAMS){const seen=new Set();for(const p of D.plan)if(p.service_date===d&&teamOf(p.section)===t.k&&!seen.has(p.member_id)){seen.add(p.member_id);const key=p.member_id+'|'+t.k;const o=m.get(key)||{name:pname(p),k:t.k,r:p.role==='Aide'||p.role==='Formation'?'aide':'mono',tot:0,pres:0,miss:[]};o.tot++;if(absent(p.member_id,d))o.miss.push(dlong(d)+(absKind(p.member_id,d)?' · '+absKind(p.member_id,d).toLowerCase():''));else o.pres++;m.set(key,o)}}
+  return [...m.values()];
+ }
+ const sumTeam=(d,k)=>R().filter(x=>x.service_date===d&&(k==='all'||teamOf(x.section)===k)).reduce((a,x)=>[a[0]+x.girls,a[1]+x.boys],[0,0]);
+ const avgTeam=k=>{const ds=sun==='M'?[...new Set(R().filter(x=>k==='all'||teamOf(x.section)===k).map(x=>x.service_date))]:[sun];const n=Math.max(1,ds.length);const v=ds.reduce((a,d)=>{const s=sumTeam(d,k);return[a[0]+s[0],a[1]+s[1]]},[0,0]);return[v[0]/n,v[1]/n]};
+ const fmt=x=>Number.isInteger(x)?String(x):String(Math.round(x*10)/10).replace('.',',');
+
+ const monthly=()=>{const all=[...D.prev,...D.rep].filter(x=>incTest||!x.is_test),m=new Map();for(const x of all){if(x.service_date>today())continue;const k=x.service_date.slice(0,7),o=m.get(k)||new Map();o.set(x.service_date,(o.get(x.service_date)||0)+x.present_count);m.set(k,o)}return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,o])=>({k,avg:[...o.values()].reduce((a,b)=>a+b,0)/o.size}))};
+ const mlab=k=>new Date(k+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'short'}).replace('.','');
+ const trend=()=>{const ms=monthly(),i=ms.findIndex(x=>x.k===month);if(i<0)return null;const cur=ms[i],pv=i>0&&ms[i-1].k===shift(month,-1)?ms[i-1]:null;return{ms:ms.slice(-6),cur,pv,d:pv?cur.avg-pv.avg:null}};
+ const delta=d=>h('span',{class:'st-delta '+(d>0.05?'up':d<-0.05?'down':'eq')},d>0.05?'▲ +'+fmt(Math.round(d*10)/10):d<-0.05?'▼ '+fmt(Math.round(d*10)/10):'= stable');
+ const alertsData=()=>{
+  const r=R(),t=today(),bad=r.filter(x=>x.status==='Compliqué'),miss=[];
+  for(const d of dates())if(d<t)for(const tm of TEAMS)if(D.plan.some(p=>p.service_date===d&&teamOf(p.section)===tm.k)&&!D.rep.some(x=>!x.is_test&&x.service_date===d&&teamOf(x.section)===tm.k))miss.push(dlong(d)+' · '+tm.n);
+  const late=D.rep.filter(x=>!x.is_test&&x.submitted_at&&new Date(x.submitted_at).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})>x.service_date);
+  return{bad,miss,late};
+ };
+ // ----- affichage -----
+ const kpi=(v,l)=>h('div',{class:'ad-kpi'},h('strong',{},String(v)),h('small',{},l));
+ const bar=(l,p,v,c,dark)=>h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},l),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.max(0,Math.min(100,Math.round(p)))+'%;background:'+c+(dark?';opacity:.95':'')})),h('span',{class:'ad-bar-n'},String(v)));
+ const chip=(l,on,fn)=>h('button',{type:'button',class:'st-chip'+(on?' on':''),onclick:fn},l);
+ const card=(...k)=>h('section',{class:'ad-card st-card'},...k);
+ const back=()=>h('button',{type:'button',class:'st-back','aria-label':'Retour',onclick:()=>{scr='hub';paint()}},'‹');
+ const title=t=>h('div',{class:'st-head'},back(),h('h3',{},t));
+ const monthNav=()=>{const nm=new Date(month+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return h('div',{class:'st-top'},h('button',{type:'button',class:'st-nav','aria-label':'Mois précédent',onclick:()=>{month=shift(month,-1);load()}},'‹'),h('strong',{},nm),h('button',{type:'button',class:'st-nav','aria-label':'Mois suivant',disabled:month>=today().slice(0,7),onclick:()=>{month=shift(month,1);load()}},'›'))};
+ const sunChips=()=>h('div',{class:'st-chips'},dates().map(d=>chip(dlong(d),sun===d,()=>{sun=d;paint()})),chip('Mois',sun==='M',()=>{sun='M';paint()}));
+ const grpChips=()=>h('div',{class:'st-chips'},chip('Tous',grp==='all',()=>{grp='all';paint()}),TEAMS.map(t=>chip(t.s,grp===t.k,()=>{grp=t.k;paint()})));
+ function ring(pct){const NS='http://www.w3.org/2000/svg',C=2*Math.PI*42;const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','st-ring');svg.setAttribute('role','img');svg.setAttribute('aria-label',pct+' %');
+  const c=(col,dash)=>{const e=document.createElementNS(NS,'circle');for(const [k,v] of Object.entries({cx:50,cy:50,r:42,fill:'none','stroke-width':12,stroke:col,'stroke-linecap':'round'}))e.setAttribute(k,v);if(dash!=null){e.setAttribute('stroke-dasharray',dash+' 999');e.setAttribute('transform','rotate(-90 50 50)')}return e};
+  svg.append(c('#F3D6D6'),c('#4CAF7A',(C*pct/100).toFixed(1)));const t=document.createElementNS(NS,'text');t.setAttribute('x',50);t.setAttribute('y',57);t.setAttribute('text-anchor','middle');t.setAttribute('class','st-ring-t');t.textContent=pct+' %';svg.append(t);return svg}
+ function vHub(c){
+  const all=[...D.prev,...D.rep].filter(x=>incTest||!x.is_test),ser=[...new Set(all.map(x=>x.service_date))].filter(d=>d<=today()).sort().map(d=>({d,n:all.filter(x=>x.service_date===d).reduce((a,x)=>a+x.present_count,0)}));
+  const mser=ser.filter(x=>x.d.startsWith(month)),last=mser.length?mser[mser.length-1]:null,prev=last&&ser.length>1?ser[ser.indexOf(last)-1]:null;
+  const P=persStats(),mono=P.filter(x=>x.r==='mono'),mp=mono.reduce((a,x)=>a+x.tot,0),monoPct=mp?Math.round(mono.reduce((a,x)=>a+x.pres,0)/mp*100):0;
+  c.append(monthNav());
+  if(mser.length){
+   const tot=mser.reduce((a,x)=>a+x.n,0),avg=tot/mser.length,mx=Math.max(1,...mser.map(x=>x.n)),t=trend();
+   c.append(card(h('p',{class:'st-cap'},'Moyenne par dimanche'),h('div',{class:'st-cmp-top'},h('div',{},h('strong',{class:'st-big'},f2(avg)),h('span',{class:'st-bigl'},' enfants'),h('small',{class:'st-sm'},tot+' ÷ '+mser.length+' dimanches')),t&&t.pv?h('div',{class:'st-vs'},delta(t.d),h('small',{},'vs '+mlab(t.pv.k)+' ('+f2(t.pv.avg)+')')):null),
+    h('p',{class:'st-cap'},'Dimanche par dimanche'),mser.map(x=>bar(dlong(x.d),x.n/mx*100,x.n,x===last?'#B04CC4':'#C9B4E3')),
+    prev?h('p',{class:'ad-hint'},'Dernier dimanche ('+dlong(last.d)+') : '+(last.n>prev.n?'+':'')+(last.n-prev.n)+' enfants par rapport au '+dlong(prev.d)):null),
+    h('div',{class:'ad-kpis st-k3'},kpi(mser.length,'dimanches'),kpi(tot,'enfants au total'),kpi(monoPct+' %','monos présents')));
+  }else c.append(card(h('p',{class:'ad-hint'},'Aucun dimanche passé ce mois-ci.')));
+  const al=alertsData(),nal=al.bad.length+al.miss.length+al.late.length;
+  const tile=(i,l,s,k,bg,fn)=>h('button',{type:'button',class:'st-tile',style:'background:'+bg,onclick:fn||(()=>{scr=k;paint()})},h('span',{class:'st-ti'},i),h('strong',{},l),h('small',{},s));
+  c.append(h('div',{class:'st-tiles'},tile('👧','Enfants','Filles, garçons, groupes','enf','#F2E6FF'),tile('🧑‍🏫','Équipe','Monos et aides','eq','#D6E9FB'),tile('📤','Exports','PDF et Excel','ex','#FFE680'),tile('⚠️','Alertes',nal?nal+' à voir':'Rien à signaler','al','#F8D6E6'),comptes?tile('👥','Comptes','Actifs, inactifs','cpt','#DDEFC6'):null));
+  c.append(h('label',{class:'ad-check'},h('input',{type:'checkbox',checked:incTest,onchange:e=>{incTest=e.target.checked;paint()}}),' Inclure les essais 🧪'));
+ }
+ const f2=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');
+ function tbl(head,rows,foot,hi){return h('div',{class:'st-tblw'},h('table',{class:'st-tbl'},h('thead',{},h('tr',{},head.map((x,i)=>h('th',{class:i?'n':''},x)))),h('tbody',{},rows.map(r=>h('tr',{class:r.hi?'hi':''},r.c.map((x,i)=>h('td',{class:i?'n':''},x))))),h('tfoot',{},foot.map(r=>h('tr',{},r.map((x,i)=>h('td',{class:i?'n':''},x)))))))}
+ function vEnf(c){
+  c.append(title('Enfants'),sunChips());
+  const ds=dates().filter(d=>R().some(x=>x.service_date===d)),pick=sun==='M'||!sun?ds:ds.filter(d=>d===sun);
+  const cnt=(d,k)=>{const s=sumTeam(d,k);return s[0]+s[1]},has=(d,k)=>R().some(x=>x.service_date===d&&(k==='all'||teamOf(x.section)===k));
+  const sumOver=k=>pick.reduce((a,d)=>{const s=sumTeam(d,k);return[a[0]+s[0],a[1]+s[1]]},[0,0]);
+  c.append(h('div',{class:'st-teams'},[{k:'all',s:'Tous',c:'#EADCFA'},...TEAMS].map(t=>{const v=sumOver(t.k);return h('button',{type:'button',class:'st-team-t'+(team===t.k?' on':''),style:'background:'+t.c,onclick:()=>{team=t.k;paint()}},h('strong',{},String(v[0]+v[1])),h('small',{},t.s))})));
+  const newOver=k=>pick.reduce((a,d)=>a+R().filter(x=>x.service_date===d&&(k==='all'||teamOf(x.section)===k)).reduce((b,x)=>b+(x.kids||[]).filter(z=>z.new).length,0),0),nNew=newOver(team);const v=sumOver(team),tot=v[0]+v[1],mx=Math.max(1,v[0],v[1]),tt=team==='all'?null:TN[team],nd=pick.filter(d=>has(d,team)).length;
+  c.append(card(h('h4',{},(tt?tt.n:'Tous les groupes')+' · '+(sun==='M'?'total du mois':dlong(sun||today()))),bar('👧 Filles',v[0]/mx*100,v[0],tt?tt.c2:'#B04CC4'),bar('👦 Garçons',v[1]/mx*100,v[1],'#6E9BD6'),h('p',{class:'ad-hint'},tot?tot+' enfants'+(sun==='M'&&nd?' sur '+nd+' dimanche'+(nd>1?'s':'')+' · moyenne '+f2(tot/nd)+' par dimanche':'')+' · '+Math.round(v[0]/tot*100)+' % de filles':'Aucun bilan pour cette période.'),tot?h('p',{class:'ad-hint'},'🆕 Nouveaux enfants : '+nNew+(nNew?'':' (aucun signalé)')):null));
+  if(!ds.length)return;
+  const rows=ds.map(d=>({hi:d===sun,c:team==='all'?[dlong(d),...TEAMS.map(t=>has(d,t.k)?String(cnt(d,t.k)):'–'),String(cnt(d,'all'))]:[dlong(d),has(d,team)?String(sumTeam(d,team)[0]):'–',has(d,team)?String(sumTeam(d,team)[1]):'–',has(d,team)?String(cnt(d,team)):'–']}));
+  let head,foot;
+  if(team==='all'){head=['Dim.',...TEAMS.map(t=>t.s.replace('/Ch.','')),'Total'];const ks=[...TEAMS.map(t=>t.k),'all'],tots=ks.map(k=>ds.reduce((a,d)=>a+cnt(d,k),0)),ns=ks.map(k=>ds.filter(d=>has(d,k)).length);foot=[['Total',...tots.map(String)],['Moyenne',...tots.map((t,i)=>ns[i]?f2(t/ns[i]):'–')]]}
+  else{head=['Dimanche','Filles','Garçons','Total'];const F=ds.reduce((a,d)=>a+sumTeam(d,team)[0],0),G=ds.reduce((a,d)=>a+sumTeam(d,team)[1],0),n=ds.filter(d=>has(d,team)).length;foot=[['Total',String(F),String(G),String(F+G)],['Moyenne',n?f2(F/n):'–',n?f2(G/n):'–',n?f2((F+G)/n):'–']]}
+  c.append(card(h('h4',{},'Effectif réel, dimanche par dimanche'),tbl(head,rows,foot),h('p',{class:'ad-hint'},'« – » : pas d’effectif reçu ce dimanche-là. Moyenne = total ÷ nombre de dimanches avec effectif.')));
+  if(team==='all'){const fr2=ds.map(d=>({hi:d===sun,c:[dlong(d),String(sumTeam(d,'all')[0]),String(sumTeam(d,'all')[1]),String(cnt(d,'all'))]})),F=ds.reduce((a,d)=>a+sumTeam(d,'all')[0],0),G=ds.reduce((a,d)=>a+sumTeam(d,'all')[1],0);
+   c.append(card(h('h4',{},'Filles et garçons, tous groupes'),tbl(['Dimanche','Filles','Garçons','Total'],fr2,[['Total',String(F),String(G),String(F+G)],['Moyenne',f2(F/ds.length),f2(G/ds.length),f2((F+G)/ds.length)]])))}
+  const tr=trend();if(tr&&team==='all'){const mx2=Math.max(1,...tr.ms.map(x=>x.avg));c.append(card(h('div',{class:'st-cmp-top'},h('h4',{},'Mois par mois'),tr.pv?delta(tr.d):null),tr.ms.map(x=>bar(mlab(x.k),x.avg/mx2*100,f2(x.avg),x.k===month?'#B04CC4':'#C9B4E3')),h('p',{class:'ad-hint'},'Moyenne d’enfants par dimanche.')))}
+ }
+ function vEq(c){
+  c.append(title('Équipe'));
+  const P=persStats(),pc=r=>{const l=P.filter(x=>x.r===r),t=l.reduce((a,x)=>a+x.tot,0);return t?Math.round(l.reduce((a,x)=>a+x.pres,0)/t*100)+' %':'—'};
+  if(!P.length){c.append(card(h('p',{class:'ad-hint'},'Aucun service passé dans le planning ce mois-ci.')));return}
+  c.append(h('div',{class:'ad-kpis st-k3'},kpi(pc('mono'),'monos'),kpi(pc('aide'),'aides'),kpi(P.reduce((a,x)=>a+x.miss.length,0),'absences')));
+  c.append(card(h('h4',{},'Présence par groupe'),TEAMS.map(t=>{const l=P.filter(x=>x.k===t.k);if(!l.length)return null;const T=l.reduce((a,x)=>a+x.tot,0),p=l.reduce((a,x)=>a+x.pres,0);return bar(t.s,p/T*100,p+'/'+T,t.c2)}),h('p',{class:'ad-hint'},'Présents sur le total prévu au planning.')));
+  const ab=P.filter(x=>x.miss.length).sort((a,b)=>fr(a.name,b.name));
+  c.append(card(h('h4',{},'Absents du mois'),ab.length?ab.map(x=>h('p',{class:'st-line'},x.name+' · '+x.miss.join(', '))):h('p',{class:'ad-hint'},'Aucune absence.')));
+ }
+ function vEx(c){
+  c.append(title('Exports'),card(h('h4',{},'Quel document ?'),h('div',{class:'st-chips'},chip('Fiche de présence',doc===0,()=>{doc=0;paint()}),chip('Prénoms des enfants',doc===1,()=>{doc=1;paint()}))),
+   card(h('h4',{},'Quand ?'),sunChips()),card(h('h4',{},'Quel groupe ?'),grpChips()),
+   h('div',{class:'st-actions'},h('button',{type:'button',class:'ad-btn',onclick:doPdf},'🖨 PDF'),h('button',{type:'button',class:'ad-btn',onclick:doCsv},'📥 Excel')),
+   h('p',{class:'ad-hint'},'PDF : « Enregistrer en PDF » à l’impression. Excel : fichier .xlsx.'));
+ }
+ function vAl(c){
+  c.append(title('Alertes'));const a=alertsData();
+  c.append(card(h('h4',{},'⚠️ Dimanches compliqués ('+a.bad.length+')'),a.bad.length?a.bad.map(x=>h('p',{class:'st-warn'},(x.is_test?'🧪 ':'')+dlong(x.service_date)+' · '+TN[teamOf(x.section)].n+' : '+x.comment)):h('p',{class:'ad-hint'},'Aucun.')));
+  c.append(card(h('h4',{},'📭 Effectifs non reçus ('+a.miss.length+')'),a.miss.length?a.miss.map(m=>h('p',{class:'st-miss'},m)):h('p',{class:'ad-hint'},'Aucun.')));
+  c.append(card(h('h4',{},'⏰ Transmis en retard ('+a.late.length+')'),a.late.length?a.late.map(x=>h('p',{class:'st-miss'},dlong(x.service_date)+' · '+TN[teamOf(x.section)].n+' : '+new Date(x.submitted_at).toLocaleString('fr-FR',{timeZone:'Europe/Paris',weekday:'long',hour:'2-digit',minute:'2-digit'}))):h('p',{class:'ad-hint'},'Aucun.')));
+  if(today()>=lastDay(month)){const MR=R(),al=[];const tm=new Map();for(const x of MR){const k=teamOf(x.section);if(!tm.has(k))tm.set(k,new Set());tm.get(k).add(x.service_date)}
+   const cnt=new Map();for(const x of MR)for(const k of (x.kids||[])){const key=teamOf(x.section)+'|'+k.n.toLowerCase();const o=cnt.get(key)||{n:k.n,k:teamOf(x.section),c:0};o.c++;cnt.set(key,o)}
+   const best=[...cnt.values()].filter(o=>tm.get(o.k).size>=2&&o.c===tm.get(o.k).size);
+   c.append(card(h('h4',{},'🏅 Toujours présents ce mois'),best.length?h('p',{class:'ad-hint'},best.map(o=>o.n+' ('+TN[o.k].s+')').join(' · ')):h('p',{class:'ad-hint'},'Aucun enfant présent à tous les dimanches.')))}
+  else c.append(card(h('h4',{},'🏅 Bilan du mois'),h('p',{class:'ad-hint'},'🔒 Disponible le dernier jour du mois.')));
+ }
+ function paint(){
+  const c=h('div',{class:'st-body'});
+  if(scr==='hub')root.replaceChildren(h('h3',{class:'st-title'},'Statistiques'),c);else root.replaceChildren(c);
+  if(err){c.append(h('p',{class:'ad-hint'},'Statistiques indisponibles.'));return}
+  if(scr==='cpt'&&comptes){c.append(title('Comptes'));const box=h('div',{});c.append(box);comptes(box);return}
+  if(!D){c.append(h('p',{class:'ad-hint'},'Chargement…'));return}
+  ({hub:vHub,enf:vEnf,eq:vEq,ex:vEx,al:vAl})[scr](c);
+ }
+ load();
+}

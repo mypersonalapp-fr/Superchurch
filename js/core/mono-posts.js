@@ -1,0 +1,68 @@
+// Messages (diffusion à un groupe) et comptes rendus (publiés par les responsables, reçus par tous).
+// Les droits sont appliqués par Supabase ; l'écran ne fait que proposer les boutons concernés.
+const $=id=>document.getElementById(id);
+const GROUPS=[['BBZ','BabyKidz'],['SK1','SuperKids 1'],['SK2/CK','SuperKids 2 / Champions'],['TTF/TTG','TopTeens'],['Superchurch','Direction']];
+const gname=c=>(GROUPS.find(g=>g[0]===c)||[c,c])[1];
+const fdate=s=>new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+export function initPosts({API,KEY,getToken,group,canWrite,privileged}){
+ async function call(path,method='GET',body){
+  const r=await fetch(API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()},...(body?{body:JSON.stringify(body)}:{})});
+  const raw=await r.text();let d=null;try{d=raw?JSON.parse(raw):null}catch{}
+  if(!r.ok)throw Error(d?.message||'Erreur '+r.status);return d;
+ }
+ async function list(kind,box){
+  box.replaceChildren(node('p','Chargement…'));
+  try{
+   const rows=await call('/rest/v1/posts?select=id,title,body,meeting_date,audience,group_code,author_id,author_name,created_at&kind=eq.'+kind+'&order=created_at.desc&limit=30');
+   box.replaceChildren(...(rows.length?rows.map(r=>{
+    const c=node('article',null,'post');c.append(node('h3',r.title));
+    const meta=[r.author_name,fdate(r.created_at)];if(kind==='minutes'&&r.meeting_date)meta.unshift('Réunion du '+fdate(r.meeting_date));
+    c.append(node('small',meta.join(' · ')));
+    if(kind==='message')c.append(node('span',r.audience==='all'?'Tout le monde':gname(r.group_code),'pill2'));
+    const pb=node('p',r.body);c.append(pb);
+    if(privileged||r.author_id===document.body.dataset.memberId){
+     const bar=node('div',null,'post-actions');
+     const ed=node('button','✏️ Modifier','admin-secondary');ed.type='button';
+     const del=node('button','🗑 Supprimer','admin-secondary');del.type='button';
+     del.onclick=async()=>{if(!confirm('Supprimer définitivement « '+r.title+' » ? Les notifications associées seront aussi supprimées.'))return;del.disabled=true;try{await call('/rest/v1/rpc/remove_post','POST',{p_id:r.id});await list(kind,box)}catch(e){del.disabled=false;bar.append(node('p','Non supprimé : '+e.message,'ad-msg'))}};
+     ed.onclick=()=>{
+      const f=node('form',null,'ad-form mono-form');
+      const ti=node('input');ti.className='ad-input';ti.maxLength=120;ti.value=r.title;ti.required=true;ti.setAttribute('aria-label','Titre');
+      const ta=node('textarea');ta.className='ad-input';ta.rows=6;ta.maxLength=4000;ta.value=r.body;ta.required=true;ta.setAttribute('aria-label','Texte');
+      const ok=node('button','Enregistrer','ad-btn primary');ok.type='submit';
+      const no=node('button','Annuler','ad-btn ghost');no.type='button';no.onclick=()=>list(kind,box);
+      const msg=node('p',null,'ad-msg');
+      f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;try{await call('/rest/v1/rpc/edit_post','POST',{p_id:r.id,p_title:ti.value,p_body:ta.value});await list(kind,box)}catch(er){ok.disabled=false;msg.textContent='Non modifié : '+er.message}};
+      f.append(ti,ta,ok,no,msg);c.replaceChildren(f);
+     };
+     bar.append(ed,del);c.append(bar);
+    }
+    return c;
+   }):[node('p',kind==='message'?'Aucun message pour le moment.':'Aucun compte rendu pour le moment.')]));
+  }catch{box.replaceChildren(node('p','Indisponible pour le moment.'))}
+ }
+ function wire(kind,o){
+  const btn=$(o.btn),form=$(o.form),out=$(o.out);
+  btn.hidden=!canWrite;
+  btn.onclick=()=>{form.hidden=false;btn.hidden=true;out.textContent=''};
+  $(o.cancel).onclick=()=>{form.hidden=true;btn.hidden=!canWrite};
+  form.onsubmit=async e=>{
+   e.preventDefault();const sub=form.querySelector('[type=submit]');sub.disabled=true;out.textContent='Envoi…';
+   try{
+    const to=kind==='message'?$('msgTo').value:'all';
+    const res=await call('/rest/v1/rpc/publish_post','POST',{p_kind:kind,p_title:$(o.title).value,p_body:$(o.body).value,p_audience:to==='all'?'all':'group',p_group:to==='all'?null:to,p_meeting:kind==='minutes'?$('minDate').value:null});
+    form.reset();form.hidden=true;btn.hidden=false;out.textContent='';
+    await list(kind,$(o.list));
+    $(o.list).prepend(node('p','✓ Publié. '+(res.notified||0)+' personne(s) notifiée(s).','ad-msg'));
+   }catch(err){out.textContent='Non publié : '+err.message}finally{sub.disabled=false}
+  };
+  document.querySelector('[data-open='+o.view+']').addEventListener('click',()=>list(kind,$(o.list)));
+ }
+ const sel=$('msgTo');sel.replaceChildren();
+ if(privileged){const o=node('option','Tout le monde');o.value='all';sel.append(o)}
+ for(const [c,n] of GROUPS){if(!privileged&&c!==group)continue;const o=node('option',n);o.value=c;sel.append(o)}
+ sel.value=privileged?'all':group;
+ wire('message',{btn:'msgNew',form:'msgForm',out:'msgOut',cancel:'msgCancel',title:'msgTitle',body:'msgBody',list:'msgList',view:'messages'});
+ wire('minutes',{btn:'minNew',form:'minForm',out:'minOut',cancel:'minCancel',title:'minTitle',body:'minBody',list:'minList',view:'minutes'});
+}
