@@ -59,3 +59,15 @@ main>p:not(.notice):not(#feedback){font-size:12px;text-align:center;margin:6px 0
 .verseBox summary::before{content:"📖 Verset";font-size:15px;font-weight:900}
 .verseBox[open]{position:fixed;left:12px;right:12px;top:6px;z-index:20;background:#fff;border-radius:18px;padding:8px;box-shadow:0 8px 24px #3a1c5e55;display:block}
 h1{display:none}}
+
+/* Portrait : panneau « Mois, brouillons » compact */
+@media(orientation:portrait){
+.draft,.verseBox{padding:6px 8px;margin:8px 0;border-radius:18px}
+.draft summary,.verseBox summary{padding:6px 10px;font-size:14px;border-radius:12px}
+.draft .toolbar{gap:6px;margin:4px 0}
+.draft button,.draft select,.draft input{font-size:13px;padding:5px 10px;border-width:2px;border-radius:16px;box-shadow:none}
+.draft label,.draft strong,.draft #state{font-size:13px}
+.draft input[type=month],.draft input[type=date]{padding:4px 8px;max-width:150px}
+.draft select{max-width:130px}
+.draft .toolbar:last-of-type{margin-bottom:0}
+}

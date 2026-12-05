@@ -206,3 +206,7 @@ input,select,textarea{font-size:16px}
 #home:has(#view-profile:not([hidden])) #modeSwitch:not([hidden]){display:block!important}
 #pushBtn{display:block;width:auto!important;min-height:0!important;margin:8px auto 2px!important;padding:8px 18px!important;font-size:14px!important;line-height:1.2!important;border-radius:16px!important}
 #home #modeSwitch.btn{align-self:center!important;margin:4px auto 6px!important;padding:7px 16px!important;font-size:13px!important;min-height:0!important;line-height:1.2!important}
+
+/* iPhone Safari : pas de zoom automatique sur les champs ni de texte agrandi */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+input,select,textarea{font-size:16px!important}
