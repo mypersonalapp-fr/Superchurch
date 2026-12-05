@@ -13,7 +13,8 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})
 const shift=(m,n)=>{const [y,mo]=m.split('-').map(Number);return new Date(Date.UTC(y,mo-1+n,1)).toISOString().slice(0,7)};
 const csvCell=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function download(name,lines){const blob=new Blob(['﻿'+lines.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-const pname=p=>p.first_name+(p.last_name?' '+p.last_name.charAt(0).toUpperCase()+'.':'');
+const cap=t=>String(t||'').charAt(0).toUpperCase()+String(t||'').slice(1);
+const pname=p=>cap(p.first_name)+(p.last_name?' '+p.last_name.charAt(0).toUpperCase()+'.':'');
 
 export async function renderStatsTab(root,{API,KEY,getToken}){
  let month=today().slice(0,7),tab='E',team='all',sel=null,incTest=true,D=null,err=false;
