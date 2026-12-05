@@ -10,15 +10,16 @@ const hist=sec=>{try{return JSON.parse(localStorage.getItem(HK(sec))||'[]')}catc
 const remember=(sec,names)=>{try{const m=new Map();for(const n of [...hist(sec),...names]){const k=norm(n);if(k&&!m.has(k))m.set(k,n)}localStorage.setItem(HK(sec),JSON.stringify([...m.values()].slice(-300)))}catch{}};
 const cap=s=>{s=s.trim();return s.charAt(0).toLocaleUpperCase('fr-FR')+s.slice(1).toLocaleLowerCase('fr-FR')};
 const dfmt=s=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-export function initCounter({API,KEY,getToken,canRead}){
+export function initCounter({API,KEY,getToken,canRead,meName}){
  const root=$('cntRoot'),tile=$('counterTile');if(!root||!tile)return;
  const H=()=>({apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()});
  const rpc=async(n,b)=>{const r=await fetch(API+'/rest/v1/rpc/'+n,{method:'POST',headers:H(),body:JSON.stringify(b||{})});if(!r.ok){let m='';try{m=(await r.json()).message}catch{}throw Error(m||'Erreur')}return r.json()};
- let duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
+ let why='',duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
+ const me=meName||'la direction';
  const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
  async function load(){
-  try{duties=await rpc('counter_duties')}catch{duties=[]}
-  const open=duties.some(d=>!d.submitted&&d.service_date<=today());
+  try{duties=await rpc('counter_duties_v2')}catch{try{duties=await rpc('counter_duties')}catch{duties=[]}}
+  const open=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
   /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead);tile.classList.toggle('locked',tile.disabled);
   const nt=$('counterNote');if(nt)nt.textContent=open?'À remplir aujourd’hui':(UNLOCKED||canRead)?'Ouvert pour les essais':'🔒 Réservé à la personne de service';
   draw();
@@ -32,8 +33,8 @@ export function initCounter({API,KEY,getToken,canRead}){
   for(const d of duties){
    const b=el('button',null,'cnt-duty');b.type='button';
    const late=d.service_date>today();
-   b.textContent=dfmt(d.service_date)+' · '+(d.slot==='afternoon'?'après-midi':'matin')+' · '+d.section+(d.submitted?' ✓ transmis':late?' (à venir)':' → remplir');
-   b.disabled=d.submitted||late;b.onclick=()=>{cur=d;girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(b);
+   b.textContent=dfmt(d.service_date)+' · '+(d.slot==='afternoon'?'après-midi':'matin')+' · '+d.section+(d.submitted?(d.can_edit?' ✓ transmis · modifier':' ✓ transmis')+(d.corrected_by_name?' (corrigé par '+d.corrected_by_name+')':''):late?' (à venir)':d.can_edit===false?' · délai dépassé':' → remplir');
+   b.disabled=late||(d.submitted&&!d.can_edit)||(!d.submitted&&d.can_edit===false);b.onclick=()=>{cur=d;const ks=Array.isArray(d.kids)?d.kids:[];girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);nm='';st=d.status==='Compliqué'?'H':'RAS';cm=d.comment||'';msg='';draw()};mine.append(b);
   }
   if(UNLOCKED){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
   root.append(mine);
@@ -58,26 +59,30 @@ export function initCounter({API,KEY,getToken,canRead}){
   for(const [v,l] of [['RAS','RAS'],['H','Compliqué']]){const b=el('button',l);b.type='button';if(st===v)b.classList.add('on');b.onclick=()=>{st=v;draw2()};s.append(b)}
   c.append(s);
   if(st==='H'){const w=el('div',null,'cnt-com');const t=el('textarea');t.rows=3;t.maxLength=MAXC;t.placeholder='Explique en '+MAXC+' caractères max…';t.value=cm;t.setAttribute('aria-label','Ce qui était compliqué');const n=el('small',cm.length+' / '+MAXC);t.oninput=()=>{cm=t.value.slice(0,MAXC);n.textContent=cm.length+' / '+MAXC;send.disabled=!ok()};w.append(t,n);c.append(w)}
-  const send=el('button','Transmettre le bilan','cnt-send');send.type='button';
-  const ok=()=>!busy&&(st==='RAS'||cm.trim().length>0);send.disabled=!ok();
+  if(cur.corr){const w=el('div',null,'cnt-com');const t=el('textarea');t.rows=2;t.maxLength=MAXC;t.placeholder='Motif de la correction (obligatoire)…';t.value=why;t.setAttribute('aria-label','Motif de la correction');t.oninput=()=>{why=t.value.slice(0,MAXC);send.disabled=!ok()};w.append(t);c.append(w)}
+  const send=el('button',cur.corr?'Enregistrer la correction (corrigé par '+me+')':cur.submitted?'Enregistrer les modifications':'Transmettre le bilan','cnt-send');send.type='button';
+  const ok=()=>!busy&&(st==='RAS'||cm.trim().length>0)&&(!cur.corr||why.trim().length>0);send.disabled=!ok();
   send.onclick=async()=>{if(!ok())return;busy=true;send.disabled=true;
    try{const kids=[...girls.map(n=>({n,s:'F'})),...boys.map(n=>({n,s:'G'}))];
-    remember(cur.section,[...girls,...boys]);await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_test:!!cur.demo});
-    const wasDemo=cur.demo;cur=null;msg=wasDemo?'Faux bilan envoyé (essai). Regarde Statistiques et les notifications de l’admin et d’Afie.':'Bilan transmis à l’admin et à la direction.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
+    remember(cur.section,[...girls,...boys]);if(cur.corr)await rpc('correct_sunday_report',{p_id:cur.id,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_reason:why.trim()});else await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_test:!!cur.demo});
+    const wasDemo=cur.demo,cur0=cur;cur=null;msg=wasDemo?'Faux bilan envoyé (essai). Regarde Statistiques et les notifications de l’admin et d’Afie.':cur0.corr?'Correction enregistrée, avec la mention « corrigé par '+me+' ».':cur0.submitted?'Bilan modifié, la direction est prévenue.':'Bilan transmis à l’admin et à la direction.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
    }catch(e){busy=false;msg=e.message;draw2()}};
   c.append(send);if(msg)c.append(el('p',msg,'ad-msg'));
-  const back=el('button','‹ Mes effectifs','ad-btn ghost');back.type='button';back.onclick=()=>{cur=null;draw()};c.append(back);
+  const back=el('button','‹ Mes effectifs','ad-btn ghost');back.type='button';back.onclick=()=>{cur=null;why='';draw()};c.append(back);
   root.append(c);
  }
  function draw2(){const y=window.scrollY;draw();window.scrollTo(0,y)}
  async function reports(){
     const sec=el('section',null,'mono-card');sec.append(el('h3','Bilans reçus'));root.append(sec);
   try{
-   const r=await fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,group_code,present_count,girls,boys,status,comment,is_test&order=service_date.desc&limit=30',{headers:H()});
+   const r=await fetch(API+'/rest/v1/sunday_reports?select=id,service_date,slot,section,group_code,present_count,girls,boys,kids,status,comment,is_test,corrected_at,correction_reason,corrector:members!corrected_by(first_name)&order=service_date.desc&limit=30',{headers:H()});
    const rows=r.ok?await r.json():[];
    if(UNLOCKED&&rows.some(x=>x.is_test)){const cl=el('button','🗑 Supprimer tous les essais','ad-btn ghost');cl.type='button';cl.onclick=async()=>{if(!confirm('Supprimer tous les faux bilans et leurs notifications ?'))return;try{await rpc('clear_test_reports');await load()}catch(e){cl.textContent='Refusé : '+e.message}};sec.append(cl)}
    if(!rows.length)sec.append(el('p','Aucun bilan pour l’instant.'));
-   for(const x of rows){const d=el('div',null,'cnt-rep'+(x.status==='Compliqué'?' hard':''));d.append(el('strong',(x.is_test?'🧪 Essai · ':'')+dfmt(x.service_date)+' · '+x.section),el('div',x.present_count+' présents · '+x.girls+' F · '+x.boys+' G · '+x.status));if(x.comment)d.append(el('div','« '+x.comment+' »'));sec.append(d)}
+   for(const x of rows){const d=el('div',null,'cnt-rep'+(x.status==='Compliqué'?' hard':''));d.append(el('strong',(x.is_test?'🧪 Essai · ':'')+dfmt(x.service_date)+' · '+x.section),el('div',x.present_count+' présents · '+x.girls+' F · '+x.boys+' G · '+x.status));if(x.comment)d.append(el('div','« '+x.comment+' »'));
+    if(x.corrected_at)d.append(el('div','✏️ Corrigé'+(x.corrector&&x.corrector.first_name?' par '+x.corrector.first_name.charAt(0).toUpperCase()+x.corrector.first_name.slice(1).toLowerCase():'')+' le '+new Date(x.corrected_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'})+(x.correction_reason?' · '+x.correction_reason:''),'ad-note'));
+    if(!x.is_test){const cb=el('button','✏️ Corriger','ad-btn ghost');cb.type='button';cb.onclick=()=>{const ks=Array.isArray(x.kids)?x.kids:[];cur={corr:true,submitted:true,id:x.id,service_date:x.service_date,slot:x.slot,section:x.section};girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);nm='';st=x.status==='Compliqué'?'H':'RAS';cm=x.comment||'';why='';msg='';draw();window.scrollTo(0,0)};d.append(cb)}
+    sec.append(d)}
   }catch{sec.append(el('p','Bilans indisponibles.'))}
  }
  load();
