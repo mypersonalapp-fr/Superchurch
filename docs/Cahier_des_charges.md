@@ -115,3 +115,32 @@ Le précédent atelier carnet a été publié en démonstration sur main le 3 d�
 
 ## 21. Accès Planning Studio et consultation des membres — correction du 3 décembre
 Cette section prévaut sur toutes les restrictions antérieures limitant la création à deux personnes. Afie, Charlène ET l'administratrice disposent du droit de création, modification et publication du planning mensuel. Aucun autre responsable, moniteur ou aide ne dispose de ce droit. Contrôle serveur par identifiant de membre et privilège administratrice vérifié. Planning Studio est l'interface de confection exclusivement destinée à ces trois personnes. Les autres membres consultent uniquement les plannings publiés : Mon planning personnel (calendrier, prochains services, créneau, groupe, livre si enseignement, lien vers cours et demande d'échange) et Planning équipe (tous les groupes, dates, matin/après-midi, noms et rôles, lecture seule). Aucun bouton de création, crayon, import Excel, publication ou contrôles de brouillon dans la vue membre. Les demandes d'échange et absences suivent les circuits validés séparément. Maquette de consultation à valider. La démonstration publique reste fictive, sans contrôle serveur ni données réelles ; ne pas assimiler un masquage d'interface à une autorisation sécurisée.
+
+## 22. Décisions des 5 et 6 décembre 2026 — priorité sur les sections précédentes
+
+### 22.1. Statistiques (admin, Afie, membres avec le droit « statistiques »)
+- Une seule interface pour Afie et pour l'admin : un accueil en tuiles (Enfants, Équipe, Exports, Alertes, Comptes pour l'admin) et des écrans courts qui tiennent sur un seul écran, sans longues pages.
+- Chiffres exacts, dimanche par dimanche et par groupe ; les moyennes ne sont qu'un complément. Comparaison avec le dimanche précédent et le mois précédent (flèches).
+- Présence des monos : seuls ceux « de service » ce jour-là comptent ; absent mais pas de service = ignoré.
+- Exports : fiche de présence et prénoms des enfants, par dimanche ou pour le mois, tous groupes ou un seul, en PDF (impression) et en Excel (plusieurs onglets).
+- Le droit « voir les statistiques » (`can_view_stats`) donne accès aux statistiques, aux bilans reçus, aux corrections et aux notifications de bilan.
+
+### 22.2. Effectif du dimanche
+- Attribué à une personne par groupe et par créneau (mono ou responsable, pas les aides). Ouvert à toutes les personnes désignées, matin comme après-midi, du dimanche jusqu'au lundi 23h59 (heure de Paris) ; le bilan peut être modifié dans cette fenêtre, puis il est verrouillé.
+- Correction par la direction (Afie, admin, droit statistiques) à tout moment, avec un motif obligatoire (100 caractères) et la mention « Corrigé par … » ; le mono et la direction sont notifiés.
+- Prénoms : suggestions à partir des prénoms déjà saisis pour le groupe, alerte de doublon sans tenir compte des accents ni des majuscules, option « 🆕 Nouvel enfant » (comptée en statistiques, repérée par 🆕 dans les fiches).
+- Les essais (faux effectif) et le déverrouillage temporaire disparaissent au déploiement réel (`UNLOCKED=false`, retrait de la case « Inclure les essais »), sur demande de l'administratrice.
+
+### 22.3. Planning Studio
+- Paysage : maquette B (tableau du mois, barre unique, choix des prénoms en panneau à droite). Portrait : maquette A (un dimanche à la fois, choix des prénoms en feuille du bas). Pastilles ✕ pour retirer les personnes déjà placées. La légende explique chaque icône (🔢 = fait l'effectif).
+- Verset du mois : saisi dans le Planning Studio par ceux qui peuvent planifier (ou lu automatiquement dans la case B2 de l'Excel importé) ; affiché en bas de l'accueil de tous les monos ; disparaît à la fin du mois sans action. Table `monthly_verses`.
+- Charlène peut planifier (`can_plan`).
+
+### 22.4. Absences
+- Prévenue 7 jours ou moins avant : 🔴 injustifiée, sauf la maladie et l'imprévu, jamais injustifiés. Prévenue 8 jours ou plus avant : 🟡 normale (y compris 8 à 13 jours).
+
+### 22.5. Interface
+- « Changer d'espace » est placé sous « Se déconnecter » dans l'espace personnel (profil), plus en haut de chaque page ; le bouton « Activer les notifications » est réduit.
+
+### 22.6. Environnements
+- Site de test : `development.superchurch.pages.dev` (branche `development`) ; site officiel : `superchurch.pages.dev` (branche `main`), pas encore mis à jour. Les deux partagent la même base Supabase. La fonction d'invitation n'accepte pour l'instant que le site officiel (correction CORS à déployer avant d'inviter depuis le site de test).
