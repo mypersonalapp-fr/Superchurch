@@ -18,7 +18,7 @@ export async function loadMemberPlanning(request,token){
   let detail=$('dayDetail');if(!detail){detail=el('div',null,'day-detail');detail.id='dayDetail';mine.before(detail)}detail.replaceChildren();detail.hidden=true;let selected=null,allRows=[],rowsM=[],absM=[];
   function showDay(k){detail.replaceChildren();detail.hidden=!k;mine.hidden=!!k;if(!k)return;
    const head=el('h3',label(k));detail.append(head);
-   const ab=absM.find(x=>k>=x.date_from&&k<=x.date_to);if(ab)detail.append(el('p','🌴 Tu es déclaré(e) absent(e) ce jour.','svc'));
+   const ab=absM.find(x=>k>=x.date_from&&k<=x.date_to);if(ab)detail.append(el('p','🌴 Tu es déclaré(e) absent(e) ce jour.','day-note'));
    const my=rowsM.filter(x=>x.service_date===k);
    if(my.length)for(const r of my){const c=el('div',null,r.teacher?'svc teach':'svc');const m=el('div',null,'svc-main');m.append(el('strong',slotName(r.slot)+' · '+r.group_code),el('small',(r.teacher?'📖 De service · tu enseignes':'De service')+(r.section?' · '+r.section:'')));c.append(m);detail.append(c)}
    else if(!ab)detail.append(el('p',parse(k).getDay()===0?'Tu n’es pas de service ce dimanche.':'Pas de service ce jour (les services sont le dimanche).'));
