@@ -1,0 +1,1 @@
+-- admin_delete_member : suppression d'une fiche sans compte ni historique (admin uniquement). Voir migration Supabase du 6 déc.

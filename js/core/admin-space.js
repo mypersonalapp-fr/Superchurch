@@ -124,6 +124,17 @@ export function initAdmin({API,KEY,getToken}){
    catch(err){out.textContent='Non enregistré : '+err.message}finally{save.disabled=false}
   };
   r.append(h('details',{class:'ad-edit',open:true},h('summary',{},'✎ Modifier la fiche'),form));
+  if(!m.is_admin&&m.role!=='Administrateur'&&!m.linked){
+   const dmsg=h('p',{class:'ad-msg',role:'status'});
+   const del=h('button',{type:'button',class:'ad-btn ghost'},'🗑 Supprimer cette fiche');
+   del.onclick=async()=>{
+    if(!confirm('Supprimer définitivement '+fullName(m)+' ? Cette action est irréversible.'))return;
+    del.disabled=true;dmsg.textContent='Suppression…';
+    try{await call('/rest/v1/rpc/admin_delete_member','POST',{target_id:m.id});await load();go('members')}
+    catch(err){dmsg.textContent='Non supprimé : '+err.message;del.disabled=false}
+   };
+   r.append(h('div',{class:'ad-danger'},del,dmsg));
+  }
  }
  async function send(resend,m,box){
   box.replaceChildren(h('p',{role:'status'},'Envoi en cours…'));
