@@ -52,3 +52,10 @@ main>.toolbar:has(#publish) button{flex:1;height:48px;border-radius:24px}
 main>p:not(.notice):not(#feedback){font-size:12px;text-align:center;margin:6px 0}
 }
 @media(orientation:portrait){main>.toolbar:has(#publish) button{font-size:14px;line-height:1.1;padding:0 8px;min-height:48px;height:auto}main>.toolbar:has(#publish){background:none}}
+.verseBox textarea{width:100%;box-sizing:border-box;border:2px solid #D9C2F2;border-radius:16px;padding:10px 12px;font:700 15px Nunito,Arial,sans-serif;color:#3A1C5E;background:#fff;margin:8px 0;resize:vertical}.verseBox summary{font-weight:900;cursor:pointer}.verseBox #verseHint{font-weight:700;color:#6B5190}.vnote{font-size:12px;color:#6B5190;margin:4px 0 0}
+@media(orientation:landscape) and (max-height:520px){
+.verseBox{display:block;order:0;flex:none;position:relative;padding:0;margin:0;background:none;border:0;box-shadow:none}
+.verseBox summary{padding:0 14px;height:44px;display:flex;align-items:center;font-size:0;list-style:none;background:#fff;border-radius:22px;white-space:nowrap}
+.verseBox summary::before{content:"📖 Verset";font-size:15px;font-weight:900}
+.verseBox[open]{position:fixed;left:12px;right:12px;top:6px;z-index:20;background:#fff;border-radius:18px;padding:8px;box-shadow:0 8px 24px #3a1c5e55;display:block}
+h1{display:none}}

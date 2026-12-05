@@ -1,0 +1,2 @@
+-- Verset du mois : table monthly_verses (lecture : mois en cours pour tous, mois à venir pour les planificateurs),
+-- écriture uniquement via set_monthly_verse (droit de planifier). Appliqué le 2026-12-06.
