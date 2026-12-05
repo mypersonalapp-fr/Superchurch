@@ -193,3 +193,4 @@ input,select,textarea{font-size:16px}
 .mono-cal button{border:0;font:inherit;font-size:13px;font-weight:800;padding:7px 0;min-height:40px;border-radius:10px;background:#fffcf8;color:inherit;cursor:pointer}
 .mono-cal button.t{background:#ffc9c4;color:#8f1f18}.mono-cal button.s{background:#eadcfa;color:#42166b}.mono-cal button.ay{background:#ffe58a;color:#5c4200}.mono-cal button.td{outline:2px solid #63379a}.mono-cal button.sel{outline:3px solid #7B2D8E;box-shadow:0 0 0 2px #fff inset}
 .day-detail{background:#fff;border-radius:18px;padding:10px 12px;margin:6px 0;box-shadow:0 2px 0 #E2D2F5}.day-detail h3,.day-detail h4{margin:4px 0}
+.post-actions{display:flex;gap:8px;margin-top:8px}.post-actions button{flex:1;margin:0}
