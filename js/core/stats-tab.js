@@ -24,7 +24,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   D=null;err=false;paint();
   const f=month+'-01',l=lastDay(month);
   try{
-   const pf=shift(month,-1)+'-01',pl=lastDay(shift(month,-1));
+   const pf=shift(month,-5)+'-01',pl=lastDay(shift(month,-1));
    const [a,b,c,pv]=await Promise.all([
     fetch(API+'/rest/v1/sunday_reports?select=service_date,slot,section,present_count,girls,boys,kids,status,comment,is_test,submitted_at&service_date=gte.'+f+'&service_date=lte.'+l+'&order=service_date',{headers:A()}),
     fetch(API+'/rest/v1/rpc/planning_month',{method:'POST',headers:{...A(),'Content-Type':'application/json'},body:JSON.stringify({p_month:f})}),
@@ -105,6 +105,11 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
  const sumTeam=(d,k)=>R().filter(x=>x.service_date===d&&(k==='all'||teamOf(x.section)===k)).reduce((a,x)=>[a[0]+x.girls,a[1]+x.boys],[0,0]);
  const avgTeam=k=>{const ds=sun==='M'?[...new Set(R().map(x=>x.service_date))]:[sun];const n=Math.max(1,ds.length);const v=ds.reduce((a,d)=>{const s=sumTeam(d,k);return[a[0]+s[0],a[1]+s[1]]},[0,0]);return[v[0]/n,v[1]/n]};
  const fmt=x=>Number.isInteger(x)?String(x):String(Math.round(x*10)/10).replace('.',',');
+
+ const monthly=()=>{const all=[...D.prev,...D.rep].filter(x=>incTest||!x.is_test),m=new Map();for(const x of all){if(x.service_date>today())continue;const k=x.service_date.slice(0,7),o=m.get(k)||new Map();o.set(x.service_date,(o.get(x.service_date)||0)+x.present_count);m.set(k,o)}return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,o])=>({k,avg:[...o.values()].reduce((a,b)=>a+b,0)/o.size}))};
+ const mlab=k=>new Date(k+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'short'}).replace('.','');
+ const trend=()=>{const ms=monthly(),i=ms.findIndex(x=>x.k===month);if(i<0)return null;const cur=ms[i],pv=i>0&&ms[i-1].k===shift(month,-1)?ms[i-1]:null;return{ms:ms.slice(-6),cur,pv,d:pv?cur.avg-pv.avg:null}};
+ const delta=d=>h('span',{class:'st-delta '+(d>0.05?'up':d<-0.05?'down':'eq')},d>0.05?'▲ +'+fmt(Math.round(d*10)/10):d<-0.05?'▼ '+fmt(Math.round(d*10)/10):'= stable');
  const alertsData=()=>{
   const r=R(),t=today(),bad=r.filter(x=>x.status==='Compliqué'),miss=[];
   for(const d of dates())if(d<t)for(const tm of TEAMS)if(D.plan.some(p=>p.service_date===d&&teamOf(p.section)===tm.k)&&!D.rep.some(x=>!x.is_test&&x.service_date===d&&teamOf(x.section)===tm.k))miss.push(dlong(d)+' · '+tm.n);
@@ -133,6 +138,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
    const dl=prev?last.n-prev.n:null,mx=Math.max(1,last.n,prev?prev.n:0);
    c.append(card(h('div',{class:'st-cmp-top'},h('div',{},h('strong',{class:'st-big'},String(last.n)),h('span',{class:'st-bigl'},' enfants le '+dlong(last.d))),dl==null?null:h('span',{class:'st-delta '+(dl>0?'up':dl<0?'down':'eq')},(dl>0?'▲ +'+dl:dl<0?'▼ '+dl:'= stable'))),
     prev?bar(dlong(prev.d),prev.n/mx*100,prev.n,'#C9B4E3'):null,bar(dlong(last.d),last.n/mx*100,last.n,'#B04CC4'),
+    (()=>{const t=trend();return t?h('div',{class:'st-trend-l'},h('span',{},'Moyenne du mois : '+fmt(Math.round(t.cur.avg*10)/10)),t.pv?delta(t.d):null,t.pv?h('small',{},'vs '+mlab(t.pv.k)):null):null})(),
     h('p',{class:'ad-hint'},prev?(dl>0?'Plus d’enfants que le dimanche précédent.':dl<0?'Moins d’enfants que le dimanche précédent.':'Autant d’enfants que le dimanche précédent.'):'Pas de dimanche précédent à comparer.')),
     h('div',{class:'ad-kpis st-k3'},kpi(last.f,'filles'),kpi(last.g,'garçons'),kpi(monoPct+' %','monos présents')));
   }else c.append(card(h('p',{class:'ad-hint'},'Aucun dimanche passé ce mois-ci.')));
@@ -147,6 +153,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   const v=avgTeam(team),tot=v[0]+v[1],mx=Math.max(1,v[0],v[1]),tt=team==='all'?null:TN[team];
   c.append(card(h('h4',{},(tt?tt.n:'Tous les groupes')+' · '+(sun==='M'?'moyenne par dimanche':dlong(sun||today()))),bar('👧 Filles',v[0]/mx*100,fmt(v[0]),tt?tt.c2:'#B04CC4'),bar('👦 Garçons',v[1]/mx*100,fmt(v[1]),'#6E9BD6'),h('p',{class:'ad-hint'},tot?fmt(tot)+' enfants · '+Math.round(v[0]/tot*100)+' % de filles':'Aucun bilan pour cette période.')));
   const ev=dates().map(d=>{const s=sumTeam(d,team);return{d,n:s[0]+s[1]}}).filter(e=>e.n),em=Math.max(1,...ev.map(e=>e.n));
+  const tr=trend();if(tr&&team==='all'){const mx2=Math.max(1,...tr.ms.map(x=>x.avg));c.append(card(h('div',{class:'st-cmp-top'},h('h4',{},'Mois par mois'),tr.pv?delta(tr.d):null),tr.ms.map(x=>bar(mlab(x.k),x.avg/mx2*100,fmt(Math.round(x.avg*10)/10),x.k===month?'#B04CC4':'#C9B4E3')),h('p',{class:'ad-hint'},'Moyenne d’enfants par dimanche.'+(tr.pv?' Écart avec '+mlab(tr.pv.k)+'.':''))))}
   if(ev.length)c.append(card(h('h4',{},'Évolution des dimanches'),ev.map(e=>bar(dlong(e.d),e.n/em*100,e.n,tt?tt.c2:'#B04CC4'))));
  }
  function vEq(c){
