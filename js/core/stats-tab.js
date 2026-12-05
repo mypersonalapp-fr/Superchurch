@@ -111,7 +111,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   return [...m.values()];
  }
  const sumTeam=(d,k)=>R().filter(x=>x.service_date===d&&(k==='all'||teamOf(x.section)===k)).reduce((a,x)=>[a[0]+x.girls,a[1]+x.boys],[0,0]);
- const avgTeam=k=>{const ds=sun==='M'?[...new Set(R().map(x=>x.service_date))]:[sun];const n=Math.max(1,ds.length);const v=ds.reduce((a,d)=>{const s=sumTeam(d,k);return[a[0]+s[0],a[1]+s[1]]},[0,0]);return[v[0]/n,v[1]/n]};
+ const avgTeam=k=>{const ds=sun==='M'?[...new Set(R().filter(x=>k==='all'||teamOf(x.section)===k).map(x=>x.service_date))]:[sun];const n=Math.max(1,ds.length);const v=ds.reduce((a,d)=>{const s=sumTeam(d,k);return[a[0]+s[0],a[1]+s[1]]},[0,0]);return[v[0]/n,v[1]/n]};
  const fmt=x=>Number.isInteger(x)?String(x):String(Math.round(x*10)/10).replace('.',',');
 
  const monthly=()=>{const all=[...D.prev,...D.rep].filter(x=>incTest||!x.is_test),m=new Map();for(const x of all){if(x.service_date>today())continue;const k=x.service_date.slice(0,7),o=m.get(k)||new Map();o.set(x.service_date,(o.get(x.service_date)||0)+x.present_count);m.set(k,o)}return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,o])=>({k,avg:[...o.values()].reduce((a,b)=>a+b,0)/o.size}))};
