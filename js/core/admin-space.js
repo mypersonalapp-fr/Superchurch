@@ -262,10 +262,25 @@ export function initAdmin({API,KEY,getToken}){
    const real=rows.filter(x=>!x.is_test),expN=exp.length,done=exp.filter(e=>real.some(x=>x.service_date===e.service_date&&x.slot===e.slot&&x.section===e.section)).length;
    const late=real.filter(x=>x.submitted_at&&new Date(x.submitted_at).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})>x.service_date).length;
    rep.append(h('h4',{},'Suivi des bilans'),h('p',{class:'ad-hint'},expN?(done+' / '+expN+' bilans reçus pour les effectifs désignés ('+Math.round(done/expN*100)+' %)'+(late?' · '+late+' transmis le lundi':'')+(expN-done?' · '+(expN-done)+' manquant(s)':'')):'Aucun effectif désigné et passé pour le moment.'));
-   // Enfants réguliers
-   const cnt=new Map();for(const x of R)for(const k of (x.kids||[])){const key=k.n.toLowerCase()+'|'+k.s;const o=cnt.get(key)||{n:k.n,s:k.s,c:0};o.c++;cnt.set(key,o)}
-   const top=[...cnt.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'fr')).slice(0,6);
-   if(cnt.size)rep.append(h('h4',{},'Enfants différents : '+cnt.size),h('p',{class:'ad-hint'},'Les plus réguliers : '+top.map(x=>x.n+' ('+x.s+') ×'+x.c).join(' · ')));
+   // Bilan du mois : seulement quand le dernier jour du mois est atteint
+   const todayP=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+   const lastDay=ym=>{const [y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)};
+   const months=[...new Set(R.map(x=>x.service_date.slice(0,7)))].sort().reverse();
+   const done_m=months.find(m=>todayP>=lastDay(m));
+   if(done_m){
+    const MR=R.filter(x=>x.service_date.startsWith(done_m));
+    const nm=new Date(done_m+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+    rep.append(h('h4',{},'Bilan de '+nm+' · enfants les plus réguliers'));
+    const secDates=new Map();for(const x of MR){if(!secDates.has(x.section))secDates.set(x.section,new Set());secDates.get(x.section).add(x.service_date)}
+    const cnt=new Map();for(const x of MR)for(const k of (x.kids||[])){const key=x.section+'|'+k.n.toLowerCase()+'|'+k.s;const o=cnt.get(key)||{n:k.n,s:k.s,sec:x.section,c:0};o.c++;cnt.set(key,o)}
+    const all=[...cnt.values()].map(o=>({...o,t:secDates.get(o.sec).size}));
+    const always=all.filter(o=>o.t>=2&&o.c===o.t).sort((a,b)=>a.sec.localeCompare(b.sec)||a.n.localeCompare(b.n,'fr'));
+    if(always.length){rep.append(h('p',{class:'ad-hint'},'🏅 Toujours présents ce mois-ci :'));for(const o of always)rep.append(h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},o.n+' ('+o.s+')'),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:100%;background:'+(COL[o.sec]||'#B04CC4')})),h('span',{class:'ad-bar-n'},o.c+'/'+o.t+' · '+(SEC[o.sec]||o.sec))))}
+    else rep.append(h('p',{class:'ad-hint'},'Aucun enfant présent à tous les dimanches de ce mois.'));
+    const near=all.filter(o=>o.t>=2&&o.c<o.t&&o.c/o.t>=0.75).sort((a,b)=>b.c/b.t-a.c/a.t||a.n.localeCompare(b.n,'fr')).slice(0,8);
+    if(near.length)rep.append(h('p',{class:'ad-hint'},'Presque toujours : '+near.map(o=>o.n+' '+o.c+'/'+o.t).join(' · ')));
+    rep.append(h('p',{class:'ad-hint'},'Enfants différents vus dans le mois : '+all.length));
+   }else rep.append(h('h4',{},'Bilan du mois'),h('p',{class:'ad-hint'},'🔒 Disponible le dernier jour du mois : enfants les plus réguliers, toujours présents.'));
    // Alertes
    const bad=R.filter(x=>x.status==='Compliqué');
    rep.append(h('h4',{},'Dimanches compliqués : '+bad.length));
