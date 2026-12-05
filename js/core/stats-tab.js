@@ -1,3 +1,4 @@
+import {makeXlsx} from './xlsx-lite.js';
 // Onglet « Statistiques » (admin et direction du département) : enfants, monos/aides, fiches de présence imprimables, alertes.
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e[k]=v;else if(k==='checked'){e.checked=!!v}else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -93,9 +94,16 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
  const periodLabel=()=>sun==='M'||!sun?new Date(month+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):dfull(sun);
  const grpName=()=>grp==='all'?'Tous les groupes':TN[grp].n;
  function doPdf(){withGrp(()=>{const ds=sunDates();if(doc===0)openHtml(sheetHtml(ds,'Présences · '+periodLabel()+' · '+grpName()).replace('</body>','<script>setTimeout(function(){},0)</script></body>'));else openHtml(namesHtml(ds,periodLabel()+' · '+grpName()))})}
- function doCsv(){withGrp(()=>{const ds=sunDates();const tag=(sun==='M'||!sun?month:sun)+(grp==='all'?'':'-'+grp);
-  if(doc===0)download('presences-'+tag+'.csv',rowsCsv(ds));
-  else download('prenoms-'+tag+'.csv',[['Équipe','Sexe','Prénom','Présences','Sur'],...namesData(ds).flatMap(x=>[...x.F.map(o=>[x.t.n,'Fille',o.n,o.c,x.total]),...x.G.map(o=>[x.t.n,'Garçon',o.n,o.c,x.total])])])})}
+ function saveBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+ function doCsv(){withGrp(()=>{const ds=sunDates();const tag=(sun==='M'||!sun?month:sun)+(grp==='all'?'':'-'+grp);let sheets;
+  if(doc===0){
+   const rec=[['Dimanche','Équipe','Enfants','Filles','Garçons','Monos présents','Monos absents','Aides présentes','Aides absentes'],...ds.flatMap(d=>fiche(d).filter(f=>inTeam(f.t.k)).map(f=>[dfr(d),f.t.n,f.n,f.F.length,f.G.length,f.ppl.mono.p.length,f.ppl.mono.a.length,f.ppl.aide.p.length,f.ppl.aide.a.length]))];
+   sheets=[{name:'Récap',rows:rec,widths:[13,18,10,9,10,15,14,15,14],filter:true},{name:'Détail',rows:rowsCsv(ds),widths:[13,18,13,18,10,11],filter:true}];
+  }else{
+   const nd=namesData(ds);
+   sheets=[{name:'Prénoms',rows:[['Équipe','Sexe','Prénom','Présences','Sur'],...nd.flatMap(x=>[...x.F.map(o=>[x.t.n,'Fille',o.n,o.c,x.total]),...x.G.map(o=>[x.t.n,'Garçon',o.n,o.c,x.total])])],widths:[18,10,18,11,6],filter:true},{name:'Récap',rows:[['Équipe','Filles','Garçons','Total'],...nd.map(x=>[x.t.n,x.F.length,x.G.length,x.F.length+x.G.length])],widths:[18,9,10,9]}];
+  }
+  saveBlob((doc===0?'presences-':'prenoms-')+tag+'.xlsx',makeXlsx(sheets))})}
  // ----- calculs -----
  function persStats(){
   const ds=dates(),m=new Map();
@@ -169,7 +177,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   c.append(title('Exports'),card(h('h4',{},'Quel document ?'),h('div',{class:'st-chips'},chip('Fiche de présence',doc===0,()=>{doc=0;paint()}),chip('Prénoms des enfants',doc===1,()=>{doc=1;paint()}))),
    card(h('h4',{},'Quand ?'),sunChips()),card(h('h4',{},'Quel groupe ?'),grpChips()),
    h('div',{class:'st-actions'},h('button',{type:'button',class:'ad-btn',onclick:doPdf},'🖨 PDF'),h('button',{type:'button',class:'ad-btn',onclick:doCsv},'📥 Excel')),
-   h('p',{class:'ad-hint'},'PDF : « Enregistrer en PDF » à l’impression.'));
+   h('p',{class:'ad-hint'},'PDF : « Enregistrer en PDF » à l’impression. Excel : fichier .xlsx.'));
  }
  function vAl(c){
   c.append(title('Alertes'));const a=alertsData();
