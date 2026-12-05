@@ -53,7 +53,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   return TEAMS.map(t=>{
    const rs=R().filter(x=>x.service_date===d&&teamOf(x.section)===t.k),kids=rs.flatMap(x=>x.kids||[]);
    const ppl=people(d,t.k);
-   return{t,rs,F:kids.filter(k=>k.s==='F').map(k=>k.n).sort(fr),G:kids.filter(k=>k.s!=='F').map(k=>k.n).sort(fr),n:rs.reduce((a,x)=>a+x.present_count,0),ppl,bad:rs.filter(x=>x.status==='Compliqué'),test:rs.some(x=>x.is_test)};
+   return{t,rs,F:kids.filter(k=>k.s==='F').sort((a,b)=>fr(a.n,b.n)).map(k=>(k.new?'🆕 ':'')+k.n),G:kids.filter(k=>k.s!=='F').sort((a,b)=>fr(a.n,b.n)).map(k=>(k.new?'🆕 ':'')+k.n),nn:kids.filter(k=>k.new).length,n:rs.reduce((a,x)=>a+x.present_count,0),ppl,bad:rs.filter(x=>x.status==='Compliqué'),test:rs.some(x=>x.is_test)};
   }).filter(f=>f.rs.length||f.ppl.mono.p.length+f.ppl.mono.a.length+f.ppl.aide.p.length+f.ppl.aide.a.length);
  }
  const inTeam=k=>team==='all'||team===k;
@@ -65,7 +65,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   const list=l=>l.length?l.map(esc).join(', '):'—';
   const page=d=>{const F=fiche(d).filter(f=>inTeam(f.t.k));const tot=F.reduce((a,f)=>a+f.n,0);
    return '<section class="pg"><h2>'+esc(dfull(d))+'</h2><p class="sub">'+tot+' enfants'+(F.some(f=>f.test)?' · <b>essai</b>':'')+'</p>'+F.map(f=>
-    '<div class="tm" style="border-top:6px solid '+f.t.c+'"><h3>'+esc(f.t.n)+' <span>'+f.n+' enfants · '+f.F.length+' filles · '+f.G.length+' garçons</span></h3><div class="cols"><div><b>Filles</b><ol>'+(f.F.map(n=>'<li>'+esc(n)+'</li>').join('')||'<li class="no">—</li>')+'</ol></div><div><b>Garçons</b><ol>'+(f.G.map(n=>'<li>'+esc(n)+'</li>').join('')||'<li class="no">—</li>')+'</ol></div></div>'+
+    '<div class="tm" style="border-top:6px solid '+f.t.c+'"><h3>'+esc(f.t.n)+' <span>'+f.n+' enfants · '+f.F.length+' filles · '+f.G.length+' garçons'+(f.nn?' · '+f.nn+' nouveau'+(f.nn>1?'x':''):'')+'</span></h3><div class="cols"><div><b>Filles</b><ol>'+(f.F.map(n=>'<li>'+esc(n)+'</li>').join('')||'<li class="no">—</li>')+'</ol></div><div><b>Garçons</b><ol>'+(f.G.map(n=>'<li>'+esc(n)+'</li>').join('')||'<li class="no">—</li>')+'</ol></div></div>'+
     '<p><b>Moniteurs présents :</b> '+list(f.ppl.mono.p)+'<br><b>Moniteurs absents :</b> '+list(f.ppl.mono.a)+'<br><b>Aides présentes :</b> '+list(f.ppl.aide.p)+'<br><b>Aides absentes :</b> '+list(f.ppl.aide.a)+'</p>'+(f.bad.length?'<p class="warn">⚠ '+f.bad.map(x=>esc(x.comment)).join(' · ')+'</p>':'')+'</div>').join('')+(F.length?'':'<p>Aucune donnée.</p>')+'</section>'};
   let sum='';
   if(ds.length>1){const rows=ds.map(d=>{const F=fiche(d).filter(f=>inTeam(f.t.k));const m=F.reduce((a,f)=>[a[0]+f.ppl.mono.p.length+f.ppl.aide.p.length,a[1]+f.ppl.mono.a.length+f.ppl.aide.a.length],[0,0]);return '<tr><td>'+dfr(d)+'</td><td>'+F.reduce((a,f)=>a+f.n,0)+'</td><td>'+F.reduce((a,f)=>a+f.F.length,0)+'</td><td>'+F.reduce((a,f)=>a+f.G.length,0)+'</td><td>'+m[0]+'</td><td>'+m[1]+'</td></tr>'}).join('');
@@ -78,13 +78,13 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
  function namesData(ds){
   return TEAMS.filter(t=>inTeam(t.k)).map(t=>{
    const days=ds.filter(d=>R().some(x=>x.service_date===d&&teamOf(x.section)===t.k)),m=new Map();
-   for(const d of days)for(const x of R().filter(x=>x.service_date===d&&teamOf(x.section)===t.k))for(const k of x.kids||[]){const key=k.n.toLowerCase()+'|'+(k.s==='F'?'F':'G');const o=m.get(key)||{n:k.n,s:k.s==='F'?'F':'G',c:0};o.c++;m.set(key,o)}
+   for(const d of days)for(const x of R().filter(x=>x.service_date===d&&teamOf(x.section)===t.k))for(const k of x.kids||[]){const key=k.n.toLowerCase()+'|'+(k.s==='F'?'F':'G');const o=m.get(key)||{n:k.n,s:k.s==='F'?'F':'G',c:0,nw:false};o.c++;if(k.new)o.nw=true;m.set(key,o)}
    const L=[...m.values()];
    return{t,total:days.length,F:L.filter(o=>o.s==='F').sort((a,b)=>fr(a.n,b.n)),G:L.filter(o=>o.s==='G').sort((a,b)=>fr(a.n,b.n))};
   }).filter(x=>x.F.length+x.G.length);
  }
  function namesHtml(ds,title){
-  const li=(l,tot,multi)=>l.map(o=>'<li>'+esc(o.n)+(multi?' <span style="color:#6B5190">'+o.c+'/'+tot+'</span>':'')+'</li>').join('')||'<li class="no">—</li>';
+  const li=(l,tot,multi)=>l.map(o=>'<li>'+(o.nw?'🆕 ':'')+esc(o.n)+(multi?' <span style="color:#6B5190">'+o.c+'/'+tot+'</span>':'')+'</li>').join('')||'<li class="no">—</li>';
   const multi=ds.length>1;
   return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Nunito,Arial,sans-serif;color:#2c1a45;margin:0;font-size:13px}h1{font-size:12px;color:#7b2d8e;margin:0 0 4px;letter-spacing:.08em;text-transform:uppercase}h2{margin:0;font-size:22px;text-transform:capitalize}.sub{margin:2px 0 12px;color:#6b5190}.tm{border:1px solid #d9c9ee;border-radius:10px;padding:8px 12px;margin:0 0 10px;break-inside:avoid}h3{margin:0 0 6px;font-size:16px}h3 span{font-size:12px;font-weight:400;color:#6b5190}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}ol{margin:2px 0 6px;padding-left:20px}li.no{list-style:none;color:#999}</style></head><body><h1>Superchurch · Prénoms des enfants</h1><h2>'+esc(title)+'</h2><p class="sub">'+(multi?'Présences sur '+ds.length+' dimanches (ex. 3/4).':'Dimanche seul.')+'</p>'
    +namesData(ds).map(x=>'<div class="tm" style="border-top:6px solid '+x.t.c+'"><h3>'+esc(x.t.n)+' <span>'+(x.F.length+x.G.length)+' enfants</span></h3><div class="cols"><div><b>Filles ('+x.F.length+')</b><ol>'+li(x.F,x.total,multi)+'</ol></div><div><b>Garçons ('+x.G.length+')</b><ol>'+li(x.G,x.total,multi)+'</ol></div></div></div>').join('')+'</body></html>';
@@ -162,8 +162,8 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   const cnt=(d,k)=>{const s=sumTeam(d,k);return s[0]+s[1]},has=(d,k)=>R().some(x=>x.service_date===d&&(k==='all'||teamOf(x.section)===k));
   const sumOver=k=>pick.reduce((a,d)=>{const s=sumTeam(d,k);return[a[0]+s[0],a[1]+s[1]]},[0,0]);
   c.append(h('div',{class:'st-teams'},[{k:'all',s:'Tous',c:'#EADCFA'},...TEAMS].map(t=>{const v=sumOver(t.k);return h('button',{type:'button',class:'st-team-t'+(team===t.k?' on':''),style:'background:'+t.c,onclick:()=>{team=t.k;paint()}},h('strong',{},String(v[0]+v[1])),h('small',{},t.s))})));
-  const v=sumOver(team),tot=v[0]+v[1],mx=Math.max(1,v[0],v[1]),tt=team==='all'?null:TN[team],nd=pick.filter(d=>has(d,team)).length;
-  c.append(card(h('h4',{},(tt?tt.n:'Tous les groupes')+' · '+(sun==='M'?'total du mois':dlong(sun||today()))),bar('👧 Filles',v[0]/mx*100,v[0],tt?tt.c2:'#B04CC4'),bar('👦 Garçons',v[1]/mx*100,v[1],'#6E9BD6'),h('p',{class:'ad-hint'},tot?tot+' enfants'+(sun==='M'&&nd?' sur '+nd+' dimanche'+(nd>1?'s':'')+' · moyenne '+f2(tot/nd)+' par dimanche':'')+' · '+Math.round(v[0]/tot*100)+' % de filles':'Aucun bilan pour cette période.')));
+  const newOver=k=>pick.reduce((a,d)=>a+R().filter(x=>x.service_date===d&&(k==='all'||teamOf(x.section)===k)).reduce((b,x)=>b+(x.kids||[]).filter(z=>z.new).length,0),0),nNew=newOver(team);const v=sumOver(team),tot=v[0]+v[1],mx=Math.max(1,v[0],v[1]),tt=team==='all'?null:TN[team],nd=pick.filter(d=>has(d,team)).length;
+  c.append(card(h('h4',{},(tt?tt.n:'Tous les groupes')+' · '+(sun==='M'?'total du mois':dlong(sun||today()))),bar('👧 Filles',v[0]/mx*100,v[0],tt?tt.c2:'#B04CC4'),bar('👦 Garçons',v[1]/mx*100,v[1],'#6E9BD6'),h('p',{class:'ad-hint'},tot?tot+' enfants'+(sun==='M'&&nd?' sur '+nd+' dimanche'+(nd>1?'s':'')+' · moyenne '+f2(tot/nd)+' par dimanche':'')+' · '+Math.round(v[0]/tot*100)+' % de filles':'Aucun bilan pour cette période.'),tot?h('p',{class:'ad-hint'},'🆕 Nouveaux enfants : '+nNew+(nNew?'':' (aucun signalé)')):null));
   if(!ds.length)return;
   const rows=ds.map(d=>({hi:d===sun,c:team==='all'?[dlong(d),...TEAMS.map(t=>has(d,t.k)?String(cnt(d,t.k)):'–'),String(cnt(d,'all'))]:[dlong(d),has(d,team)?String(sumTeam(d,team)[0]):'–',has(d,team)?String(sumTeam(d,team)[1]):'–',has(d,team)?String(cnt(d,team)):'–']}));
   let head,foot;

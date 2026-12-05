@@ -8,13 +8,14 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 const HK=sec=>'sc_kids_'+sec;
 const hist=sec=>{try{return JSON.parse(localStorage.getItem(HK(sec))||'[]')}catch{return[]}};
 const remember=(sec,names)=>{try{const m=new Map();for(const n of [...hist(sec),...names]){const k=norm(n);if(k&&!m.has(k))m.set(k,n)}localStorage.setItem(HK(sec),JSON.stringify([...m.values()].slice(-300)))}catch{}};
+const nkey=(sx,n)=>sx+'|'+norm(n);
 const cap=s=>{s=s.trim();return s.charAt(0).toLocaleUpperCase('fr-FR')+s.slice(1).toLocaleLowerCase('fr-FR')};
 const dfmt=s=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 export function initCounter({API,KEY,getToken,canRead,meName}){
  const root=$('cntRoot'),tile=$('counterTile');if(!root||!tile)return;
  const H=()=>({apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()});
  const rpc=async(n,b)=>{const r=await fetch(API+'/rest/v1/rpc/'+n,{method:'POST',headers:H(),body:JSON.stringify(b||{})});if(!r.ok){let m='';try{m=(await r.json()).message}catch{}throw Error(m||'Erreur')}return r.json()};
- let why='',duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
+ let nw=false,isNew=new Set(),why='',duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
  const me=meName||'la direction';
  const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
  async function load(){
@@ -34,7 +35,7 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
    const b=el('button',null,'cnt-duty');b.type='button';
    const late=d.service_date>today();
    b.textContent=dfmt(d.service_date)+' · '+(d.slot==='afternoon'?'après-midi':'matin')+' · '+d.section+(d.submitted?(d.can_edit?' ✓ transmis · modifier':' ✓ transmis')+(d.corrected_by_name?' (corrigé par '+d.corrected_by_name+')':''):late?' (à venir)':d.can_edit===false?' · délai dépassé':' → remplir');
-   b.disabled=late||(d.submitted&&!d.can_edit)||(!d.submitted&&d.can_edit===false);b.onclick=()=>{cur=d;const ks=Array.isArray(d.kids)?d.kids:[];girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);nm='';st=d.status==='Compliqué'?'H':'RAS';cm=d.comment||'';msg='';draw()};mine.append(b);
+   b.disabled=late||(d.submitted&&!d.can_edit)||(!d.submitted&&d.can_edit===false);b.onclick=()=>{cur=d;const ks=Array.isArray(d.kids)?d.kids:[];girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);isNew=new Set(ks.filter(k=>k.new).map(k=>nkey(k.s,k.n)));nw=false;nm='';st=d.status==='Compliqué'?'H':'RAS';cm=d.comment||'';msg='';draw()};mine.append(b);
   }
   if(UNLOCKED){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
   root.append(mine);
@@ -50,10 +51,10 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
   const bt=el('div',null,'cnt-btns');
   const dl=el('datalist');dl.id='cnt-names';for(const n of hist(cur.section)){const o=el('option');o.value=n;dl.append(o)}inp.setAttribute('list','cnt-names');inp.setAttribute('autocomplete','off');add.prepend(dl);
   const dup=el('p',null,'ad-msg');dup.hidden=true;let pend='';
-  const mk=(txt,arr)=>{const b=el('button',txt);b.type='button';b.onclick=()=>{if(!nm.trim()){inp.focus();return}const k=norm(nm),n=cap(nm);const ex=[...girls,...boys].filter(x=>norm(x)===k).length;if(ex&&pend!==k+txt){pend=k+txt;dup.textContent='« '+n+' » est déjà dans la liste ('+ex+'). Appuie encore pour en ajouter un autre (ex. deux enfants du même prénom).';dup.hidden=false;return}pend='';arr.push(n);nm='';draw2()};return b};
-  bt.append(mk('+ Fille',girls),mk('+ Garçon',boys));add.append(inp,bt,dup);c.append(add);
+  const mk=(txt,arr)=>{const b=el('button',txt);b.type='button';b.onclick=()=>{if(!nm.trim()){inp.focus();return}const k=norm(nm),n=cap(nm);const ex=[...girls,...boys].filter(x=>norm(x)===k).length;if(ex&&pend!==k+txt){pend=k+txt;dup.textContent='« '+n+' » est déjà dans la liste ('+ex+'). Appuie encore pour en ajouter un autre (ex. deux enfants du même prénom).';dup.hidden=false;return}pend='';arr.push(n);if(nw)isNew.add(nkey(arr===girls?'F':'G',n));nw=false;nm='';draw2()};return b};
+  const tg=el('button',nw?'🆕 Nouvel enfant ✓':'🆕 Nouvel enfant ?','cnt-new');tg.type='button';tg.setAttribute('aria-pressed',String(nw));tg.onclick=()=>{nw=!nw;tg.textContent=nw?'🆕 Nouvel enfant ✓':'🆕 Nouvel enfant ?';tg.setAttribute('aria-pressed',String(nw));tg.classList.toggle('on',nw)};if(nw)tg.classList.add('on');bt.append(mk('+ Fille',girls),mk('+ Garçon',boys));add.append(inp,tg,bt,dup);c.append(add);
   const cols=el('div',null,'cnt-cols');
-  const col=(t,arr)=>{const d=el('div',null,'cnt-col');d.append(el('h4',t+' · '+arr.length));arr.forEach((n,i)=>{const k=el('div',null,'cnt-kid');k.append(el('span',n));const x=el('button','✕');x.type='button';x.setAttribute('aria-label','Retirer '+n);x.onclick=()=>{arr.splice(i,1);draw2()};k.append(x);d.append(k)});return d};
+  const col=(t,arr)=>{const d=el('div',null,'cnt-col');d.append(el('h4',t+' · '+arr.length));arr.forEach((n,i)=>{const k=el('div',null,'cnt-kid');k.append(el('span',(isNew.has(nkey(arr===girls?'F':'G',n))?'🆕 ':'')+n));const x=el('button','✕');x.type='button';x.setAttribute('aria-label','Retirer '+n);x.onclick=()=>{arr.splice(i,1);if(!arr.some(z=>norm(z)===norm(n)))isNew.delete(nkey(arr===girls?'F':'G',n));draw2()};k.append(x);d.append(k)});return d};
   cols.append(col('Filles',girls),col('Garçons',boys));c.append(cols);
   const s=el('div',null,'cnt-st');
   for(const [v,l] of [['RAS','RAS'],['H','Compliqué']]){const b=el('button',l);b.type='button';if(st===v)b.classList.add('on');b.onclick=()=>{st=v;draw2()};s.append(b)}
@@ -63,7 +64,7 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
   const send=el('button',cur.corr?'Enregistrer la correction (corrigé par '+me+')':cur.submitted?'Enregistrer les modifications':'Transmettre le bilan','cnt-send');send.type='button';
   const ok=()=>!busy&&(st==='RAS'||cm.trim().length>0)&&(!cur.corr||why.trim().length>0);send.disabled=!ok();
   send.onclick=async()=>{if(!ok())return;busy=true;send.disabled=true;
-   try{const kids=[...girls.map(n=>({n,s:'F'})),...boys.map(n=>({n,s:'G'}))];
+   try{const mkk=(n,sx)=>isNew.has(nkey(sx,n))?{n,s:sx,new:true}:{n,s:sx};const kids=[...girls.map(n=>mkk(n,'F')),...boys.map(n=>mkk(n,'G'))];
     remember(cur.section,[...girls,...boys]);if(cur.corr)await rpc('correct_sunday_report',{p_id:cur.id,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_reason:why.trim()});else await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_test:!!cur.demo});
     const wasDemo=cur.demo,cur0=cur;cur=null;msg=wasDemo?'Faux bilan envoyé (essai). Regarde Statistiques et les notifications de l’admin et d’Afie.':cur0.corr?'Correction enregistrée, avec la mention « corrigé par '+me+' ».':cur0.submitted?'Bilan modifié, la direction est prévenue.':'Bilan transmis à l’admin et à la direction.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
    }catch(e){busy=false;msg=e.message;draw2()}};
@@ -81,7 +82,7 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
    if(!rows.length)sec.append(el('p','Aucun bilan pour l’instant.'));
    for(const x of rows){const d=el('div',null,'cnt-rep'+(x.status==='Compliqué'?' hard':''));d.append(el('strong',(x.is_test?'🧪 Essai · ':'')+dfmt(x.service_date)+' · '+x.section),el('div',x.present_count+' présents · '+x.girls+' F · '+x.boys+' G · '+x.status));if(x.comment)d.append(el('div','« '+x.comment+' »'));
     if(x.corrected_at)d.append(el('div','✏️ Corrigé'+(x.corrector&&x.corrector.first_name?' par '+x.corrector.first_name.charAt(0).toUpperCase()+x.corrector.first_name.slice(1).toLowerCase():'')+' le '+new Date(x.corrected_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'})+(x.correction_reason?' · '+x.correction_reason:''),'ad-note'));
-    if(!x.is_test){const cb=el('button','✏️ Corriger','ad-btn ghost');cb.type='button';cb.onclick=()=>{const ks=Array.isArray(x.kids)?x.kids:[];cur={corr:true,submitted:true,id:x.id,service_date:x.service_date,slot:x.slot,section:x.section};girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);nm='';st=x.status==='Compliqué'?'H':'RAS';cm=x.comment||'';why='';msg='';draw();window.scrollTo(0,0)};d.append(cb)}
+    if(!x.is_test){const cb=el('button','✏️ Corriger','ad-btn ghost');cb.type='button';cb.onclick=()=>{const ks=Array.isArray(x.kids)?x.kids:[];cur={corr:true,submitted:true,id:x.id,service_date:x.service_date,slot:x.slot,section:x.section};girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);isNew=new Set(ks.filter(k=>k.new).map(k=>nkey(k.s,k.n)));nw=false;nm='';st=x.status==='Compliqué'?'H':'RAS';cm=x.comment||'';why='';msg='';draw();window.scrollTo(0,0)};d.append(cb)}
     sec.append(d)}
   }catch{sec.append(el('p','Bilans indisponibles.'))}
  }

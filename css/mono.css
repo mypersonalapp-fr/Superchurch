@@ -197,3 +197,4 @@ input,select,textarea{font-size:16px}
 .day-note{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:14px;background:#fff6d6;font-weight:800;line-height:1.35;color:#5c4200}
 .day-detail .svc{display:flex;align-items:center;gap:10px}.day-detail .svc-main{flex:1;min-width:0}
 .mono-tile small{display:block;font-size:11px;font-weight:700;margin-top:2px;opacity:.85}.mono-tile.locked,.mono-tile:disabled{opacity:.55;filter:grayscale(.5);cursor:not-allowed}
+.cnt-new{border:2px dashed #9B6BC8;background:#fff;border-radius:22px;min-height:42px;font:800 15px Nunito,Arial,sans-serif;color:#3A1C5E}.cnt-new.on{background:#FFE680;border-style:solid}
