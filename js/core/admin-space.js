@@ -4,6 +4,7 @@ import {renderStatsTab} from './stats-tab.js';
 const GROUPS=[['BBZ','BabyKidz','#ffe59c'],['SK1','SuperKids 1','#cce5ff'],['SK2/CK','SuperKids 2 / Champions','#d9efbf'],['TTF/TTG','TopTeens','#f8cfe4'],['Superchurch','Direction','#e8d8fb']];
 const OTHER=['Autres','#e9e4ef'];
 const groupInfo=c=>GROUPS.find(g=>g[0]===c)||[c,OTHER[0],OTHER[1]];
+const genderField=(f,val)=>{const el=h('select',{class:'ad-input'},[['','À préciser'],['F','Femme'],['H','Homme']].map(([v,t])=>h('option',{value:v},t)));el.value=val||'';f.gender=el;return h('label',{class:'ad-field'},'Femme ou homme',el)};
 const ROLES=['Responsable','Moniteur','Aide','Formation','Administrateur'];
 const ALL_GROUPS=['BBZ','SK1','SK2/CK','TTF/TTG','Superchurch','Formation','Administration'];
 const $=id=>document.getElementById(id);
@@ -106,7 +107,7 @@ export function initAdmin({API,KEY,getToken}){
   const form=h('form',{class:'ad-form'},
    field('first_name','Prénom','text',nice(m.first_name)),field('last_name','Nom','text',nice(m.last_name)),
    field('phone','Téléphone','tel',m.phone),field('email','E-mail','email',m.email),
-   field('group_code','Groupe',null,m.group_code,ALL_GROUPS),field('role','Fonction',null,m.role,ROLES));
+   field('group_code','Groupe',null,m.group_code,ALL_GROUPS),field('role','Fonction',null,m.role,ROLES),genderField(f,m.gender));
   f.first_name.required=true;f.email.disabled=!!m.linked;f.group_code.disabled=protectedRole;f.role.disabled=protectedRole;
   const act=h('input',{type:'checkbox'});act.checked=!!m.active;act.disabled=m.is_admin||m.role==='Administrateur';
   form.append(h('label',{class:'ad-check'},act,' Fiche active'));
@@ -150,14 +151,14 @@ export function initAdmin({API,KEY,getToken}){
  function renderAdd(r){
   const f={};const field=(k,label,type,opts,extra={})=>{const el=opts?h('select',{class:'ad-input'},h('option',{value:''},'Choisir'),opts.map(o=>h('option',{value:o},o))):h('input',{class:'ad-input',type,...extra});f[k]=el;return h('label',{class:'ad-field'},label,el)};
   const out=h('p',{class:'ad-msg',role:'status'});
-  const form=h('form',{class:'ad-form'},field('first_name','Prénom','text',null,{required:true,maxlength:100}),field('last_name','Nom','text',null,{required:true,maxlength:100}),field('phone','Téléphone','tel',null,{maxlength:30}),field('email','E-mail','email',null,{maxlength:254,autocapitalize:'none'}),field('group_code','Groupe',null,['BBZ','SK1','SK2/CK','TTF/TTG']),field('role','Fonction',null,['Responsable','Moniteur','Aide']));
-  f.group_code.required=true;f.role.required=true;
+  const form=h('form',{class:'ad-form'},field('first_name','Prénom','text',null,{required:true,maxlength:100}),field('last_name','Nom','text',null,{required:true,maxlength:100}),field('phone','Téléphone','tel',null,{maxlength:30}),field('email','E-mail','email',null,{maxlength:254,autocapitalize:'none'}),field('group_code','Groupe',null,['BBZ','SK1','SK2/CK','TTF/TTG']),field('role','Fonction',null,['Responsable','Moniteur','Aide']),genderField(f,''));
+  f.group_code.required=true;f.role.required=true;f.gender.required=true;
   f.first_name.oninput=()=>{f.first_name.value=nice(f.first_name.value)};f.last_name.oninput=()=>{f.last_name.value=nice(f.last_name.value)};
   const save=h('button',{type:'submit',class:'ad-btn primary'},'Enregistrer le membre');
   form.append(save,out,h('p',{class:'ad-hint'},'Il apparaît aussitôt dans son groupe. L’invitation s’envoie ensuite depuis sa fiche.'));
   form.onsubmit=async e=>{
    e.preventDefault();save.disabled=true;out.textContent='Enregistrement…';
-   const data={first_name:f.first_name.value.trim(),last_name:f.last_name.value.trim(),phone:f.phone.value.trim()||null,email:f.email.value.trim().toLowerCase()||null,group_code:f.group_code.value,role:f.role.value};
+   const data={first_name:f.first_name.value.trim(),last_name:f.last_name.value.trim(),phone:f.phone.value.trim()||null,email:f.email.value.trim().toLowerCase()||null,group_code:f.group_code.value,role:f.role.value,gender:f.gender.value};
    try{
     await call('/rest/v1/members','POST',data);await load();
     const created=dir.find(m=>key(m.first_name)===key(data.first_name)&&key(m.last_name)===key(data.last_name)&&m.group_code===data.group_code);

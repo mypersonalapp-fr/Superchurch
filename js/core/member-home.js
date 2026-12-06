@@ -46,11 +46,11 @@ async function load(){
   const user=await request('/auth/v1/user','GET',null,token);
   if(!user.email_confirmed_at)throw Error('Non confirmé');
   const filter='&auth_user_id=eq.'+encodeURIComponent(user.id);
-  const rows=await request('/rest/v1/members?select=id,first_name,last_name,group_code,role,active,is_admin,can_plan,can_view_stats,notify_absences,phone,email'+filter,'GET',null,token);
+  const rows=await request('/rest/v1/members?select=id,first_name,last_name,gender,group_code,role,active,is_admin,can_plan,can_view_stats,notify_absences,phone,email'+filter,'GET',null,token);
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Non autorisé');
   const personal=await request('/rest/v1/member_personal?select=birth_date&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(personal)||personal.length!==1){await logout();return}
-  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name);$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
+  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
   $('fullName').textContent=[m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ');
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Téléphone non renseigné';
@@ -114,12 +114,12 @@ function contactLine(parent,label,value,kind){
  parent.append(p);
 }
 var MALE=new Set(['aurelio','kevin','jonathan','jean baptiste','joel','wilem','sabi','itou','théophile','theophile','aurelien','aurélien']),UNSURE=new Set([]);
-function roleWord(role,first){if(role!=='Moniteur')return role;const f=String(first||'').trim().toLowerCase();return MALE.has(f)?'Moniteur':UNSURE.has(f)?'Moniteur·trice':'Monitrice'}
+function roleWord(role,first,g){if(role!=='Moniteur')return role;if(g==='H')return 'Moniteur';if(g==='F')return 'Monitrice';const f=String(first||'').trim().toLowerCase();return MALE.has(f)?'Moniteur':UNSURE.has(f)?'Moniteur·trice':'Monitrice'}
 let teamSel=null,teamPick=null;
 function tmTile(cls,title,sub,fn){const b=document.createElement('button');b.type='button';b.className='tm-tile '+cls;b.append(teamText('b',title));if(sub)b.append(teamText('small',sub));if(fn)b.onclick=fn;return b}
 function tmLink(title,sub,href){const a=document.createElement('a');a.className='tm-tile';a.href=href;a.append(teamText('b',title),teamText('small',sub));return a}
 function tmName(m){return [m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ')}
-function tmRole(m){return m.department_position==='head'?'Responsable du département':m.department_position==='deputy'?'Adjointe du département':m.role_marker==='Responsable'?'Responsable':m.role_marker==='Aide'?'Aide':roleWord('Moniteur',m.first_name)}
+function tmRole(m){return m.department_position==='head'?'Responsable du département':m.department_position==='deputy'?'Adjointe du département':m.role_marker==='Responsable'?'Responsable':m.role_marker==='Aide'?'Aide':roleWord('Moniteur',m.first_name,m.gender)}
 function tmBack(label,fn){const b=document.createElement('button');b.type='button';b.className='mono-back tm-back';b.textContent='‹ '+label;b.onclick=fn;return b}
 function showTeam(){
  const q=searchKey($('teamSearch').value.trim()),root=$('teamGroups');root.replaceChildren();
