@@ -223,5 +223,3 @@ input,select,textarea{font-size:16px!important}
 
 .cnt-alrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #e6d9f5;font-size:14px;font-weight:800}.cnt-alrow .ad-btn{flex:none;min-height:38px;padding:0 12px}
 
-#chooseTest{display:block;width:calc(100% - 16px);margin:16px 8px 0;border:2px solid #c8b7ee;border-radius:40px;background:#f6eeff;padding:13px 15px;text-align:center;color:#30204f;font-weight:800;font-size:15px;line-height:1.2;font-family:inherit;cursor:pointer}
-#chooseTest[hidden]{display:none}
