@@ -10,7 +10,17 @@ import {initCounter} from './mono-counter.js';
 import {renderStatsTab} from './stats-tab.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="planning-atelier"]');if(a){try{sessionStorage.setItem('sc.studio','1')}catch{}}},true);
+// Planning Studio dans un écran superposé : on ouvre et on ferme sans recharger la page.
+const studio={box:null,frame:null,
+ make(){if(this.box)return;const b=document.createElement('div');b.id='studioView';b.hidden=true;
+  const bk=document.createElement('button');bk.type='button';bk.className='mono-back';bk.textContent='‹ Accueil';bk.onclick=()=>this.close();
+  const f=document.createElement('iframe');f.title='Planning Studio';f.setAttribute('loading','eager');
+  b.append(bk,f);document.body.append(b);this.box=b;this.frame=f},
+ load(){this.make();if(!this.frame.getAttribute('src'))this.frame.setAttribute('src','planning-atelier.html?embed=1')},
+ open(){this.load();this.box.hidden=false;document.documentElement.classList.add('studio-open');window.scrollTo(0,0)},
+ close(){if(!this.box)return;this.box.hidden=true;document.documentElement.classList.remove('studio-open')}};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="planning-atelier"]');if(a){e.preventDefault();studio.open()}},true);
+window.addEventListener('load',()=>setTimeout(()=>{if(adminAllowed||(document.getElementById('studioTile')&&!document.getElementById('studioTile').hidden))studio.load()},2500));
 const API=E.API;
 const KEY=E.KEY;
 const STORE='superchurch.auth.tab.v1'+E.NS;
