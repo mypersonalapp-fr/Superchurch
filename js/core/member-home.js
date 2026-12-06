@@ -113,7 +113,7 @@ function contactLine(parent,label,value,kind){
  else p.append(document.createTextNode(value||'Non renseigné'));
  parent.append(p);
 }
-var MALE=new Set(['aurelio','kevin','jonathan','jean baptiste','joel','théophile','theophile','aurelien','aurélien']),UNSURE=new Set(['itou','sabi','elia','andrea','wilem']);
+var MALE=new Set(['aurelio','kevin','jonathan','jean baptiste','joel','wilem','sabi','itou','théophile','theophile','aurelien','aurélien']),UNSURE=new Set(['elia','andrea']);
 function roleWord(role,first){if(role!=='Moniteur')return role;const f=String(first||'').trim().toLowerCase();return MALE.has(f)?'Moniteur':UNSURE.has(f)?'Moniteur·trice':'Monitrice'}
 let teamSel=null,teamPick=null;
 function tmTile(cls,title,sub,fn){const b=document.createElement('button');b.type='button';b.className='tm-tile '+cls;b.append(teamText('b',title));if(sub)b.append(teamText('small',sub));if(fn)b.onclick=fn;return b}
