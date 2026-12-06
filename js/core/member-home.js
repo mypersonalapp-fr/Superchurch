@@ -83,7 +83,7 @@ async function load(){
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
 {const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token}))}}
-$('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('home').hidden=false;}
+$('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;if(!E.IS_TEST&&readSession('.test')){$('chooseTest').hidden=false;$('chooseTest').onclick=()=>{location.href='espace?test=1'}}}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});
  }catch{await logout()}
 }

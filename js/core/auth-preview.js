@@ -18,12 +18,12 @@ async function logout(){const old=token;token=null;clearSession();try{if(old)awa
 $('login').addEventListener('submit',async e=>{
  e.preventDefault();const button=e.submitter;button.disabled=true;message('Vérification en cours…');
  try{
-  const result=await request('/auth/v1/token?grant_type=password','POST',{email:$('email').value.trim(),password:$('password').value});
+  const loginEmail=$('email').value.trim(),loginPassword=$('password').value;const result=await request('/auth/v1/token?grant_type=password','POST',{email:loginEmail,password:loginPassword});
   token=result.access_token;
   const user=await request('/auth/v1/user','GET',null,token);
-  const rows=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
+  const rows=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active,is_admin&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation'){await logout();message('Accès réservé aux membres autorisés. Contacte ton responsable.');return}
-  const personal=await request('/rest/v1/member_personal?select=user_id&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);if(personal.length!==1){await logout();message('Termine ta première connexion avec ton lien personnel.');return}{const k=!!($('keep')&&$('keep').checked);try{localStorage.setItem('superchurch.keep.pref',k?'1':'0')}catch{}rememberSession(result,k)}location.replace('espace');
+  const personal=await request('/rest/v1/member_personal?select=user_id&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);if(personal.length!==1){await logout();message('Termine ta première connexion avec ton lien personnel.');return}{const k=!!($('keep')&&$('keep').checked);try{localStorage.setItem('superchurch.keep.pref',k?'1':'0')}catch{}rememberSession(result,k);if(!E.IS_TEST&&rows[0].is_admin===true){try{const tr=await fetch(E.TEST.API+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:E.TEST.KEY,'Content-Type':'application/json'},body:JSON.stringify({email:loginEmail,password:loginPassword})});if(tr.ok){const tj=await tr.json();if(tj.refresh_token)saveSession(tj.refresh_token,k,'.test')}}catch{}}}location.replace('espace');
  }catch{await logout();message('Connexion impossible. Vérifie tes identifiants ou contacte ton responsable.')}
  finally{$('password').value='';button.disabled=false}
 });
