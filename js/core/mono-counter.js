@@ -30,6 +30,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
  function draw(){
   root.replaceChildren();
   if(cur){form();return}
+  if(alView){alScreen();return}
   const mine=el('section',null,'mono-card');mine.append(el('h3','Mon effectif'));
   const open=duties.filter(d=>!d.submitted);
   if(!duties.length)mine.append(el('p','Tu n’es désigné(e) pour aucun effectif prochainement.'));
@@ -83,14 +84,37 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
   root.append(c);
  }
 
+ const GRP=[['BBZ','BABIES'],['SK1','SK1'],['SK2/CK','SK2'],['TTF/TTG','TOPTEENS']];
+ const grpOf=sec=>sec==='BABIES'||sec==='BABIES/SK1'?'BBZ':sec==='SK1'?'SK1':sec==='SK2'||sec==='CHAMPIONS'||sec==='SK2/CHAMPIONS'?'SK2/CK':sec==='TOPTEENS'?'TTF/TTG':sec;
+ let alView=false,alGrp='',alQ='';
  function alerts(){
-  const sec=el('section',null,'mono-card');sec.append(el('h3','Fiches allergie · '+fiches.size));
-  if(!fiches.size)sec.append(el('p','Aucune fiche pour le moment.'));
-  for(const f of fiches.values()){
-   const r=el('div',null,'cnt-alrow');const tx=el('div',null,'cnt-altx');tx.append(el('strong','⚠️ '+f.child_name),el('small',f.section),el('span',(f.allergens||[]).join(', ')));if(f.instructions)tx.append(el('em',f.instructions));r.append(tx);
-   const b=el('button','Supprimer','ad-btn ghost');b.type='button';b.onclick=async()=>{if(!confirm('Supprimer la fiche allergie de '+f.child_name+' ('+f.section+') ?'))return;b.disabled=true;try{await rpc('delete_child_allergy',{p_id:f.id});fiches.delete(f.section+'|'+f.child_key);draw()}catch(e){b.disabled=false;r.append(el('small','Non supprimée : '+e.message,'ad-msg'))}};
-   r.append(b);sec.append(r)}
-  root.append(sec);
+  const b=el('button',null,'cnt-altile');b.type='button';b.append(el('span','Fiches allergie','cnt-altitle'),el('span',String(fiches.size),'cnt-alnum'),el('small','Touche pour ouvrir'));
+  b.onclick=()=>{alView=true;window.scrollTo(0,0);draw()};root.append(b);
+ }
+ function alScreen(){
+  const bk=el('button','‹ Effectifs','ad-btn ghost cnt-alback');bk.type='button';bk.onclick=()=>{alView=false;alQ='';draw()};root.append(bk);
+  root.append(el('h3','Fiches allergie','cnt-alh'));
+  const all=[...fiches.values()],cnt=g=>all.filter(f=>grpOf(f.section)===g).length;
+  if(!alGrp)alGrp=(GRP.find(([g])=>cnt(g))||GRP[0])[0];
+  const gt=el('div',null,'cnt-algrid4');
+  for(const [g] of GRP){const t=el('button',null,'cnt-algt'+(g===alGrp?' on':''));t.type='button';t.append(el('b',g.replace('/CK','').replace('/TTG','')),el('small',String(cnt(g))));t.onclick=()=>{alGrp=g;draw2()};gt.append(t)}
+  root.append(gt);
+  const q=el('input','', 'ad-input cnt-alsearch');q.type='search';q.placeholder='Chercher un enfant…';q.value=alQ;q.setAttribute('aria-label','Chercher un enfant');
+  q.oninput=()=>{alQ=q.value;drawKids()};root.append(q);
+  const grid=el('div',null,'cnt-alkids');root.append(grid);
+  function drawKids(){
+   grid.replaceChildren();
+   const nq=norm(alQ),list=all.filter(f=>grpOf(f.section)===alGrp&&(!nq||norm(f.child_name).includes(nq))).sort((x,y)=>x.child_name.localeCompare(y.child_name,'fr'));
+   if(!list.length){grid.append(el('p','Aucune fiche dans ce groupe.','cnt-alnone'));return}
+   for(const f of list){
+    const c=el('div',null,'cnt-alkid');c.append(el('b',f.child_name));
+    const ch=el('div',null,'cnt-alchips2');for(const a of (f.allergens||[]))ch.append(el('span',a));c.append(ch);
+    if(f.instructions)c.append(el('small',f.instructions));
+    const d=el('button','Supprimer','cnt-aldel');d.type='button';
+    d.onclick=async()=>{if(!confirm('Supprimer la fiche allergie de '+f.child_name+' ?'))return;d.disabled=true;try{await rpc('delete_child_allergy',{p_id:f.id});fiches.delete(f.section+'|'+f.child_key);draw2()}catch(e){d.disabled=false;c.append(el('small','Non supprimée : '+e.message,'ad-msg'))}};
+    c.append(d);grid.append(c)}
+  }
+  drawKids();
  }
  function draw2(){const y=window.scrollY;draw();window.scrollTo(0,y)}
  async function reports(){
