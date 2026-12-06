@@ -11,14 +11,14 @@ const remember=(sec,names)=>{try{const m=new Map();for(const n of [...hist(sec),
 const nkey=(sx,n)=>sx+'|'+norm(n);
 const cap=s=>{s=s.trim();return s.charAt(0).toLocaleUpperCase('fr-FR')+s.slice(1).toLocaleLowerCase('fr-FR')};
 const dfmt=s=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-export function initCounter({API,KEY,getToken,canRead,meName}){
+export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
  const root=$('cntRoot'),tile=$('counterTile');if(!root||!tile)return;
  const H=()=>({apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()});
  const rpc=async(n,b)=>{const r=await fetch(API+'/rest/v1/rpc/'+n,{method:'POST',headers:H(),body:JSON.stringify(b||{})});if(!r.ok){let m='';try{m=(await r.json()).message}catch{}throw Error(m||'Erreur')}return r.json()};
  let al=false,alSel=new Set(),alTxt='',alOpen=new Set(),fiches=new Map(),nw=false,isNew=new Set(),why='',duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
  const me=meName||'la direction';
  const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
- async function loadFiches(){try{const r=await fetch(API+'/rest/v1/child_allergies?select=section,child_key,child_name,allergens,instructions&limit=500',{headers:H()});if(r.ok){fiches=new Map((await r.json()).map(x=>[x.section+'|'+x.child_key,x]));if(cur)draw2()}}catch{}}
+ async function loadFiches(){try{const r=await fetch(API+'/rest/v1/child_allergies?select=id,section,child_key,child_name,allergens,instructions&limit=500',{headers:H()});if(r.ok){fiches=new Map((await r.json()).map(x=>[x.section+'|'+x.child_key,x]));if(cur)draw2()}}catch{}}
  async function load(){loadFiches();
   try{duties=await rpc('counter_duties_v2')}catch{try{duties=await rpc('counter_duties')}catch{duties=[]}}
   const open=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
@@ -40,6 +40,7 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
   }
   if(UNLOCKED){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
   root.append(mine);
+  if(canDelete)alerts();
   if(canRead)reports();
  }
  function form(){
@@ -79,6 +80,16 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
   c.append(send);if(msg)c.append(el('p',msg,'ad-msg'));
   const back=el('button','‹ Mes effectifs','ad-btn ghost');back.type='button';back.onclick=()=>{cur=null;why='';draw()};c.append(back);
   root.append(c);
+ }
+
+ function alerts(){
+  const sec=el('section',null,'mono-card');sec.append(el('h3','Fiches allergie · '+fiches.size));
+  if(!fiches.size)sec.append(el('p','Aucune fiche pour le moment.'));
+  for(const f of fiches.values()){
+   const r=el('div',null,'cnt-alrow');r.append(el('span','⚠️ '+f.child_name+' · '+f.section+' · '+(f.allergens||[]).join(', ')+(f.instructions?' · '+f.instructions:'')));
+   const b=el('button','Supprimer','ad-btn ghost');b.type='button';b.onclick=async()=>{if(!confirm('Supprimer la fiche allergie de '+f.child_name+' ('+f.section+') ?'))return;b.disabled=true;try{await rpc('delete_child_allergy',{p_id:f.id});fiches.delete(f.section+'|'+f.child_key);draw()}catch(e){b.disabled=false;r.append(el('small','Non supprimée : '+e.message,'ad-msg'))}};
+   r.append(b);sec.append(r)}
+  root.append(sec);
  }
  function draw2(){const y=window.scrollY;draw();window.scrollTo(0,y)}
  async function reports(){
