@@ -19,7 +19,8 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
  const me=meName||'la direction';
  const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
  async function loadFiches(){try{const r=await fetch(API+'/rest/v1/child_allergies?select=id,section,child_key,child_name,allergens,instructions&limit=500',{headers:H()});if(r.ok){fiches=new Map((await r.json()).map(x=>[x.section+'|'+x.child_key,x]));if(cur)draw2()}}catch{}}
- async function load(){loadFiches();
+ let isAdm=false;
+ async function load(){loadFiches();if(!isAdm)try{const r=await fetch(API+'/rest/v1/members?select=is_admin&is_admin=eq.true&limit=1',{headers:H()});if(r.ok){isAdm=(await r.json()).length>0;if(isAdm)draw()}}catch{}
   try{duties=await rpc('counter_duties_v2')}catch{try{duties=await rpc('counter_duties')}catch{duties=[]}}
   const open=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
   /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead);tile.classList.toggle('locked',tile.disabled);
@@ -38,7 +39,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
    b.textContent=dfmt(d.service_date)+' · '+(d.slot==='afternoon'?'après-midi':'matin')+' · '+d.section+(d.submitted?(d.can_edit?' ✓ transmis · modifier':' ✓ transmis')+(d.corrected_by_name?' (corrigé par '+d.corrected_by_name+')':''):late?' (à venir)':d.can_edit===false?' · délai dépassé':' → remplir');
    b.disabled=late||(d.submitted&&!d.can_edit)||(!d.submitted&&d.can_edit===false);b.onclick=()=>{cur=d;const ks=Array.isArray(d.kids)?d.kids:[];girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);isNew=new Set(ks.filter(k=>k.new).map(k=>nkey(k.s,k.n)));nw=false;nm='';st=d.status==='Compliqué'?'H':'RAS';cm=d.comment||'';msg='';draw()};mine.append(b);
   }
-  if(UNLOCKED){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
+  if(UNLOCKED&&isAdm){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
   root.append(mine);
   if(canDelete)alerts();
   if(canRead)reports();
@@ -86,7 +87,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
   const sec=el('section',null,'mono-card');sec.append(el('h3','Fiches allergie · '+fiches.size));
   if(!fiches.size)sec.append(el('p','Aucune fiche pour le moment.'));
   for(const f of fiches.values()){
-   const r=el('div',null,'cnt-alrow');r.append(el('span','⚠️ '+f.child_name+' · '+f.section+' · '+(f.allergens||[]).join(', ')+(f.instructions?' · '+f.instructions:'')));
+   const r=el('div',null,'cnt-alrow');const tx=el('div',null,'cnt-altx');tx.append(el('strong','⚠️ '+f.child_name),el('small',f.section),el('span',(f.allergens||[]).join(', ')));if(f.instructions)tx.append(el('em',f.instructions));r.append(tx);
    const b=el('button','Supprimer','ad-btn ghost');b.type='button';b.onclick=async()=>{if(!confirm('Supprimer la fiche allergie de '+f.child_name+' ('+f.section+') ?'))return;b.disabled=true;try{await rpc('delete_child_allergy',{p_id:f.id});fiches.delete(f.section+'|'+f.child_key);draw()}catch(e){b.disabled=false;r.append(el('small','Non supprimée : '+e.message,'ad-msg'))}};
    r.append(b);sec.append(r)}
   root.append(sec);

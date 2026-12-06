@@ -221,5 +221,5 @@ input,select,textarea{font-size:16px!important}
 .cnt-alk{cursor:pointer;color:#9a3412;font-weight:900;text-decoration:underline dotted}
 .cnt-alshow{background:#ffe3d6;border:2px solid #f6b79a;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:800;color:#9a3412;margin:2px 0 6px}
 
-.cnt-alrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #e6d9f5;font-size:14px;font-weight:800}.cnt-alrow .ad-btn{flex:none;min-height:38px;padding:0 12px}
+.cnt-alrow{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px 0;border-top:1px solid #e6d9f5;font-size:14px;font-weight:800}.cnt-alrow .ad-btn{width:100%;min-height:40px}.cnt-altx{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}.cnt-altx strong{font:600 17px Fredoka,Arial,sans-serif;color:#9a3412}.cnt-altx small{color:#7a5a95;font-weight:800}.cnt-altx em{font-style:normal;font-weight:700;color:#3A1C5E}
 
