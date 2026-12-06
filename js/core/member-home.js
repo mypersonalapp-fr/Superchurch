@@ -42,6 +42,23 @@ async function load(){
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Téléphone non renseigné';
   $('birth').textContent='Date de naissance : '+personal[0].birth_date.split('-').reverse().join('/');
+  {const f=$('profForm'),eb=$('profEditBtn'),out=$('pfOut');let birthIso=personal[0].birth_date;
+   eb.onclick=()=>{$('pfPhone').value=m.phone||'';$('pfBirth').value=birthIso;$('pfEmail').value=user.email||'';out.textContent='';f.hidden=false;eb.hidden=true};
+   $('pfCancel').onclick=()=>{f.hidden=true;eb.hidden=false};
+   f.onsubmit=async e=>{e.preventDefault();out.textContent='Enregistrement…';
+    try{
+     const ph=$('pfPhone').value.trim(),bd=$('pfBirth').value||null,em=$('pfEmail').value.trim().toLowerCase();
+     await request('/rest/v1/rpc/update_my_profile','POST',{p_phone:ph,p_birth:bd},token);
+     m.phone=ph||null;if(bd)birthIso=bd;$('phone').textContent=m.phone||'Téléphone non renseigné';if(bd)$('birth').textContent='Date de naissance : '+bd.split('-').reverse().join('/');
+     let msg='✓ Coordonnées enregistrées.';
+     if(em&&em!==(user.email||'').toLowerCase()){
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){out.textContent='Adresse e-mail invalide.';return}
+      await request('/auth/v1/user?redirect_to='+encodeURIComponent(location.origin+'/auth'),'PUT',{email:em},token);
+      msg+=' Un lien de confirmation a été envoyé à '+em+' : clique dessus pour valider le changement.';
+     }
+     out.textContent=msg;f.hidden=true;eb.hidden=false;
+    }catch{out.textContent='Non enregistré. Vérifie les informations et réessaie.'}
+   }}
   adminAllowed=m.is_admin===true;$('admin').hidden=true;let position=null;
   try {
    const rights=await request('/rest/v1/rpc/my_department_permissions','POST',{},token);position=rights?.position||null;
@@ -53,6 +70,9 @@ async function load(){
    if(rights?.position==='deputy'&&!rights.final_approval_available)labels.push('Seconde validation réservée aux congés de la responsable du département');
    if(rights?.publish_targets?.length)labels.push('Publication : '+rights.publish_targets.map(x=>({all:'Tous',responsables:'Responsables',moniteurs:'Moniteurs',aides:'Aides'}[x]||x)).join(', '));
    if(rights?.statistics)labels.push('Statistiques et exports');
+   if(m.is_admin)labels.push('Administrateur : effectifs, statistiques, planning, absences reçues');
+   else{if(m.can_view_stats)labels.push('Effectifs et statistiques');if(m.can_plan)labels.push('Planning Studio')}
+   if(m.can_export&&!rights?.statistics)labels.push('Export des données');
    $('permissionList').replaceChildren(...labels.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
