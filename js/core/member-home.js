@@ -10,6 +10,7 @@ import {initCounter} from './mono-counter.js';
 import {renderStatsTab} from './stats-tab.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="planning-atelier"]');if(a){try{sessionStorage.setItem('sc.studio','1')}catch{}}},true);
 const API=E.API;
 const KEY=E.KEY;
 const STORE='superchurch.auth.tab.v1'+E.NS;
