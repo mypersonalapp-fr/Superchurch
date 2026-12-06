@@ -1,5 +1,6 @@
 // Session : gardée dans l'onglet ; si « Rester connecté 30 jours » est coché, copie durable valable 30 jours depuis la connexion.
-const KEY='superchurch.auth.tab.v1',PKEY='superchurch.auth.keep.v1',DAYS=30;
+const NS=(window.SC_ENV&&window.SC_ENV.NS)||'';
+const KEY='superchurch.auth.tab.v1'+NS,PKEY='superchurch.auth.keep.v1'+NS,DAYS=30;
 const j=s=>{try{return JSON.parse(s||'null')}catch{return null}};
 export function readSession(){
  try{

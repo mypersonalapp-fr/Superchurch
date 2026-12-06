@@ -1,11 +1,12 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
 // Authentification isolée de la démonstration ; aucune inscription publique.
 // Clé publiable uniquement. Aucun secret serveur dans le navigateur.
-const URL_API='https://ssjtajnqcdyfhzafllwh.supabase.co';
-const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
+const E=window.SC_ENV;
+const URL_API=E.API;
+const KEY=E.KEY;
 const $=id=>document.getElementById(id);
 let token=null;
-const SESSION_KEY='superchurch.auth.tab.v1';
+const SESSION_KEY='superchurch.auth.tab.v1'+E.NS;
 function rememberSession(result,keep){saveSession(result.refresh_token,keep)}
 const message=t=>{$('message').textContent=t};
 const show=mode=>{for(const id of ['login','activate','reset','verified'])$(id).hidden=id!==mode;$('heading').textContent=mode==='activate'?'Créer mon espace':mode==='reset'?'Mot de passe oublié ?':'Bienvenue !';message('')};

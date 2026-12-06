@@ -9,9 +9,10 @@ import {initPush} from './mono-push.js';
 import {initCounter} from './mono-counter.js';
 import {renderStatsTab} from './stats-tab.js';
 // Accueil réel isolé des données de démonstration.
-const API='https://ssjtajnqcdyfhzafllwh.supabase.co';
-const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
-const STORE='superchurch.auth.tab.v1';
+const E=window.SC_ENV;
+const API=E.API;
+const KEY=E.KEY;
+const STORE='superchurch.auth.tab.v1'+E.NS;
 const $=id=>document.getElementById(id);
 let token=null;let adminAllowed=false;let selectedMode="member";
 const adminSpace=initAdmin({API,KEY,getToken:()=>token});
