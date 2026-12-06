@@ -22,7 +22,7 @@ $('login').addEventListener('submit',async e=>{
   const user=await request('/auth/v1/user','GET',null,token);
   const rows=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation'){await logout();message('Accès réservé aux membres autorisés. Contacte ton responsable.');return}
-  const personal=await request('/rest/v1/member_personal?select=user_id&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);if(personal.length!==1){await logout();message('Termine ta première connexion avec ton lien personnel.');return}rememberSession(result,!!($('keep')&&$('keep').checked));location.replace('espace');
+  const personal=await request('/rest/v1/member_personal?select=user_id&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);if(personal.length!==1){await logout();message('Termine ta première connexion avec ton lien personnel.');return}{const k=!!($('keep')&&$('keep').checked);try{localStorage.setItem('superchurch.keep.pref',k?'1':'0')}catch{}rememberSession(result,k)}location.replace('espace');
  }catch{await logout();message('Connexion impossible. Vérifie tes identifiants ou contacte ton responsable.')}
  finally{$('password').value='';button.disabled=false}
 });
@@ -103,3 +103,5 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
  }
  (async()=>{if(!await startActivation())await restoreSession()})();
 
+
+try{if($('keep')&&localStorage.getItem('superchurch.keep.pref')==='1')$('keep').checked=true}catch{}
