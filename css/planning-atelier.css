@@ -75,3 +75,5 @@ h1{display:none}}
 .back-pill{display:inline-block;margin:4px 0 8px;background:#f0e2ff;color:#63379a;font:800 14px Nunito,Arial,sans-serif;border:2px solid #fff;border-radius:20px;padding:6px 14px;box-shadow:0 2px 0 #cbb0e9;text-decoration:none}
 
 .embed .back-pill{display:none}
+
+.monthsel{display:flex;align-items:center;gap:10px;margin:0 0 10px}.monthsel span{font-weight:800;color:#42136b}.monthsel select{flex:1;min-height:48px;border:2px solid #fff;border-radius:20px;background:linear-gradient(#f6edff,#e6d3fb);color:#42136b;font:800 16px inherit;padding:0 14px;box-shadow:0 3px 0 #cbb0e9}
