@@ -210,3 +210,13 @@ input,select,textarea{font-size:16px}
 /* iPhone Safari : pas de zoom automatique sur les champs ni de texte agrandi */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 input,select,textarea{font-size:16px!important}
+
+/* Effectif : question Allergie ? + fiche simple */
+.cnt-alq{font:900 15px Nunito,Arial,sans-serif;color:#3A1C5E;margin:2px 2px 0}
+.cnt-yn button{min-height:44px;background:#fff;box-shadow:0 2px 8px #734c7330;border:2px solid #fff}
+.cnt-yn button.on{background:linear-gradient(180deg,#b35ad0,#7a2a9a);color:#fff;box-shadow:0 3px 0 #5a1678}
+.cnt-alf{display:flex;flex-direction:column;gap:8px;background:#ffe3d6;border:2px solid #f6b79a;border-radius:20px;padding:12px}
+.cnt-alf strong{color:#9a3412;font:600 17px Fredoka,Arial,sans-serif}.cnt-alf small{color:#9a3412;font-weight:700}
+.cnt-alchips{display:flex;gap:6px;flex-wrap:wrap}.cnt-alchips button{border:2px solid #f6b79a;background:#fff;border-radius:16px;padding:6px 11px;min-height:38px;font:900 14px Nunito,Arial,sans-serif;color:#3A1C5E}.cnt-alchips button.on{background:#9a3412;color:#fff;border-color:#9a3412}
+.cnt-alk{cursor:pointer;color:#9a3412;font-weight:900;text-decoration:underline dotted}
+.cnt-alshow{background:#ffe3d6;border:2px solid #f6b79a;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:800;color:#9a3412;margin:2px 0 6px}
