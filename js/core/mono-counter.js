@@ -24,7 +24,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
   try{duties=await rpc('counter_duties_v2')}catch{try{duties=await rpc('counter_duties')}catch{duties=[]}}
   const open=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
   /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead);tile.classList.toggle('locked',tile.disabled);
-  const nt=$('counterNote');if(nt)nt.textContent=open?'À remplir aujourd’hui':(UNLOCKED||canRead)?'Ouvert pour les essais':'🔒 Réservé à la personne de service';
+  const nt=$('counterNote');if(nt)nt.textContent=open?'À remplir aujourd’hui':canRead?'Bilans et fiches allergie':'🔒 Réservé à la personne de service';
   draw();
  }
  function draw(){

@@ -10,6 +10,17 @@ import {initCounter} from './mono-counter.js';
 import {renderStatsTab} from './stats-tab.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
+// Planning Studio dans un écran superposé : on ouvre et on ferme sans recharger la page.
+const studio={box:null,frame:null,
+ make(){if(this.box)return;const b=document.createElement('div');b.id='studioView';b.hidden=true;
+  const bk=document.createElement('button');bk.type='button';bk.className='mono-back';bk.textContent='‹ Accueil';bk.onclick=()=>this.close();
+  const f=document.createElement('iframe');f.title='Planning Studio';f.setAttribute('loading','eager');
+  b.append(bk,f);document.body.append(b);this.box=b;this.frame=f},
+ load(){this.make();if(!this.frame.getAttribute('src'))this.frame.setAttribute('src','planning-atelier.html?embed=1')},
+ open(){this.load();this.box.hidden=false;document.documentElement.classList.add('studio-open');window.scrollTo(0,0)},
+ close(){if(!this.box)return;this.box.hidden=true;document.documentElement.classList.remove('studio-open')}};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="planning-atelier"]');if(a){e.preventDefault();studio.open()}},true);
+window.addEventListener('load',()=>setTimeout(()=>{if(adminAllowed||(document.getElementById('studioTile')&&!document.getElementById('studioTile').hidden))studio.load()},2500));
 const API=E.API;
 const KEY=E.KEY;
 const STORE='superchurch.auth.tab.v1'+E.NS;
@@ -83,7 +94,7 @@ async function load(){
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
 {const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token}))}}
-$('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('home').hidden=false;}
+$('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getItem('sc.mode'+E.NS)}catch{}if(sm==='admin'||sm==='member')chooseMode(sm);else $('modeChooser').hidden=false;}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});
  }catch{await logout()}
 }
@@ -102,33 +113,50 @@ function contactLine(parent,label,value,kind){
  else p.append(document.createTextNode(value||'Non renseigné'));
  parent.append(p);
 }
+let teamSel=null,teamPick=null;
+function tmTile(cls,title,sub,fn){const b=document.createElement('button');b.type='button';b.className='tm-tile '+cls;b.append(teamText('b',title));if(sub)b.append(teamText('small',sub));if(fn)b.onclick=fn;return b}
+function tmLink(title,sub,href){const a=document.createElement('a');a.className='tm-tile';a.href=href;a.append(teamText('b',title),teamText('small',sub));return a}
+function tmName(m){return [m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ')}
+function tmRole(m){return m.department_position==='head'?'Responsable du département':m.department_position==='deputy'?'Adjointe du département':m.role_marker==='Responsable'?'Responsable':m.role_marker==='Aide'?'Aide':'Moniteur'}
+function tmBack(label,fn){const b=document.createElement('button');b.type='button';b.className='mono-back tm-back';b.textContent='‹ '+label;b.onclick=fn;return b}
 function showTeam(){
  const q=searchKey($('teamSearch').value.trim()),root=$('teamGroups');root.replaceChildren();
+ const sorted=a=>[...a].sort((x,y)=>x.first_name.localeCompare(y.first_name,'fr')||String(x.last_name||'').localeCompare(String(y.last_name||''),'fr'));
+ const grid=()=>{const g=document.createElement('div');g.className='tm-grid';return g};
+ const memberTile=(m,showGroup)=>tmTile(m.role_marker==='Responsable'?'tm-resp':'',tmName(m),showGroup?(teamLabels[m.group_code]||m.group_code):tmRole(m),()=>{teamPick=m;showTeam()});
  const filtered=teamRows.filter(m=>searchKey([m.first_name,m.last_name,m.group_code,teamLabels[m.group_code]].join(' ')).includes(q));
- const mine=document.createElement('section'),others=document.createElement('section');mine.className=others.className='mono-card';
- mine.append(teamText('h3','Mon groupe'));others.append(teamText('h3','Les autres groupes'));
- for(const group of [...Object.keys(teamLabels),...new Set(filtered.map(m=>m.group_code).filter(g=>!Object.hasOwn(teamLabels,g)))]){
- const members=filtered.filter(m=>m.group_code===group).sort((a,b)=>a.first_name.localeCompare(b.first_name,'fr')||String(a.last_name||'').localeCompare(String(b.last_name||''),'fr'));
- if(!members.length)continue;
- const own=group===myGroup;
- const panel=document.createElement('details');panel.className='card';panel.open=!!q||own;panel.style.backgroundColor=teamColors[group]||'';
- panel.append(teamText('summary',(teamLabels[group]||group)+' ('+members.length+')'));
- for(const m of members){
- const item=document.createElement('details');item.className='card';
- const summary=document.createElement('summary');const name=[m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ');
- if(m.role_marker==='Responsable'){summary.append(teamText('strong','👩‍⚖️ '+name))}else summary.textContent=(m.role_marker==='Aide'?'🟣 ':'')+name;
- item.append(summary,teamText('p','Groupe : '+(teamLabels[group]||group)));
- if(m.department_position==='head')item.append(teamText('p','Responsable du département'));
- if(m.department_position==='deputy')item.append(teamText('p','Adjointe du département'));
- contactLine(item,'Téléphone',m.phone,'phone');contactLine(item,'E-mail',m.email,'email');
- if(m.birth_date)item.append(teamText('p','Date de naissance : '+m.birth_date.split('-').reverse().join('/')));
- panel.append(item);
+ $('teamStatus').textContent='';
+ if(teamPick&&!q){
+  const m=teamPick;
+  root.append(tmBack('Retour',()=>{teamPick=null;showTeam()}));
+  root.append(teamText('h3',tmName(m)));
+  const g=grid();g.append(tmTile('tm-wide tm-static',teamLabels[m.group_code]||m.group_code,tmRole(m)));
+  const ph=m.phone&&/^\+?[0-9 ()-]{6,30}$/.test(m.phone)?m.phone.replace(/[^+0-9]/g,''):null;
+  const em=m.email&&/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(m.email)?m.email:null;
+  g.append(ph?tmLink('Appeler',m.phone,'tel:'+ph):tmTile('tm-static','Appeler','Non renseigné'));
+  g.append(ph?tmLink('SMS',m.phone,'sms:'+ph):tmTile('tm-static','SMS','Non renseigné'));
+  const e=em?tmLink('E-mail',em,'mailto:'+em):tmTile('tm-static','E-mail','Non renseigné');e.classList.add('tm-wide');g.append(e);
+  if(m.birth_date)g.append(tmTile('tm-wide tm-static','Date de naissance',m.birth_date.split('-').reverse().join('/')));
+  root.append(g);return;
  }
- (own?mine:others).append(panel);
+ if(q){
+  const g=grid();for(const m of sorted(filtered))g.append(memberTile(m,true));
+  if(!g.children.length)root.append(teamText('p','Personne ne correspond à cette recherche.'));else root.append(g);
+  return;
  }
- if(mine.children.length>1)root.append(mine);
- if(others.children.length>1)root.append(others);
- $('teamStatus').textContent=filtered.length+' membre(s) affiché(s) sur '+teamRows.length+'.';
+ const keys=[...Object.keys(teamLabels),...new Set(teamRows.map(m=>m.group_code).filter(x=>!Object.hasOwn(teamLabels,x)))];
+ const count=k=>teamRows.filter(m=>m.group_code===k).length;
+ if(teamSel){
+  root.append(tmBack('Groupes',()=>{teamSel=null;showTeam()}));
+  root.append(teamText('h3',teamLabels[teamSel]||teamSel));
+  const g=grid();for(const m of sorted(teamRows.filter(m=>m.group_code===teamSel)))g.append(memberTile(m,false));
+  root.append(g);return;
+ }
+ const first=document.createElement('div');first.className='tm-grid';
+ if(myGroup&&count(myGroup))first.append(tmTile('tm-mine tm-wide','Mon groupe · '+(teamLabels[myGroup]||myGroup),count(myGroup)+' personnes · touche pour ouvrir',()=>{teamSel=myGroup;showTeam()}));
+ if(first.children.length)root.append(first);
+ const rest=keys.filter(k=>k!==myGroup&&count(k));
+ if(rest.length){root.append(teamText('p','Les autres groupes')).className='tm-sub';const g=grid();for(const k of rest)g.append(tmTile('',teamLabels[k]||k,String(count(k)),()=>{teamSel=k;showTeam()}));root.append(g)}
 }
 function selectTeamMember(){const m=editRows.find(x=>x.id===$('teamMember').value);$('teamSave').disabled=!m;if(m){$('teamGroup').value=m.group_code;$('teamRole').value=m.role}}
 async function loadTeam(){
@@ -139,7 +167,7 @@ async function loadTeam(){
  showTeam();$('teamMember').replaceChildren(...editRows.map(m=>{const o=teamText('option',[niceName(m.first_name),niceName(m.last_name),m.group_code].filter(Boolean).join(' · '));o.value=m.id;return o}));
  $('teamEdit').hidden=true;selectTeamMember();
 }
-$('teamOpen').onclick=async()=>{if(!token)return;$('teamPanel').hidden=false;$('teamSearch').value='';$('teamOpen').disabled=true;try{await loadTeam()}catch{$('teamGroups').replaceChildren();$('teamStatus').textContent='Annuaire indisponible. Reconnecte-toi si nécessaire.'}finally{$('teamOpen').disabled=false}};
+$('teamOpen').onclick=async()=>{if(!token)return;teamSel=null;teamPick=null;$('teamPanel').hidden=false;$('teamSearch').value='';$('teamOpen').disabled=true;try{await loadTeam()}catch{$('teamGroups').replaceChildren();$('teamStatus').textContent='Annuaire indisponible. Reconnecte-toi si nécessaire.'}finally{$('teamOpen').disabled=false}};
 $('teamClose').onclick=()=>{teamGeneration++;teamRows=[];editRows=[];$('teamGroups').replaceChildren();$('teamMember').replaceChildren();$('teamEdit').hidden=true;$('teamPanel').hidden=true;$('teamEditStatus').textContent=''};
 $('teamSearch').oninput=showTeam;$('teamMember').onchange=selectTeamMember;
 $('teamSave').onclick=async()=>{
@@ -154,5 +182,5 @@ $('teamSave').onclick=async()=>{
  finally{selectTeamMember()}
 };
 
-function chooseMode(mode){if(!adminAllowed)return;selectedMode=mode;$('modeChooser').hidden=true;$('modeSwitch').hidden=false;$('home').hidden=false;$('memberArea').hidden=mode==='admin';$('admin').hidden=mode!=='admin';if(mode==='admin'){adminSpace.open();}else{adminSpace.close();}window.scrollTo(0,0)}
-$('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>chooseMode('admin');$('modeSwitch').onclick=()=>{if(!adminAllowed)return;adminSpace.close();$('admin').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('modeChooser').hidden=false;selectedMode='member';};
+function chooseMode(mode){if(!adminAllowed)return;selectedMode=mode;try{sessionStorage.setItem('sc.mode'+E.NS,mode)}catch{}$('modeChooser').hidden=true;$('modeSwitch').hidden=false;$('home').hidden=false;$('memberArea').hidden=mode==='admin';$('admin').hidden=mode!=='admin';if(mode==='admin'){adminSpace.open();}else{adminSpace.close();}window.scrollTo(0,0)}
+$('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>chooseMode('admin');$('modeSwitch').onclick=()=>{if(!adminAllowed)return;try{sessionStorage.removeItem('sc.mode'+E.NS)}catch{}adminSpace.close();$('admin').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('modeChooser').hidden=false;selectedMode='member';};
