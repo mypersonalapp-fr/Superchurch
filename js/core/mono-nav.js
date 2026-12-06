@@ -7,6 +7,7 @@ function show(name){
  document.querySelector('.mono-hero').hidden=!home;
  $('notifBanner').dataset.hold=home?'':'1';
  if(!home&&name==='group'&&$('teamPanel').hidden)$('teamOpen').click();
+ document.documentElement.classList.toggle('in-view',!home);
  window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.open)));
