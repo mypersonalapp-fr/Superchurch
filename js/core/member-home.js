@@ -156,7 +156,7 @@ function showTeam(){
  if(myGroup&&count(myGroup))first.append(tmTile('tm-mine tm-wide','Mon groupe · '+(teamLabels[myGroup]||myGroup),count(myGroup)+' personnes · touche pour ouvrir',()=>{teamSel=myGroup;showTeam()}));
  if(first.children.length)root.append(first);
  const rest=keys.filter(k=>k!==myGroup&&count(k));
- if(rest.length){root.append(teamText('p','Les autres groupes')).className='tm-sub';const g=grid();for(const k of rest)g.append(tmTile('',teamLabels[k]||k,String(count(k)),()=>{teamSel=k;showTeam()}));root.append(g)}
+ if(rest.length){const sub=teamText('p','Les autres groupes');sub.className='tm-sub';root.append(sub);const g=grid();for(const k of rest)g.append(tmTile('',teamLabels[k]||k,String(count(k)),()=>{teamSel=k;showTeam()}));root.append(g)}
 }
 function selectTeamMember(){const m=editRows.find(x=>x.id===$('teamMember').value);$('teamSave').disabled=!m;if(m){$('teamGroup').value=m.group_code;$('teamRole').value=m.role}}
 async function loadTeam(){
