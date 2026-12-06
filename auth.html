@@ -5,7 +5,7 @@
 <section class="card">
 <form id="login"><label for="email">Adresse e-mail</label><div class="field"><span class="field-icon" aria-hidden="true">✉</span><input id="email" type="email" placeholder="Adresse e-mail" autocomplete="username" autocapitalize="none" required></div>
 <label for="password">Mot de passe</label><div class="field"><span class="field-icon" aria-hidden="true">🔒</span><input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="eye" id="togglePassword" type="button" aria-label="Afficher le mot de passe" aria-pressed="false">◉</button></div>
-<button class="btn" type="submit">Se connecter</button><div class="links"><button type="button" id="forgot">Mot de passe oublié ?</button><button type="button" id="first">Première connexion</button></div></form>
+<label class="keep" style="display:flex;align-items:center;gap:8px;margin:10px 2px;font-weight:700"><input type="checkbox" id="keep" style="width:22px;height:22px;flex:none"> Rester connecté 30 jours</label><button class="btn" type="submit">Se connecter</button><div class="links"><button type="button" id="forgot">Mot de passe oublié ?</button><button type="button" id="first">Première connexion</button></div></form>
 <form id="activate" hidden>
 <p class="activation-note">Renseigne les informations communiquées lors de ton inscription à la Superchurch.</p>
 <label for="family">Nom de famille</label><div class="field"><span class="field-icon" aria-hidden="true">👤</span><input id="family" autocomplete="family-name" autocapitalize="characters" required maxlength="100" placeholder="NOM"></div>

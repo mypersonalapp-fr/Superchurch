@@ -1,3 +1,4 @@
+import {readSession,saveSession,clearSession} from './session-store.js';
 // Authentification isolée de la démonstration ; aucune inscription publique.
 // Clé publiable uniquement. Aucun secret serveur dans le navigateur.
 const URL_API='https://ssjtajnqcdyfhzafllwh.supabase.co';
@@ -5,8 +6,7 @@ const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
 const $=id=>document.getElementById(id);
 let token=null;
 const SESSION_KEY='superchurch.auth.tab.v1';
-function rememberSession(result){try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({refresh_token:result.refresh_token}))}catch{}}
-function clearSession(){try{sessionStorage.removeItem(SESSION_KEY)}catch{}}
+function rememberSession(result,keep){saveSession(result.refresh_token,keep)}
 const message=t=>{$('message').textContent=t};
 const show=mode=>{for(const id of ['login','activate','reset','verified'])$(id).hidden=id!==mode;$('heading').textContent=mode==='activate'?'Créer mon espace':mode==='reset'?'Mot de passe oublié ?':'Bienvenue !';message('')};
 async function request(path,method='GET',body,access){
@@ -22,7 +22,7 @@ $('login').addEventListener('submit',async e=>{
   const user=await request('/auth/v1/user','GET',null,token);
   const rows=await request('/rest/v1/members?select=first_name,last_name,group_code,role,active&auth_user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation'){await logout();message('Accès réservé aux membres autorisés. Contacte ton responsable.');return}
-  const personal=await request('/rest/v1/member_personal?select=user_id&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);if(personal.length!==1){await logout();message('Termine ta première connexion avec ton lien personnel.');return}rememberSession(result);location.replace('espace');
+  const personal=await request('/rest/v1/member_personal?select=user_id&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);if(personal.length!==1){await logout();message('Termine ta première connexion avec ton lien personnel.');return}rememberSession(result,!!($('keep')&&$('keep').checked));location.replace('espace');
  }catch{await logout();message('Connexion impossible. Vérifie tes identifiants ou contacte ton responsable.')}
  finally{$('password').value='';button.disabled=false}
 });
@@ -91,7 +91,7 @@ $('togglePassword').addEventListener('click',()=>{const p=$('password'),b=$('tog
  });
  async function restoreSession(){
   try{
-   const stored=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');
+   const stored=readSession();
    if(!stored?.refresh_token)return;
    const result=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:stored.refresh_token});
    token=result.access_token;

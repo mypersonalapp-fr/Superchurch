@@ -58,10 +58,10 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  $('manual').onclick=()=>$('importPanel').hidden=true;$('importButton').onclick=()=>$('importPanel').hidden=false;
  $('readFile').onclick=async()=>{let b=$('readFile');b.disabled=true;$('preview').textContent='Lecture locale…';try{candidateFile=$('file').files[0];pending=await window.readPlanningWorkbook(candidateFile);$('preview').innerHTML='<p>'+pending.people.filter(p=>p.role!=='Formation').length+' membres · '+pending.dates.length+' dates · '+Object.keys(pending.raw).length+' cellules remplies. Les correspondances et couleurs doivent être vérifiées.</p><button id="applyImport">Remplacer le brouillon par cet import</button>';$('applyImport').onclick=()=>{people=pending.people;teams=pending.teams;raw=pending.raw;merges=pending.merges;extra=pending.dates;month=pending.month;imported=true;archiveFile=candidateFile;candidateFile=null;currentDraftId=null;$('month').value=month;$('verse').textContent=pending.verse;setVerse(pending.verse);pending=null;$('preview').textContent='Import chargé. Le fichier est gardé en sauvegarde privée jusqu’à la publication, puis supprimé.';$('importPanel').hidden=true;dirty();render()}}catch(e){$('preview').textContent='Import impossible : '+e.message}finally{b.disabled=false}};
  async function connectPlanning(){
- const saved=JSON.parse(sessionStorage.getItem('superchurch.auth.tab.v1')||'null');
+ let saved=JSON.parse(sessionStorage.getItem('superchurch.auth.tab.v1')||'null');if(!saved?.refresh_token){try{const q=JSON.parse(localStorage.getItem('superchurch.auth.keep.v1')||'null');if(q?.refresh_token&&q.exp>Date.now())saved={refresh_token:q.refresh_token}}catch{}}
  if(!saved?.refresh_token)throw Error('Connecte-toi depuis Mon espace.');
  const session=await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:saved.refresh_token});
- sessionStorage.setItem('superchurch.auth.tab.v1',JSON.stringify({refresh_token:session.refresh_token}));
+ sessionStorage.setItem('superchurch.auth.tab.v1',JSON.stringify({refresh_token:session.refresh_token}));try{const q=JSON.parse(localStorage.getItem('superchurch.auth.keep.v1')||'null');if(q&&q.exp>Date.now())localStorage.setItem('superchurch.auth.keep.v1',JSON.stringify({refresh_token:session.refresh_token,exp:q.exp}))}catch{}
  accessToken=session.access_token;userId=session.user?.id||null;
  serverDirectory=await api('/rest/v1/rpc/planning_import_directory',{});
  if(!serverDirectory.length)throw Error('Annuaire indisponible ou droits insuffisants.');

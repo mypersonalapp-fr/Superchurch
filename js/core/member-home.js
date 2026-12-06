@@ -1,3 +1,4 @@
+import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js';
 import {initAdmin} from './admin-space.js';
 import './mono-nav.js';
@@ -19,17 +20,17 @@ async function request(path,method='GET',body,access){
  const r=await fetch(API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},...(body?{body:JSON.stringify(body)}:{})});
  if(!r.ok)throw Error('Request failed');const raw=await r.text();return raw?JSON.parse(raw):null;
 }
-function clear(){try{sessionStorage.removeItem(STORE)}catch{}}
+function clear(){clearSession()}
 function returnToLogin(){clear();location.replace('auth')}
 async function logout(){const old=token;token=null;clear();$('home').hidden=true;try{if(old)await request('/auth/v1/logout','POST',{},old)}catch{}location.replace('auth')}
 $('logout').onclick=logout;
 async function load(){
  try{
-  const saved=JSON.parse(sessionStorage.getItem(STORE)||'null');
+  const saved=readSession();
   if(!saved?.refresh_token){returnToLogin();return}
   const session=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:saved.refresh_token});
   token=session.access_token;
-  sessionStorage.setItem(STORE,JSON.stringify({refresh_token:session.refresh_token}));
+  saveSession(session.refresh_token);
   const user=await request('/auth/v1/user','GET',null,token);
   if(!user.email_confirmed_at)throw Error('Non confirmé');
   const filter='&auth_user_id=eq.'+encodeURIComponent(user.id);
