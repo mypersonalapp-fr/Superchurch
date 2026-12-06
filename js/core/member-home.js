@@ -1,3 +1,4 @@
+import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js';
 import {initAdmin} from './admin-space.js';
 import './mono-nav.js';
@@ -8,9 +9,10 @@ import {initPush} from './mono-push.js';
 import {initCounter} from './mono-counter.js';
 import {renderStatsTab} from './stats-tab.js';
 // Accueil réel isolé des données de démonstration.
-const API='https://ssjtajnqcdyfhzafllwh.supabase.co';
-const KEY='sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA';
-const STORE='superchurch.auth.tab.v1';
+const E=window.SC_ENV;
+const API=E.API;
+const KEY=E.KEY;
+const STORE='superchurch.auth.tab.v1'+E.NS;
 const $=id=>document.getElementById(id);
 let token=null;let adminAllowed=false;let selectedMode="member";
 const adminSpace=initAdmin({API,KEY,getToken:()=>token});
@@ -19,17 +21,17 @@ async function request(path,method='GET',body,access){
  const r=await fetch(API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},...(body?{body:JSON.stringify(body)}:{})});
  if(!r.ok)throw Error('Request failed');const raw=await r.text();return raw?JSON.parse(raw):null;
 }
-function clear(){try{sessionStorage.removeItem(STORE)}catch{}}
+function clear(){clearSession()}
 function returnToLogin(){clear();location.replace('auth')}
 async function logout(){const old=token;token=null;clear();$('home').hidden=true;try{if(old)await request('/auth/v1/logout','POST',{},old)}catch{}location.replace('auth')}
 $('logout').onclick=logout;
 async function load(){
  try{
-  const saved=JSON.parse(sessionStorage.getItem(STORE)||'null');
+  const saved=readSession();
   if(!saved?.refresh_token){returnToLogin();return}
   const session=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:saved.refresh_token});
   token=session.access_token;
-  sessionStorage.setItem(STORE,JSON.stringify({refresh_token:session.refresh_token}));
+  saveSession(session.refresh_token);
   const user=await request('/auth/v1/user','GET',null,token);
   if(!user.email_confirmed_at)throw Error('Non confirmé');
   const filter='&auth_user_id=eq.'+encodeURIComponent(user.id);
@@ -42,6 +44,23 @@ async function load(){
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Téléphone non renseigné';
   $('birth').textContent='Date de naissance : '+personal[0].birth_date.split('-').reverse().join('/');
+  {const f=$('profForm'),eb=$('profEditBtn'),out=$('pfOut');let birthIso=personal[0].birth_date;
+   eb.onclick=()=>{$('pfPhone').value=m.phone||'';$('pfBirth').value=birthIso;$('pfEmail').value=user.email||'';out.textContent='';f.hidden=false;eb.hidden=true};
+   $('pfCancel').onclick=()=>{f.hidden=true;eb.hidden=false};
+   f.onsubmit=async e=>{e.preventDefault();out.textContent='Enregistrement…';
+    try{
+     const ph=$('pfPhone').value.trim(),bd=$('pfBirth').value||null,em=$('pfEmail').value.trim().toLowerCase();
+     await request('/rest/v1/rpc/update_my_profile','POST',{p_phone:ph,p_birth:bd},token);
+     m.phone=ph||null;if(bd)birthIso=bd;$('phone').textContent=m.phone||'Téléphone non renseigné';if(bd)$('birth').textContent='Date de naissance : '+bd.split('-').reverse().join('/');
+     let msg='✓ Coordonnées enregistrées.';
+     if(em&&em!==(user.email||'').toLowerCase()){
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){out.textContent='Adresse e-mail invalide.';return}
+      await request('/auth/v1/user?redirect_to='+encodeURIComponent(location.origin+'/auth'),'PUT',{email:em},token);
+      msg+=' Un lien de confirmation a été envoyé à '+em+' : clique dessus pour valider le changement.';
+     }
+     out.textContent=msg;f.hidden=true;eb.hidden=false;
+    }catch{out.textContent='Non enregistré. Vérifie les informations et réessaie.'}
+   }}
   adminAllowed=m.is_admin===true;$('admin').hidden=true;let position=null;
   try {
    const rights=await request('/rest/v1/rpc/my_department_permissions','POST',{},token);position=rights?.position||null;
@@ -53,6 +72,9 @@ async function load(){
    if(rights?.position==='deputy'&&!rights.final_approval_available)labels.push('Seconde validation réservée aux congés de la responsable du département');
    if(rights?.publish_targets?.length)labels.push('Publication : '+rights.publish_targets.map(x=>({all:'Tous',responsables:'Responsables',moniteurs:'Moniteurs',aides:'Aides'}[x]||x)).join(', '));
    if(rights?.statistics)labels.push('Statistiques et exports');
+   if(m.is_admin)labels.push('Administrateur : effectifs, statistiques, planning, absences reçues');
+   else{if(m.can_view_stats)labels.push('Effectifs et statistiques');if(m.can_plan)labels.push('Planning Studio')}
+   if(m.can_export&&!rights?.statistics)labels.push('Export des données');
    $('permissionList').replaceChildren(...labels.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
@@ -60,7 +82,7 @@ async function load(){
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
-{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;initCounter({API,KEY,getToken:()=>token,canRead:recv2,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token}))}}
+{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token}))}}
 $('status').hidden=true;if(adminAllowed){$('modeChooser').hidden=false;}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});
  }catch{await logout()}

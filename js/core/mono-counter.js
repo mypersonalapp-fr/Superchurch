@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const GN={BBZ:'BabyKidz',SK1:'SuperKids 1','SK2/CK':'SuperKids 2 / Champions','TTF/TTG':'TopTeens'};
 const MAXC=100;
-const UNLOCKED=true; // déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service
+const UNLOCKED=false; // déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const HK=sec=>'sc_kids_'+sec;
 const hist=sec=>{try{return JSON.parse(localStorage.getItem(HK(sec))||'[]')}catch{return[]}};
@@ -11,14 +11,16 @@ const remember=(sec,names)=>{try{const m=new Map();for(const n of [...hist(sec),
 const nkey=(sx,n)=>sx+'|'+norm(n);
 const cap=s=>{s=s.trim();return s.charAt(0).toLocaleUpperCase('fr-FR')+s.slice(1).toLocaleLowerCase('fr-FR')};
 const dfmt=s=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-export function initCounter({API,KEY,getToken,canRead,meName}){
+export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
  const root=$('cntRoot'),tile=$('counterTile');if(!root||!tile)return;
  const H=()=>({apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()});
  const rpc=async(n,b)=>{const r=await fetch(API+'/rest/v1/rpc/'+n,{method:'POST',headers:H(),body:JSON.stringify(b||{})});if(!r.ok){let m='';try{m=(await r.json()).message}catch{}throw Error(m||'Erreur')}return r.json()};
- let nw=false,isNew=new Set(),why='',duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
+ let al=false,alSel=new Set(),alTxt='',alOpen=new Set(),fiches=new Map(),nw=false,isNew=new Set(),why='',duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
  const me=meName||'la direction';
  const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
- async function load(){
+ async function loadFiches(){try{const r=await fetch(API+'/rest/v1/child_allergies?select=id,section,child_key,child_name,allergens,instructions&limit=500',{headers:H()});if(r.ok){fiches=new Map((await r.json()).map(x=>[x.section+'|'+x.child_key,x]));if(cur)draw2()}}catch{}}
+ let isAdm=false;
+ async function load(){loadFiches();if(!isAdm)try{const r=await fetch(API+'/rest/v1/members?select=is_admin&is_admin=eq.true&limit=1',{headers:H()});if(r.ok){isAdm=(await r.json()).length>0;if(isAdm)draw()}}catch{}
   try{duties=await rpc('counter_duties_v2')}catch{try{duties=await rpc('counter_duties')}catch{duties=[]}}
   const open=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
   /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead);tile.classList.toggle('locked',tile.disabled);
@@ -28,6 +30,7 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
  function draw(){
   root.replaceChildren();
   if(cur){form();return}
+  if(alView){alScreen();return}
   const mine=el('section',null,'mono-card');mine.append(el('h3','Mon effectif'));
   const open=duties.filter(d=>!d.submitted);
   if(!duties.length)mine.append(el('p','Tu n’es désigné(e) pour aucun effectif prochainement.'));
@@ -37,8 +40,9 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
    b.textContent=dfmt(d.service_date)+' · '+(d.slot==='afternoon'?'après-midi':'matin')+' · '+d.section+(d.submitted?(d.can_edit?' ✓ transmis · modifier':' ✓ transmis')+(d.corrected_by_name?' (corrigé par '+d.corrected_by_name+')':''):late?' (à venir)':d.can_edit===false?' · délai dépassé':' → remplir');
    b.disabled=late||(d.submitted&&!d.can_edit)||(!d.submitted&&d.can_edit===false);b.onclick=()=>{cur=d;const ks=Array.isArray(d.kids)?d.kids:[];girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);isNew=new Set(ks.filter(k=>k.new).map(k=>nkey(k.s,k.n)));nw=false;nm='';st=d.status==='Compliqué'?'H':'RAS';cm=d.comment||'';msg='';draw()};mine.append(b);
   }
-  if(UNLOCKED){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
+  if(UNLOCKED&&isAdm){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
   root.append(mine);
+  if(canDelete)alerts();
   if(canRead)reports();
  }
  function form(){
@@ -51,10 +55,17 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
   const bt=el('div',null,'cnt-btns');
   const dl=el('datalist');dl.id='cnt-names';for(const n of hist(cur.section)){const o=el('option');o.value=n;dl.append(o)}inp.setAttribute('list','cnt-names');inp.setAttribute('autocomplete','off');add.prepend(dl);
   const dup=el('p',null,'ad-msg');dup.hidden=true;let pend='';
-  const mk=(txt,arr)=>{const b=el('button',txt);b.type='button';b.onclick=()=>{if(!nm.trim()){inp.focus();return}const k=norm(nm),n=cap(nm);const ex=[...girls,...boys].filter(x=>norm(x)===k).length;if(ex&&pend!==k+txt){pend=k+txt;dup.textContent='« '+n+' » est déjà dans la liste ('+ex+'). Appuie encore pour en ajouter un autre (ex. deux enfants du même prénom).';dup.hidden=false;return}pend='';arr.push(n);if(nw)isNew.add(nkey(arr===girls?'F':'G',n));nw=false;nm='';draw2()};return b};
-  const tg=el('button',nw?'🆕 Nouvel enfant ✓':'🆕 Nouvel enfant ?','cnt-new');tg.type='button';tg.setAttribute('aria-pressed',String(nw));tg.onclick=()=>{nw=!nw;tg.textContent=nw?'🆕 Nouvel enfant ✓':'🆕 Nouvel enfant ?';tg.setAttribute('aria-pressed',String(nw));tg.classList.toggle('on',nw)};if(nw)tg.classList.add('on');bt.append(mk('+ Fille',girls),mk('+ Garçon',boys));add.append(inp,tg,bt,dup);c.append(add);
+  const mk=(txt,arr)=>{const b=el('button',txt);b.type='button';b.onclick=()=>{if(!nm.trim()){inp.focus();return}const k=norm(nm),n=cap(nm);const ex=[...girls,...boys].filter(x=>norm(x)===k).length;if(ex&&pend!==k+txt){pend=k+txt;dup.textContent='« '+n+' » est déjà dans la liste ('+ex+'). Appuie encore pour en ajouter un autre (ex. deux enfants du même prénom).';dup.hidden=false;return}pend='';if(al){if(!alSel.size&&!alTxt.trim()){dup.textContent='Précise l’allergie (choisis ou écris-la).';dup.hidden=false;return}const fk=cur.section+'|'+k;fiches.set(fk,{section:cur.section,child_key:k,child_name:n,allergens:[...alSel],instructions:alTxt.trim()});rpc('save_child_allergy',{p_section:cur.section,p_name:n,p_allergens:[...alSel],p_instructions:alTxt.trim()||null}).catch(e=>{dup.textContent='Fiche allergie non enregistrée : '+e.message;dup.hidden=false});al=false;alSel=new Set();alTxt=''}arr.push(n);if(nw)isNew.add(nkey(arr===girls?'F':'G',n));nw=false;nm='';draw2()};return b};
+  const tg=el('button',nw?'🆕 Nouvel enfant ✓':'🆕 Nouvel enfant ?','cnt-new');tg.type='button';tg.setAttribute('aria-pressed',String(nw));tg.onclick=()=>{nw=!nw;tg.textContent=nw?'🆕 Nouvel enfant ✓':'🆕 Nouvel enfant ?';tg.setAttribute('aria-pressed',String(nw));tg.classList.toggle('on',nw)};if(nw)tg.classList.add('on');bt.append(mk('+ Fille',girls),mk('+ Garçon',boys));
+  const alw=el('div',null,'cnt-al');alw.append(el('div','Allergie ?','cnt-alq'));const ab=el('div',null,'cnt-btns cnt-yn');
+  for(const [v,l] of [[false,'Non'],[true,'Oui']]){const b=el('button',l);b.type='button';b.setAttribute('aria-pressed',String(al===v));if(al===v)b.classList.add('on');b.onclick=()=>{al=v;draw2()};ab.append(b)}alw.append(ab);
+  if(al){const fb=el('div',null,'cnt-alf');fb.append(el('strong','⚠️ Fiche allergie'+(nm.trim()?' de '+cap(nm):'')));const ch=el('div',null,'cnt-alchips');
+   for(const a of ['Arachide','Fruits à coque','Lait','Œuf','Gluten','Poisson','Autre']){const b=el('button',a);b.type='button';b.setAttribute('aria-pressed',String(alSel.has(a)));if(alSel.has(a))b.classList.add('on');b.onclick=()=>{alSel.has(a)?alSel.delete(a):alSel.add(a);draw2()};ch.append(b)}
+   const t=el('input');t.placeholder='Quoi faire ? (ex. EpiPen dans son sac, appeler le 15)';t.maxLength=300;t.value=alTxt;t.setAttribute('aria-label','Quoi faire en cas de réaction');t.oninput=()=>{alTxt=t.value};
+   fb.append(ch,t,el('small','Visible par les monos de tous les groupes'));alw.append(fb)}
+  add.append(inp,tg,alw,bt,dup);c.append(add);
   const cols=el('div',null,'cnt-cols');
-  const col=(t,arr)=>{const d=el('div',null,'cnt-col');d.append(el('h4',t+' · '+arr.length));arr.forEach((n,i)=>{const k=el('div',null,'cnt-kid');k.append(el('span',(isNew.has(nkey(arr===girls?'F':'G',n))?'🆕 ':'')+n));const x=el('button','✕');x.type='button';x.setAttribute('aria-label','Retirer '+n);x.onclick=()=>{arr.splice(i,1);if(!arr.some(z=>norm(z)===norm(n)))isNew.delete(nkey(arr===girls?'F':'G',n));draw2()};k.append(x);d.append(k)});return d};
+  const col=(t,arr)=>{const d=el('div',null,'cnt-col');d.append(el('h4',t+' · '+arr.length));arr.forEach((n,i)=>{const k=el('div',null,'cnt-kid');const fk=cur.section+'|'+norm(n),fi=fiches.get(fk);const sp=el('span',(fi?'⚠️ ':'')+(isNew.has(nkey(arr===girls?'F':'G',n))?'🆕 ':'')+n);if(fi){sp.className='cnt-alk';sp.setAttribute('role','button');sp.tabIndex=0;sp.onclick=()=>{alOpen.has(fk)?alOpen.delete(fk):alOpen.add(fk);draw2()}}k.append(sp);const x=el('button','✕');x.type='button';x.setAttribute('aria-label','Retirer '+n);x.onclick=()=>{arr.splice(i,1);if(!arr.some(z=>norm(z)===norm(n)))isNew.delete(nkey(arr===girls?'F':'G',n));draw2()};k.append(x);d.append(k);const fi2=fiches.get(cur.section+'|'+norm(n));if(fi2&&alOpen.has(cur.section+'|'+norm(n)))d.append(el('div',(fi2.allergens||[]).join(', ')+(fi2.instructions?' · '+fi2.instructions:''),'cnt-alshow'))});return d};
   cols.append(col('Filles',girls),col('Garçons',boys));c.append(cols);
   const s=el('div',null,'cnt-st');
   for(const [v,l] of [['RAS','RAS'],['H','Compliqué']]){const b=el('button',l);b.type='button';if(st===v)b.classList.add('on');b.onclick=()=>{st=v;draw2()};s.append(b)}
@@ -64,13 +75,46 @@ export function initCounter({API,KEY,getToken,canRead,meName}){
   const send=el('button',cur.corr?'Enregistrer la correction (corrigé par '+me+')':cur.submitted?'Enregistrer les modifications':'Transmettre le bilan','cnt-send');send.type='button';
   const ok=()=>!busy&&(st==='RAS'||cm.trim().length>0)&&(!cur.corr||why.trim().length>0);send.disabled=!ok();
   send.onclick=async()=>{if(!ok())return;busy=true;send.disabled=true;
-   try{const mkk=(n,sx)=>isNew.has(nkey(sx,n))?{n,s:sx,new:true}:{n,s:sx};const kids=[...girls.map(n=>mkk(n,'F')),...boys.map(n=>mkk(n,'G'))];
+   try{const mkk=(n,sx)=>{const o={n,s:sx};if(isNew.has(nkey(sx,n)))o.new=true;if(fiches.has(cur.section+'|'+norm(n)))o.al=true;return o};const kids=[...girls.map(n=>mkk(n,'F')),...boys.map(n=>mkk(n,'G'))];
     remember(cur.section,[...girls,...boys]);if(cur.corr)await rpc('correct_sunday_report',{p_id:cur.id,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_reason:why.trim()});else await rpc('submit_sunday_report',{p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_test:!!cur.demo});
     const wasDemo=cur.demo,cur0=cur;cur=null;msg=wasDemo?'Faux bilan envoyé (essai). Regarde Statistiques et les notifications de l’admin et d’Afie.':cur0.corr?'Correction enregistrée, avec la mention « corrigé par '+me+' ».':cur0.submitted?'Bilan modifié, la direction est prévenue.':'Bilan transmis à l’admin et à la direction.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
    }catch(e){busy=false;msg=e.message;draw2()}};
   c.append(send);if(msg)c.append(el('p',msg,'ad-msg'));
   const back=el('button','‹ Mes effectifs','ad-btn ghost');back.type='button';back.onclick=()=>{cur=null;why='';draw()};c.append(back);
   root.append(c);
+ }
+
+ const GRP=[['BBZ','BABIES'],['SK1','SK1'],['SK2/CK','SK2'],['TTF/TTG','TOPTEENS']];
+ const grpOf=sec=>sec==='BABIES'||sec==='BABIES/SK1'?'BBZ':sec==='SK1'?'SK1':sec==='SK2'||sec==='CHAMPIONS'||sec==='SK2/CHAMPIONS'?'SK2/CK':sec==='TOPTEENS'?'TTF/TTG':sec;
+ let alView=false,alGrp='',alQ='';
+ function alerts(){
+  const b=el('button',null,'cnt-altile');b.type='button';b.append(el('span','Fiches allergie','cnt-altitle'),el('span',String(fiches.size),'cnt-alnum'),el('small','Touche pour ouvrir'));
+  b.onclick=()=>{alView=true;window.scrollTo(0,0);draw()};root.append(b);
+ }
+ function alScreen(){
+  const bk=el('button','‹ Effectifs','ad-btn ghost cnt-alback');bk.type='button';bk.onclick=()=>{alView=false;alQ='';draw()};root.append(bk);
+  root.append(el('h3','Fiches allergie','cnt-alh'));
+  const all=[...fiches.values()],cnt=g=>all.filter(f=>grpOf(f.section)===g).length;
+  if(!alGrp)alGrp=(GRP.find(([g])=>cnt(g))||GRP[0])[0];
+  const gt=el('div',null,'cnt-algrid4');
+  for(const [g] of GRP){const t=el('button',null,'cnt-algt'+(g===alGrp?' on':''));t.type='button';t.append(el('b',g.replace('/CK','').replace('/TTG','')),el('small',String(cnt(g))));t.onclick=()=>{alGrp=g;draw2()};gt.append(t)}
+  root.append(gt);
+  const q=el('input','', 'ad-input cnt-alsearch');q.type='search';q.placeholder='Chercher un enfant…';q.value=alQ;q.setAttribute('aria-label','Chercher un enfant');
+  q.oninput=()=>{alQ=q.value;drawKids()};root.append(q);
+  const grid=el('div',null,'cnt-alkids');root.append(grid);
+  function drawKids(){
+   grid.replaceChildren();
+   const nq=norm(alQ),list=all.filter(f=>grpOf(f.section)===alGrp&&(!nq||norm(f.child_name).includes(nq))).sort((x,y)=>x.child_name.localeCompare(y.child_name,'fr'));
+   if(!list.length){grid.append(el('p','Aucune fiche dans ce groupe.','cnt-alnone'));return}
+   for(const f of list){
+    const c=el('div',null,'cnt-alkid');c.append(el('b',f.child_name));
+    const ch=el('div',null,'cnt-alchips2');for(const a of (f.allergens||[]))ch.append(el('span',a));c.append(ch);
+    if(f.instructions)c.append(el('small',f.instructions));
+    const d=el('button','Supprimer','cnt-aldel');d.type='button';
+    d.onclick=async()=>{if(!confirm('Supprimer la fiche allergie de '+f.child_name+' ?'))return;d.disabled=true;try{await rpc('delete_child_allergy',{p_id:f.id});fiches.delete(f.section+'|'+f.child_key);draw2()}catch(e){d.disabled=false;c.append(el('small','Non supprimée : '+e.message,'ad-msg'))}};
+    c.append(d);grid.append(c)}
+  }
+  drawKids();
  }
  function draw2(){const y=window.scrollY;draw();window.scrollTo(0,y)}
  async function reports(){

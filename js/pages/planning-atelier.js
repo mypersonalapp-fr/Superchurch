@@ -58,17 +58,17 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  $('manual').onclick=()=>$('importPanel').hidden=true;$('importButton').onclick=()=>$('importPanel').hidden=false;
  $('readFile').onclick=async()=>{let b=$('readFile');b.disabled=true;$('preview').textContent='Lecture locale…';try{candidateFile=$('file').files[0];pending=await window.readPlanningWorkbook(candidateFile);$('preview').innerHTML='<p>'+pending.people.filter(p=>p.role!=='Formation').length+' membres · '+pending.dates.length+' dates · '+Object.keys(pending.raw).length+' cellules remplies. Les correspondances et couleurs doivent être vérifiées.</p><button id="applyImport">Remplacer le brouillon par cet import</button>';$('applyImport').onclick=()=>{people=pending.people;teams=pending.teams;raw=pending.raw;merges=pending.merges;extra=pending.dates;month=pending.month;imported=true;archiveFile=candidateFile;candidateFile=null;currentDraftId=null;$('month').value=month;$('verse').textContent=pending.verse;setVerse(pending.verse);pending=null;$('preview').textContent='Import chargé. Le fichier est gardé en sauvegarde privée jusqu’à la publication, puis supprimé.';$('importPanel').hidden=true;dirty();render()}}catch(e){$('preview').textContent='Import impossible : '+e.message}finally{b.disabled=false}};
  async function connectPlanning(){
- const saved=JSON.parse(sessionStorage.getItem('superchurch.auth.tab.v1')||'null');
+ let saved=JSON.parse(sessionStorage.getItem('superchurch.auth.tab.v1'+SC_ENV.NS)||'null');if(!saved?.refresh_token){try{const q=JSON.parse(localStorage.getItem('superchurch.auth.keep.v1'+SC_ENV.NS)||'null');if(q?.refresh_token&&q.exp>Date.now())saved={refresh_token:q.refresh_token}}catch{}}
  if(!saved?.refresh_token)throw Error('Connecte-toi depuis Mon espace.');
  const session=await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:saved.refresh_token});
- sessionStorage.setItem('superchurch.auth.tab.v1',JSON.stringify({refresh_token:session.refresh_token}));
+ sessionStorage.setItem('superchurch.auth.tab.v1'+SC_ENV.NS,JSON.stringify({refresh_token:session.refresh_token}));try{const q=JSON.parse(localStorage.getItem('superchurch.auth.keep.v1'+SC_ENV.NS)||'null');if(q&&q.exp>Date.now())localStorage.setItem('superchurch.auth.keep.v1'+SC_ENV.NS,JSON.stringify({refresh_token:session.refresh_token,exp:q.exp}))}catch{}
  accessToken=session.access_token;userId=session.user?.id||null;
  serverDirectory=await api('/rest/v1/rpc/planning_import_directory',{});
  if(!serverDirectory.length)throw Error('Annuaire indisponible ou droits insuffisants.');
  try{absences=await api('/rest/v1/absences?select=member_id,date_from,date_to,status&cancelled_at=is.null&limit=1000',null,'GET')||[]}catch{absences=[]}
  }
  async function api(path,body,method='POST',extra={}){
- const res=await fetch('https://ssjtajnqcdyfhzafllwh.supabase.co'+path,{method,headers:{apikey:'sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA','Content-Type':'application/json',...extra,...(accessToken?{Authorization:'Bearer '+accessToken}:{})},...(method==='GET'?{}:{body:JSON.stringify(body)})});
+ const res=await fetch(SC_ENV.API+''+path,{method,headers:{apikey:SC_ENV.KEY,'Content-Type':'application/json',...extra,...(accessToken?{Authorization:'Bearer '+accessToken}:{})},...(method==='GET'?{}:{body:JSON.stringify(body)})});
  if(!res.ok)throw Error('Requête refusée ('+res.status+').');
  const text=await res.text();return text?JSON.parse(text):null;
  }
@@ -122,7 +122,7 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  if(archiveFile&&currentDraftId&&userId){
   try{
    const path=userId+'/'+crypto.randomUUID()+'.xlsx';
-   const up=await fetch('https://ssjtajnqcdyfhzafllwh.supabase.co/storage/v1/object/planning-archive/'+path,{method:'POST',headers:{apikey:'sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA',Authorization:'Bearer '+accessToken,'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'},body:archiveFile});
+   const up=await fetch(SC_ENV.API+'/storage/v1/object/planning-archive/'+path,{method:'POST',headers:{apikey:SC_ENV.KEY,Authorization:'Bearer '+accessToken,'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'},body:archiveFile});
    if(!up.ok)throw Error('archive');
    await api('/rest/v1/planning_import_files',{storage_path:path,import_id:currentDraftId});
    archived=' Fichier Excel gardé en sauvegarde privée (supprimé à la publication, 30 jours maximum).';archiveFile=null;
