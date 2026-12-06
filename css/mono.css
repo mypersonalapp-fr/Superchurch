@@ -223,29 +223,3 @@ input,select,textarea{font-size:16px!important}
 
 .cnt-alrow{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px 0;border-top:1px solid #e6d9f5;font-size:14px;font-weight:800}.cnt-alrow .ad-btn{width:100%;min-height:40px}.cnt-altx{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}.cnt-altx strong{font:600 17px Fredoka,Arial,sans-serif;color:#9a3412}.cnt-altx small{color:#7a5a95;font-weight:800}.cnt-altx em{font-style:normal;font-weight:700;color:#3A1C5E}
 
-
-/* Bilans reçus : une carte par bilan, chiffres en grand */
-.cnt-repday{margin:14px 2px 2px;font:600 16px Fredoka,Arial,sans-serif;color:#3A1C5E;text-transform:capitalize}
-.cnt-rtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.cnt-rtop strong{font:600 17px Fredoka,Arial,sans-serif}
-.cnt-rbadge{border-radius:14px;padding:3px 12px;font:900 13px Nunito,Arial,sans-serif;background:#f0e2ff;color:#63379a}.cnt-rbadge.hard{background:#FFF0A8;color:#3A1C5E}
-.cnt-rnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
-.cnt-rnum{background:#f7f0ff;border-radius:14px;padding:8px 4px;text-align:center}.cnt-rnum b{display:block;font:600 26px Fredoka,Arial,sans-serif;color:#3A1C5E}.cnt-rnum small{font-weight:800;color:#7a5a95}
-.cnt-rcom{margin:8px 0 2px;font-weight:700}
-.cnt-rkids{margin:8px 0 2px}.cnt-rkids summary{cursor:pointer;font-weight:900;color:#63379a;min-height:32px}.cnt-rkids p{margin:4px 0;font-weight:700}
-.cnt-rep .ad-btn{margin-top:8px}
-
-/* Fiches allergie : écran en cases */
-.cnt-altile{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 10px;background:#ffe3d6;border:2px solid #fff;border-radius:20px;box-shadow:0 3px 0 #f6b79a;color:#9a3412;font:inherit;cursor:pointer}
-.cnt-altitle{font:600 18px Fredoka,Arial,sans-serif}.cnt-alnum{font:600 34px Fredoka,Arial,sans-serif;line-height:1}.cnt-altile small{font-weight:800}
-.cnt-alback{width:auto;margin:0 0 8px;padding:8px 16px}.cnt-alh{font:600 26px Fredoka,Arial,sans-serif;text-align:center;margin:4px 0 12px;color:#3A1C5E}
-.cnt-algrid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
-.cnt-algt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;background:#fffcf8;border:2px solid #fff;border-radius:16px;box-shadow:0 3px 0 #cbb0e9;color:#3A1C5E;font:inherit;padding:4px}
-.cnt-algt b{font:600 15px Fredoka,Arial,sans-serif}.cnt-algt small{font-weight:800;color:#7a5a95}
-.cnt-algt.on{background:#7a2a9a;color:#fff;box-shadow:0 3px 0 #5a1678}.cnt-algt.on small{color:#fff}
-.cnt-alsearch{width:100%;box-sizing:border-box;min-height:48px;background:#f0e2ff;border:2px solid #fff;border-radius:16px;box-shadow:0 3px 0 #cbb0e9;padding:0 16px;margin:0 0 12px;color:#3A1C5E}
-.cnt-alkids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cnt-alkid{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;justify-content:center;background:#ffe3d6;border:2px solid #fff;border-radius:20px;box-shadow:0 3px 0 #f6b79a;padding:10px 8px;text-align:center;color:#9a3412}
-.cnt-alkid b{font:600 18px Fredoka,Arial,sans-serif}.cnt-alkid small{font-weight:800}
-.cnt-alchips2{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.cnt-alchips2 span{background:#fff;border-radius:10px;padding:2px 9px;font-size:13px;font-weight:800}
-.cnt-aldel{background:#f0e2ff;color:#63379a;border:0;border-radius:12px;min-height:34px;padding:0 14px;font:800 13px Nunito,Arial,sans-serif}
-.cnt-alnone{grid-column:1/-1;text-align:center;font-weight:800}

@@ -124,22 +124,9 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
    const rows=r.ok?await r.json():[];
    if(UNLOCKED&&rows.some(x=>x.is_test)){const cl=el('button','🗑 Supprimer tous les essais','ad-btn ghost');cl.type='button';cl.onclick=async()=>{if(!confirm('Supprimer tous les faux bilans et leurs notifications ?'))return;try{await rpc('clear_test_reports');await load()}catch(e){cl.textContent='Refusé : '+e.message}};sec.append(cl)}
    if(!rows.length)sec.append(el('p','Aucun bilan pour l’instant.'));
-   let lastDay='';
-   for(const x of rows){
-    if(x.service_date!==lastDay){lastDay=x.service_date;const dd=el('h4',dfmt(x.service_date),'cnt-repday');sec.append(dd)}
-    const hard=x.status==='Compliqué',ks=Array.isArray(x.kids)?x.kids:[];
-    const d=el('div',null,'cnt-rep'+(hard?' hard':''));
-    const top=el('div',null,'cnt-rtop');top.append(el('strong',(x.is_test?'🧪 ':'')+x.section),el('span',hard?'Compliqué':'RAS','cnt-rbadge'+(hard?' hard':'')));
-    const nums=el('div',null,'cnt-rnums');
-    const nb=(n,l)=>{const b=el('div',null,'cnt-rnum');b.append(el('b',String(n)),el('small',l));return b};
-    nums.append(nb(x.present_count,x.present_count>1?'présents':'présent'),nb(x.girls,x.girls>1?'filles':'fille'),nb(x.boys,x.boys>1?'garçons':'garçon'));
-    d.append(top,nums);
-    if(x.comment)d.append(el('p','« '+x.comment+' »','cnt-rcom'));
-    if(ks.length){const dt=el('details',null,'cnt-rkids');dt.append(el('summary','Voir les enfants'));
-     const mk=(t,sx)=>{const l=ks.filter(k=>k.s===sx);if(!l.length)return;const p=el('p');p.append(el('strong',t+' : '),document.createTextNode(l.map(k=>(k.al?'⚠️ ':'')+(k.new?'🆕 ':'')+k.n).join(', ')));dt.append(p)};
-     mk('Filles','F');mk('Garçons','G');d.append(dt)}
+   for(const x of rows){const d=el('div',null,'cnt-rep'+(x.status==='Compliqué'?' hard':''));d.append(el('strong',(x.is_test?'🧪 Essai · ':'')+dfmt(x.service_date)+' · '+x.section),el('div',x.present_count+' présents · '+x.girls+' F · '+x.boys+' G · '+x.status));if(x.comment)d.append(el('div','« '+x.comment+' »'));
     if(x.corrected_at)d.append(el('div','✏️ Corrigé'+(x.corrector&&x.corrector.first_name?' par '+x.corrector.first_name.charAt(0).toUpperCase()+x.corrector.first_name.slice(1).toLowerCase():'')+' le '+new Date(x.corrected_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'})+(x.correction_reason?' · '+x.correction_reason:''),'ad-note'));
-    if(!x.is_test){const cb=el('button','✏️ Corriger','ad-btn ghost');cb.type='button';cb.onclick=()=>{cur={corr:true,submitted:true,id:x.id,service_date:x.service_date,slot:x.slot,section:x.section};girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);isNew=new Set(ks.filter(k=>k.new).map(k=>nkey(k.s,k.n)));nw=false;nm='';st=x.status==='Compliqué'?'H':'RAS';cm=x.comment||'';why='';msg='';draw();window.scrollTo(0,0)};d.append(cb)}
+    if(!x.is_test){const cb=el('button','✏️ Corriger','ad-btn ghost');cb.type='button';cb.onclick=()=>{const ks=Array.isArray(x.kids)?x.kids:[];cur={corr:true,submitted:true,id:x.id,service_date:x.service_date,slot:x.slot,section:x.section};girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);isNew=new Set(ks.filter(k=>k.new).map(k=>nkey(k.s,k.n)));nw=false;nm='';st=x.status==='Compliqué'?'H':'RAS';cm=x.comment||'';why='';msg='';draw();window.scrollTo(0,0)};d.append(cb)}
     sec.append(d)}
   }catch{sec.append(el('p','Bilans indisponibles.'))}
  }
