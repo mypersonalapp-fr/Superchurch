@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const GN={BBZ:'BabyKidz',SK1:'SuperKids 1','SK2/CK':'SuperKids 2 / Champions','TTF/TTG':'TopTeens'};
 const MAXC=100;
-const UNLOCKED=true; // déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service
+const UNLOCKED=false; // déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const HK=sec=>'sc_kids_'+sec;
 const hist=sec=>{try{return JSON.parse(localStorage.getItem(HK(sec))||'[]')}catch{return[]}};

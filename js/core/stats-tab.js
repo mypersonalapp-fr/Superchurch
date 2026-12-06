@@ -19,7 +19,7 @@ const pname=p=>cap(p.first_name)+(p.last_name?' '+p.last_name.charAt(0).toUpperC
 
 
 export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
- let month=today().slice(0,7),scr='hub',team='all',sun=null,doc=0,grp='all',incTest=true,D=null,err=false,alg='';
+ let month=today().slice(0,7),scr='hub',team='all',sun=null,doc=0,grp='all',incTest=false,D=null,err=false,alg='';
  const A=()=>({apikey:KEY,Authorization:'Bearer '+getToken()});
  async function load(){
   D=null;err=false;paint();
@@ -153,7 +153,6 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes}){
   const al=alertsData(),nal=al.bad.length+al.miss.length+al.late.length;
   const tile=(i,l,s,k,bg,fn)=>h('button',{type:'button',class:'st-tile',style:'background:'+bg,onclick:fn||(()=>{scr=k;paint()})},h('span',{class:'st-ti'},i),h('strong',{},l),h('small',{},s));
   c.append(h('div',{class:'st-tiles'},tile('👧','Enfants','Filles, garçons, groupes','enf','#F2E6FF'),tile('🧑‍🏫','Équipe','Monos et aides','eq','#D6E9FB'),tile('📤','Exports','PDF et Excel','ex','#FFE680'),tile('⚠️','Alertes',nal?nal+' à voir':'Rien à signaler','al','#F8D6E6'),comptes?tile('👥','Comptes','Actifs, inactifs','cpt','#DDEFC6'):null,tile('🥜','Allergies',((D.fic||[]).length)+' fiches','ga','#FFE3D6;grid-column:1/-1;min-height:96px')));
-  c.append(h('label',{class:'ad-check'},h('input',{type:'checkbox',checked:incTest,onchange:e=>{incTest=e.target.checked;paint()}}),' Inclure les essais 🧪'));
  }
  const f2=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');
  function tbl(head,rows,foot,hi){return h('div',{class:'st-tblw'},h('table',{class:'st-tbl'},h('thead',{},h('tr',{},head.map((x,i)=>h('th',{class:i?'n':''},x)))),h('tbody',{},rows.map(r=>h('tr',{class:r.hi?'hi':''},r.c.map((x,i)=>h('td',{class:i?'n':''},x))))),h('tfoot',{},foot.map(r=>h('tr',{},r.map((x,i)=>h('td',{class:i?'n':''},x)))))))}
