@@ -71,3 +71,5 @@ h1{display:none}}
 .draft select{max-width:130px}
 .draft .toolbar:last-of-type{margin-bottom:0}
 }
+
+.back-pill{display:inline-block;margin:4px 0 8px;background:#f0e2ff;color:#63379a;font:800 14px Nunito,Arial,sans-serif;border:2px solid #fff;border-radius:20px;padding:6px 14px;box-shadow:0 2px 0 #cbb0e9;text-decoration:none}
