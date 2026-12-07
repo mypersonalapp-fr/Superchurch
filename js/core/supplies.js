@@ -158,20 +158,33 @@ function tabs(){
  function viewAsk(){
   const v=el('div');
   if(S.step===1){
-   v.append(dots(1),el('p','Choisis dans la boutique','sp-sub'));
-   const total=Object.keys(S.sel).length;
-   if(total){const t=el('div',null,'sp-tile c1 sp-w sp-mini');t.append(el('span','🧺','sp-e'),el('strong','Mon choix : '+total+' article'+(total>1?'s':'')));v.append(t)}
    const CE={'Papier & dessin':'📝','Bricolage':'✂️','Peinture':'🎨','Bureau':'📎','Fêtes et goûter':'🎈','Entretien':'🧼','Ajouts de l’équipe':'⭐'};
+   const CG={'Papier & dessin':'#efe6fb','Bricolage':'#fbe9d6','Peinture':'#dff0fb','Bureau':'#e6f3d6','Fêtes et goûter':'#fbdde9','Entretien':'#d9f3ee','Ajouts de l’équipe':'#fdf1c9'};
+   const nm=c=>c.replace(' & ',' et ');
    const groups={};(S.items||[]).forEach(it=>{const c=it.category||'Ajouts de l’équipe';(groups[c]=groups[c]||[]).push(it)});
+   const total=Object.keys(S.sel).length;
+   const mine=()=>{const t=el('div',null,'sp-tile c1 sp-w sp-mini');t.append(el('span','🧺','sp-e'),el('strong','Mon choix : '+total+' article'+(total>1?'s':'')));return t};
+   if(S.catOpen&&groups[S.catOpen]){
+    const c=S.catOpen,list=groups[c];
+    const back=()=>{S.catOpen=null;draw();try{wrap.scrollIntoView({block:'start'})}catch{}};
+    const b1=el('button','‹ Boutique','sp-small');b1.type='button';b1.onclick=back;
+    v.append(b1,el('p',(CE[c]||'📦')+' '+nm(c),'sp-sub'),el('p',list.length+' article'+(list.length>1?'s':''),'sp-note'));
+    if(total)v.append(mine());
+    const g=el('div',null,'sp-grid sp-g4 sp-cg');list.forEach(it=>g.append(itemTile(it)));v.append(g);
+    const b2=el('button','Retour à la boutique','sp-btn');b2.type='button';b2.onclick=back;v.append(b2);
+    return v;
+   }
+   v.append(dots(1),el('p','Choisis dans la boutique','sp-sub'));
+   if(total)v.append(mine());
+   const gg=el('div',null,'sp-grid sp-cats');
    Object.keys(groups).forEach(c=>{
-    const list=groups[c],n=list.filter(i=>S.sel[i.id]).length,open=S.catOpen===c;
-    const h=el('button',null,'sp-tile '+(n?'c1':'c0')+' sp-w sp-cat2'+(open?' sp-op':''));h.type='button';h.setAttribute('aria-expanded',open?'true':'false');
-    const tx=el('span',null,'sp-ct');tx.append(el('strong',c.replace(' & ',' et ')),el('small',list.length+' article'+(list.length>1?'s':'')+(n?' · '+n+' choisi'+(n>1?'s':''):'')));
-    h.append(el('span',CE[c]||'📦','sp-e'),tx,el('span',open?'▲':'▼','sp-ar'));
-    h.onclick=()=>{S.catOpen=open?null:c;draw()};
-    v.append(h);
-    if(open){const g=el('div',null,'sp-grid sp-g4 sp-cg');list.forEach(it=>g.append(itemTile(it)));v.append(g)}
+    const list=groups[c],n=list.filter(i=>S.sel[i.id]).length;
+    const h=el('button',null,'sp-tile sp-sq'+(n?' sel':''));h.type='button';h.style.background='linear-gradient(145deg,#fff,'+(CG[c]||'#efe6fb')+')';
+    h.append(el('span',CE[c]||'📦','sp-e'),el('strong',nm(c)),el('small',n?n+' choisi'+(n>1?'s':''):list.length+' articles'));
+    h.onclick=()=>{S.catOpen=c;draw();try{wrap.scrollIntoView({block:'start'})}catch{}};
+    gg.append(h);
    });
+   v.append(gg);
    v.append(el('p','Autre chose ?','sp-sub'));
    const row=el('div',null,'sp-add');
    const inp=el('input');inp.placeholder='Ex. : Papier crépon';inp.maxLength=40;inp.value=S.autre;inp.setAttribute('aria-label','Autre matériel');inp.oninput=()=>{S.autre=inp.value};
