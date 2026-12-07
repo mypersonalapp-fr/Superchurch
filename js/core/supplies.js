@@ -171,9 +171,12 @@ function tabs(){
    v.append(go);
   }else if(S.step===2){
    v.append(dots(2),el('h3','Ma commande','sp-h3 sp-c'),el('p','Vérifie avant d\'envoyer','sp-note'));
-   const g=el('div',null,'sp-grid sp-g3');
-   (S.items||[]).filter(i=>S.sel[i.id]).forEach(i=>{const t=el('div',null,'sp-tile c1');t.append(el('span',i.emoji,'sp-e'),el('strong',i.name),el('small','× '+S.sel[i.id]));g.append(t)});
-   const d=el('div',null,'sp-tile c3 sp-w');d.append(el('span','📅','sp-e'),el('strong','Pour le '+fr(S.date)));g.append(d);v.append(g);
+   const g=el('div',null,'sp-grid sp-rc');const cl=['c1','c2','c4','c5','c6','c3'];let n=0,tot=0;
+   (S.items||[]).filter(i=>S.sel[i.id]).forEach(i=>{const q=S.sel[i.id];tot+=q;const t=el('div',null,'sp-tile sp-big2 '+cl[n++%6]);t.append(el('span','× '+q,'sp-badge'),el('span',i.emoji,'sp-e'),el('strong',i.name));g.append(t)});
+   const sm=el('div',null,'sp-tile sp-big2 c5');sm.append(el('b',String(tot)),el('strong','article'+(tot>1?'s':'')+' en tout'));g.append(sm);v.append(g);
+   const D=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];const dd=new Date(S.date+'T12:00:00Z');
+   const d=el('div',null,'sp-tile c3 sp-w');d.append(el('span','📅','sp-e'),el('small','Je veux le matériel pour le'),el('strong',(D[dd.getUTCDay()]+' '+dd.getUTCDate()+' '+MONTHS[dd.getUTCMonth()].toLowerCase()).replace(/^./,x=>x.toUpperCase())));v.append(d);
+   const w=el('div',null,'sp-tile c3 sp-w');w.append(el('span','🔔','sp-e'),el('small','Andrea et Afie vont regarder ta demande. Tu seras prévenu dès que c’est validé.'));v.append(w);
    if(S.err)v.append(el('p',S.err,'sp-err'));
    const ok=el('button',S.busy?'Envoi…':'✅ Valider la commande','sp-btn sp-ok');ok.type='button';ok.disabled=S.busy;
    ok.onclick=async()=>{S.busy=true;draw();try{await rpc('supply_create',{p_needed_on:S.date,p_items:Object.entries(S.sel).map(([id,q])=>({item_id:id,qty:q}))});S.err='';S.step=3;S.my=null}catch(e){S.err=e.message}S.busy=false;draw();if(S.step===3)rain()};

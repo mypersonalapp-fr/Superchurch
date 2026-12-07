@@ -78,3 +78,7 @@
 .sp-g4 .sp-q button{width:22px;height:22px;border-radius:11px;font-size:14px}
 .sp-g4 .sp-q span{font-size:13px;min-width:10px}
 .sp-g4 .sp-badge{min-width:16px;height:16px;border-radius:8px;font-size:9px;line-height:16px;padding:0 4px;top:-3px;right:-1px}
+
+.sp-rc{margin-bottom:8px}.sp-tile.sp-big2{padding:12px 6px;border-radius:20px}.sp-big2 .sp-e{font-size:38px}.sp-big2 strong{font-size:14px}.sp-big2 b{font-size:30px;line-height:1}
+.sp-big2 .sp-badge{font-size:12px;min-width:22px;height:22px;line-height:22px;border-radius:11px;top:-5px;right:-3px}
+.sp-w+.sp-w{margin-top:8px}.sp-w small{font-size:12px;color:#42166b}
