@@ -101,3 +101,10 @@
 .sp-x{position:absolute;top:-6px;left:-3px;width:26px;height:26px;border-radius:13px;border:2px solid #fff;background:#d4562f;color:#fff;font:700 14px/22px Fredoka,Arial,sans-serif;padding:0;cursor:pointer;z-index:2}
 .sp-new{border-color:#3b8a2a}.sp-badge.sp-added{background:#3b8a2a;padding:0 8px;right:-3px;top:-6px}
 .sp-dash{border:2px dashed #b184d6;background:linear-gradient(145deg,#fff,#efe6fb);cursor:pointer;font:inherit}.sp-dash b{font:700 34px/1 Fredoka,Arial,sans-serif;color:#7a2a9a}.sp-dash strong{font-size:14px}
+.sp-cat2{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:12px 14px;margin:0 0 10px;border-radius:20px;cursor:pointer}
+.sp-cat2 .sp-e{font-size:30px}
+.sp-cat2 .sp-ct{display:flex;flex-direction:column;flex:1;min-width:0}
+.sp-cat2 strong{font-size:15px}
+.sp-cat2 .sp-ar{font-size:14px;color:#7a2a9a}
+.sp-cat2.sp-op{border-color:#7a2a9a}
+.sp-cg{margin:0 0 12px}

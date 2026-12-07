@@ -82,7 +82,7 @@ export function attachSupplyStats(after,ctx){
 // ---------- Écran Matériel ----------
 export function mountSupplies(root,ctx){
  const rpc=makeRpc(ctx);
- const S={tab:'ask',role:undefined,items:null,sel:{},date:'',cal:false,off:0,step:1,err:'',autre:'',busy:false,
+ const S={catOpen:null,tab:'ask',role:undefined,items:null,sel:{},date:'',cal:false,off:0,step:1,err:'',autre:'',busy:false,
   my:null,got:{},amt:{},bought:null,queue:null,remark:{},remarkOpen:null,fold:null,pick:null,why:{},whyOther:{},reopenOpen:null,openReq:null,openPur:null,hist:{},badge:0,edit:null};
  const wrap=el('div',null,'sp-root');root.replaceChildren(wrap);
  const say=m=>{S.err=m;draw()};
@@ -155,7 +155,17 @@ function tabs(){
    v.append(dots(1),el('p','Choisis dans la boutique','sp-sub'));
    const total=Object.keys(S.sel).length;
    if(total){const t=el('div',null,'sp-tile c1 sp-w sp-mini');t.append(el('span','🧺','sp-e'),el('strong','Mon choix : '+total+' article'+(total>1?'s':'')));v.append(t)}
-   const g=el('div',null,'sp-grid sp-g4');(S.items||[]).forEach(it=>g.append(itemTile(it)));v.append(g);
+   const CE={'Papier & dessin':'📝','Bricolage':'✂️','Peinture':'🎨','Bureau':'📎','Fêtes et goûter':'🎈','Entretien':'🧼','Ajouts de l’équipe':'⭐'};
+   const groups={};(S.items||[]).forEach(it=>{const c=it.category||'Ajouts de l’équipe';(groups[c]=groups[c]||[]).push(it)});
+   Object.keys(groups).forEach(c=>{
+    const list=groups[c],n=list.filter(i=>S.sel[i.id]).length,open=S.catOpen===c;
+    const h=el('button',null,'sp-tile '+(n?'c1':'c0')+' sp-w sp-cat2'+(open?' sp-op':''));h.type='button';h.setAttribute('aria-expanded',open?'true':'false');
+    const tx=el('span',null,'sp-ct');tx.append(el('strong',c.replace(' & ',' et ')),el('small',list.length+' article'+(list.length>1?'s':'')+(n?' · '+n+' choisi'+(n>1?'s':''):'')));
+    h.append(el('span',CE[c]||'📦','sp-e'),tx,el('span',open?'▲':'▼','sp-ar'));
+    h.onclick=()=>{S.catOpen=open?null:c;draw()};
+    v.append(h);
+    if(open){const g=el('div',null,'sp-grid sp-g4 sp-cg');list.forEach(it=>g.append(itemTile(it)));v.append(g)}
+   });
    v.append(el('p','Autre chose ?','sp-sub'));
    const row=el('div',null,'sp-add');
    const inp=el('input');inp.placeholder='Ex. : Papier crépon';inp.maxLength=40;inp.value=S.autre;inp.setAttribute('aria-label','Autre matériel');inp.oninput=()=>{S.autre=inp.value};
