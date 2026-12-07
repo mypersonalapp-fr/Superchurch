@@ -83,7 +83,7 @@ export function attachSupplyStats(after,ctx){
 export function mountSupplies(root,ctx){
  const rpc=makeRpc(ctx);
  const S={tab:'ask',role:undefined,items:null,sel:{},date:'',cal:false,off:0,step:1,err:'',autre:'',busy:false,
-  my:null,got:{},amt:{},bought:null,queue:null,remark:{},remarkOpen:null,fold:null,pick:null,why:{},whyOther:{},reopenOpen:null,openReq:null,openPur:null,hist:{},badge:0};
+  my:null,got:{},amt:{},bought:null,queue:null,remark:{},remarkOpen:null,fold:null,pick:null,why:{},whyOther:{},reopenOpen:null,openReq:null,openPur:null,hist:{},badge:0,edit:null};
  const wrap=el('div',null,'sp-root');root.replaceChildren(wrap);
  const say=m=>{S.err=m;draw()};
 
@@ -104,7 +104,7 @@ export function mountSupplies(root,ctx){
  async function loadFold(){try{S.fold=await rpc('supply_folders')}catch(e){S.fold={requests:[],today:today()};S.err=e.message}draw()}
 
  function setTab(t){
-  S.tab=t;S.err='';S.pick=null;S.openReq=null;S.openPur=null;
+  S.tab=t;S.err='';S.pick=null;S.openReq=null;S.openPur=null;S.edit=null;
   if(t==='buy')loadMy();else if(t==='check')loadQueue();else if(t==='fold')loadFold();else draw();
  }
 
@@ -199,6 +199,35 @@ function tabs(){
  function rain(){const E=['🎉','⭐','🎊','✨','💜'];for(let i=0;i<14;i++){const s=el('span',E[i%5],'sp-cf');s.style.left=(Math.random()*92)+'%';s.style.animationDelay=(Math.random()*.6)+'s';wrap.append(s)}setTimeout(()=>wrap.querySelectorAll('.sp-cf').forEach(x=>x.remove()),3200)}
 
  // ----- éléments communs -----
+ function editInit(r){if(!S.edit||S.edit.id!==r.id){const q={},o={},nm={};r.items.forEach(i=>{q[i.item_id]=i.qty;o[i.item_id]=i.qty;nm[i.item_id]=i});S.edit={id:r.id,qty:q,orig:o,info:nm,pick:false}}return S.edit}
+ function editChanged(r){const E=editInit(r),a=Object.keys(E.qty),b=Object.keys(E.orig);return a.length!==b.length||a.some(k=>E.qty[k]!==E.orig[k])}
+ function editItems(r){
+  const E=editInit(r),v=el('div');
+  v.append(el('p','Tu peux retirer ou ajouter des articles','sp-note sp-c'));
+  const g=el('div',null,'sp-grid sp-gap sp-rc');const cl=['c2','c4','c5','c6','c1','c3'];let n=0;
+  Object.keys(E.qty).forEach(id=>{
+   const inf=E.info[id]||(S.items||[]).find(x=>x.id===id)||{name:'Article',emoji:'📦'};
+   const added=!(id in E.orig),t=el('div',null,'sp-tile sp-big2 sp-et '+(added?'c5 sp-new':cl[n++%6]));
+   const x=el('button','✕','sp-x');x.type='button';x.setAttribute('aria-label','Retirer '+inf.name);x.onclick=()=>{delete E.qty[id];draw()};
+   t.append(x);if(added)t.append(el('span','Ajouté','sp-badge sp-added'));
+   t.append(el('span',inf.emoji,'sp-e'),el('strong',inf.name));
+   const c=el('div',null,'sp-q');
+   const m=el('button','−');m.type='button';m.setAttribute('aria-label','Moins');m.onclick=()=>{if(E.qty[id]>1){E.qty[id]--;draw()}};
+   const p=el('button','+');p.type='button';p.setAttribute('aria-label','Plus');p.onclick=()=>{if(E.qty[id]<99){E.qty[id]++;draw()}};
+   c.append(m,el('span',String(E.qty[id])),p);t.append(c);g.append(t);
+  });
+  const ad=el('button',null,'sp-tile sp-big2 sp-dash');ad.type='button';ad.append(el('b','+'),el('strong','Ajouter un article'));ad.onclick=()=>{E.pick=!E.pick;draw()};g.append(ad);
+  v.append(g);
+  if(E.pick){
+   v.append(el('p','Touche un article pour l’ajouter','sp-sub'));
+   const pg=el('div',null,'sp-grid sp-g4');
+   (S.items||[]).forEach(it=>{const b=el('button',null,'sp-tile c0'+(E.qty[it.id]?' sel':''));b.type='button';b.append(el('span',it.emoji,'sp-e'),el('strong',it.name));
+    b.onclick=()=>{E.qty[it.id]=(E.qty[it.id]||0)+1;E.pick=false;draw()};pg.append(b)});
+   v.append(pg);
+  }
+  return v;
+ }
+
  function bigItems(r){const g=el('div',null,'sp-grid sp-gap sp-rc');const cl=['c2','c4','c5','c6','c1','c3'];let tot=0;r.items.forEach((i,n)=>{tot+=i.qty;const t=el('div',null,'sp-tile sp-big2 '+cl[n%6]);t.append(el('span','× '+i.qty,'sp-badge'),el('span',i.emoji,'sp-e'),el('strong',i.name));g.append(t)});const z=el('div',null,'sp-tile sp-big2 c3');z.append(el('b',String(tot)),el('strong','article'+(tot>1?'s':'')+' en tout'));g.append(z);return g}
  function itemsGrid(r,cls){const g=el('div',null,'sp-grid sp-g3');r.items.forEach(i=>{const t=el('div',null,'sp-tile '+(cls||'c1'));t.append(el('span',i.emoji,'sp-e'),el('strong',i.name),el('small','× '+i.qty));g.append(t)});return g}
  function hoursLeft(r){return Math.max(0,Math.ceil((new Date(r.created_at).getTime()+48*3600000-Date.now())/3600000))}
@@ -241,7 +270,7 @@ function tabs(){
    const inp=el('input');inp.inputMode='decimal';inp.placeholder='0,00 €';inp.className='sp-amt';inp.value=S.amt[r.id]||'';inp.setAttribute('aria-label','Montant dépensé');inp.oninput=()=>{S.amt[r.id]=inp.value};
    const b=el('button',S.busy?'Envoi…':'✅ Valider mon achat','sp-btn sp-ok');b.type='button';b.disabled=S.busy;
    b.onclick=()=>{const n=parseFloat(String(S.amt[r.id]||'').replace(',','.').replace(/[^0-9.]/g,''));if(!(n>0)){say('Entre le montant dépensé.');return}
-    act(async()=>{await rpc('supply_buy',{p_id:r.id,p_amount:n});S.bought=r.id;S.got={}},loadMy)};
+    act(async()=>{await rpc('supply_buy',{p_id:r.id,p_amount:n});S.bought=r.id;S.got={};delete S.amt[r.id]},async()=>{await loadMy();try{wrap.scrollIntoView({behavior:'smooth',block:'start'})}catch{}})};
    c.append(inp,b);v.append(c);
   });
   if(wait.length){v.append(el('p','En attente de réponse','sp-sub'));const gw=el('div',null,'sp-grid');wait.forEach(r=>{
@@ -283,11 +312,16 @@ function tabs(){
    return v;
   }
   const after=async()=>{S.openReq=null;await loadQueue()};
-  v.append(backBtn('Toutes les demandes',()=>{S.openReq=null;S.err='';draw()}));
-  v.append(el('h3',r.who+' · '+gname(r.group),'sp-h3 sp-c'),el('small','Pour le '+fr(r.needed_on),'sp-small-t sp-c'),el('span','Il reste '+hoursLeft(r)+' h pour répondre','sp-pill sp-mid'),bigItems(r));
+  v.append(backBtn('Toutes les demandes',()=>{S.openReq=null;S.edit=null;S.err='';draw()}));
+  v.append(el('h3',r.who+' · '+gname(r.group),'sp-h3 sp-c'),el('small','Pour le '+fr(r.needed_on),'sp-small-t sp-c'),el('span','Il reste '+hoursLeft(r)+' h pour répondre','sp-pill sp-mid'),r.status==='pending'?editItems(r):bigItems(r));
+  if(r.status!=='pending'){const ed=(r.events||[]).filter(e=>String(e.text).startsWith('✏️')).pop();if(ed){const t=el('div',null,'sp-tile c3 sp-w sp-sep2');t.append(el('span','✏️','sp-e'),el('small',ed.text.replace(/^✏️\s*/,'')));v.append(t)}}
   if(r.note)v.append(el('p','💬 Remarque d\'Afie : '+r.note,'sp-note'));
   if(r.status==='pending'){
-   const a=el('button','👍 Valider la demande','sp-btn sp-ok');a.type='button';a.disabled=S.busy;a.onclick=()=>act(()=>rpc('supply_decide',{p_id:r.id,p_action:'manager_ok'}),after);
+   const E=S.edit,cnt=E?Object.keys(E.qty).length:0;
+   const note=el('div',null,'sp-tile c3 sp-w sp-sep2');note.append(el('span','✏️','sp-e'),el('small','Tes changements seront visibles par Afie, et le mono sera prévenu.'));v.append(note);
+   const a=el('button','👍 Valider et envoyer à Afie','sp-btn sp-ok');a.type='button';a.disabled=S.busy;
+   a.onclick=()=>{if(!cnt){say('Garde au moins un article, ou refuse la demande.');return}
+    act(async()=>{if(editChanged(r))await rpc('supply_edit',{p_id:r.id,p_items:Object.entries(E.qty).map(([id,q])=>({item_id:id,qty:q}))});await rpc('supply_decide',{p_id:r.id,p_action:'manager_ok'});S.edit=null},after)};
    const n=el('button','🚫 Refuser','sp-btn sp-no');n.type='button';n.disabled=S.busy;n.onclick=()=>act(()=>rpc('supply_decide',{p_id:r.id,p_action:'manager_refuse'}),after);
    v.append(a,n);
   }else{
