@@ -266,3 +266,5 @@ html.in-view p.private{display:none!important}
 .rr-g{margin:10px 0 4px;text-align:center;font-size:12px;font-weight:800;color:#63379a}.rr-empty{text-align:center;font-size:12px}
 .rr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.rr-name{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:38px;padding:3px 4px;border:2px solid #fff;border-radius:14px;box-shadow:0 2px 0 #cbb0e9;text-align:center;overflow-wrap:anywhere}
 .rr-name b{font-size:12px}.rr-name small{font-size:10px;color:#63379a}.rr-name.lu{background:#f0e2ff}.rr-name.pas{background:#ffe3d6}
+
+.mono-tile.m9{background:linear-gradient(145deg,#fff,#e6f3d6)}
