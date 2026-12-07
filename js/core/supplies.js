@@ -96,6 +96,7 @@ export function mountSupplies(root,ctx){
  }
  async function loadQueue(){
   try{S.queue=await rpc('supply_queue');S.badge=S.queue.requests.filter(mine).length}catch{S.queue={requests:[]}}
+  try{S.fold=await rpc('supply_folders')}catch{}
   draw();
  }
  const mine=r=>(r.status==='pending'&&(S.role==='manager'||S.role==='admin'))||(r.status==='to_control'&&(S.role==='controller'||S.role==='admin'));
@@ -198,6 +199,7 @@ function tabs(){
  function rain(){const E=['🎉','⭐','🎊','✨','💜'];for(let i=0;i<14;i++){const s=el('span',E[i%5],'sp-cf');s.style.left=(Math.random()*92)+'%';s.style.animationDelay=(Math.random()*.6)+'s';wrap.append(s)}setTimeout(()=>wrap.querySelectorAll('.sp-cf').forEach(x=>x.remove()),3200)}
 
  // ----- éléments communs -----
+ function bigItems(r){const g=el('div',null,'sp-grid sp-gap sp-rc');const cl=['c2','c4','c5','c6','c1','c3'];let tot=0;r.items.forEach((i,n)=>{tot+=i.qty;const t=el('div',null,'sp-tile sp-big2 '+cl[n%6]);t.append(el('span','× '+i.qty,'sp-badge'),el('span',i.emoji,'sp-e'),el('strong',i.name));g.append(t)});const z=el('div',null,'sp-tile sp-big2 c3');z.append(el('b',String(tot)),el('strong','article'+(tot>1?'s':'')+' en tout'));g.append(z);return g}
  function itemsGrid(r,cls){const g=el('div',null,'sp-grid sp-g3');r.items.forEach(i=>{const t=el('div',null,'sp-tile '+(cls||'c1'));t.append(el('span',i.emoji,'sp-e'),el('strong',i.name),el('small','× '+i.qty));g.append(t)});return g}
  function hoursLeft(r){return Math.max(0,Math.ceil((new Date(r.created_at).getTime()+48*3600000-Date.now())/3600000))}
  function hist(r){
@@ -265,18 +267,25 @@ function tabs(){
   if(S.openReq&&!r)S.openReq=null;
   if(!r){
    if(!list.length){const z=el('div',null,'sp-tile c5 sp-w');z.append(el('span','✅','sp-e'),el('strong','Rien à traiter'),el('small','Toutes les demandes sont à jour'));v.append(z);return v}
-   v.append(el('p','Touche une case pour répondre','sp-sub'));
-   const g=el('div',null,'sp-grid');
-   list.forEach(q=>g.append(caseTile(q.status==='pending'?'👩':'🔍',[q.who,gname(q.group),'Pour le '+fr(q.needed_on).slice(0,5),'reste '+hoursLeft(q)+' h',q.status==='pending'?'À valider par Andrea':'À contrôler par Afie'],q.status==='pending'?'c1':'c4',()=>{S.openReq=q.id;S.err='';draw()})));
-   v.append(g);return v;
+   const np=S.queue.requests.filter(x=>x.status==='pending').length,nc=S.queue.requests.filter(x=>x.status==='to_control').length;
+   const sm=el('div',null,'sp-grid sp-rc');
+   const s1=el('div',null,'sp-tile sp-big2 c1');s1.append(el('span','👩','sp-e'),el('b',String(np)),el('strong','à valider'));
+   const s2=el('div',null,'sp-tile sp-big2 c4');s2.append(el('span','🔍','sp-e'),el('b',String(nc)),el('strong','chez Afie'));sm.append(s1,s2);v.append(sm);
+   v.append(el('p','Touche une case pour répondre','sp-sub sp-air'));
+   const g=el('div',null,'sp-grid sp-gap');
+   list.forEach((q,n)=>{const t=el('button',null,'sp-tile sp-btn-tile sp-big2 '+(n%2?'c2':'c1'));t.type='button';
+    t.append(el('strong',q.who),el('small',gname(q.group)),el('span',q.items.map(i=>i.emoji).join(''),'sp-emo'),el('small','Pour le '+fr(q.needed_on).slice(0,5)),el('span','Il reste '+hoursLeft(q)+' h','sp-pill'));
+    t.onclick=()=>{S.openReq=q.id;S.err='';draw()};g.append(t)});
+   v.append(g);
+   const due=(S.fold&&S.fold.requests||[]).filter(x=>x.status==='bought'),tot=due.reduce((x,r)=>x+Number(r.amount),0),t0=(S.fold&&S.fold.today)||today();
+   const mo=el('div',null,'sp-tile sp-big2 c3 sp-w sp-sep');mo.append(el('span','💶','sp-e'),el('b',eur(tot)),el('small','à rembourser dimanche '+fr(nextSunday(t0)).slice(0,5)));v.append(mo);
+   const fb=el('button','🗂️ Voir les dossiers','sp-tile c5 sp-w sp-btn-tile sp-link');fb.type='button';fb.onclick=()=>setTab('fold');v.append(fb);
+   return v;
   }
   const after=async()=>{S.openReq=null;await loadQueue()};
   v.append(backBtn('Toutes les demandes',()=>{S.openReq=null;S.err='';draw()}));
-  v.append(el('h3',r.who+' · '+gname(r.group),'sp-h3 sp-c'),el('small','Pour le '+fr(r.needed_on)+' · il reste '+hoursLeft(r)+' h pour répondre','sp-small-t sp-c'),itemsGrid(r));
+  v.append(el('h3',r.who+' · '+gname(r.group),'sp-h3 sp-c'),el('small','Pour le '+fr(r.needed_on),'sp-small-t sp-c'),el('span','Il reste '+hoursLeft(r)+' h pour répondre','sp-pill sp-mid'),bigItems(r));
   if(r.note)v.append(el('p','💬 Remarque d\'Afie : '+r.note,'sp-note'));
-  const steps=el('div',null,'sp-grid');
-  const s1=el('div',null,'sp-tile '+(r.status==='pending'?'c1':'c5'));s1.append(el('span',r.status==='pending'?'👩':'👍','sp-e'),el('small',r.status==='pending'?'Andrea doit valider':'Andrea a validé'));
-  const s2=el('div',null,'sp-tile '+(r.status==='to_control'?'c1':'c0'));s2.append(el('span','🔍','sp-e'),el('small','Afie contrôle'));steps.append(s1,s2);v.append(steps);
   if(r.status==='pending'){
    const a=el('button','👍 Valider la demande','sp-btn sp-ok');a.type='button';a.disabled=S.busy;a.onclick=()=>act(()=>rpc('supply_decide',{p_id:r.id,p_action:'manager_ok'}),after);
    const n=el('button','🚫 Refuser','sp-btn sp-no');n.type='button';n.disabled=S.busy;n.onclick=()=>act(()=>rpc('supply_decide',{p_id:r.id,p_action:'manager_refuse'}),after);
@@ -367,16 +376,16 @@ function tabs(){
   }
   const due=reqs.filter(r=>r.status==='bought'),totDue=due.reduce((s,r)=>s+Number(r.amount),0);
   const g=el('div',null,'sp-grid');
-  const a=el('div',null,'sp-tile sp-mini '+(totDue?'c1':'c5'));a.append(el('span','💶','sp-e'),el('b',eur(totDue)),el('small',totDue?'dus aux monos':'tout est remboursé'));
-  const d=el('div',null,'sp-tile sp-mini c3');d.append(el('span','📅','sp-e'),el('b',t0===nextSunday(t0)?'Dimanche':fr(nextSunday(t0)).slice(0,5)),el('small',t0===nextSunday(t0)?'jour du remboursement':'prochain dimanche'));g.append(a,d);v.append(g);
-  if(due.length){v.append(el('p','À rembourser ('+due.length+')','sp-sub'));const gd=el('div',null,'sp-grid sp-g3');due.forEach(r=>gd.append(purTile(r,true)));v.append(gd)}
+  g.className='sp-grid sp-rc';const a=el('div',null,'sp-tile sp-big2 '+(totDue?'c1':'c5'));a.append(el('span','💶','sp-e'),el('b',eur(totDue)),el('strong',totDue?'dus aux monos':'tout est remboursé'));
+  const d=el('div',null,'sp-tile sp-big2 c3');d.append(el('span','📅','sp-e'),el('b',t0===nextSunday(t0)?'Dimanche':fr(nextSunday(t0)).slice(0,5)),el('strong',t0===nextSunday(t0)?'jour du remboursement':'prochain dimanche'));g.append(a,d);v.append(g);
+  if(due.length){v.append(el('p','💶 À rembourser ('+due.length+')','sp-sub sp-air'));const gd=el('div',null,'sp-grid sp-gap');due.forEach(r=>{const t=purTile(r,true);t.classList.add('sp-big2','sp-pur');gd.append(t)});v.append(gd)}
   const byM={};reqs.forEach(r=>{(byM[r.member_id]=byM[r.member_id]||[]).push(r)});
   const ids=Object.keys(byM).sort((x,y)=>byM[x][0].who.localeCompare(byM[y][0].who,'fr'));
-  v.append(el('p','Dossiers des monos ('+ids.length+')','sp-sub'));
+  v.append(el('p','🗂️ Dossiers des monos ('+ids.length+')','sp-sub sp-air'));
   if(!ids.length)v.append(el('p','Aucun achat pour le moment.','sp-note'));
-  const gm=el('div',null,'sp-grid sp-g3');
+  const gm=el('div',null,'sp-grid sp-gap');
   ids.forEach((id,n)=>{const l=byM[id],tot=l.reduce((s,r)=>s+Number(r.amount),0),du2=l.filter(r=>r.status==='bought').reduce((s,r)=>s+Number(r.amount),0);
-   const b=el('button',null,'sp-tile sp-btn-tile '+COLORS[n%COLORS.length]);b.type='button';
+   const b=el('button',null,'sp-tile sp-btn-tile sp-big2 '+COLORS[n%COLORS.length]);b.type='button';
    b.append(el('span','🗂️','sp-e'),el('strong',l[0].who),el('small',gname(l[0].group)),el('b',eur(tot)),el('small',du2?'dû : '+eur(du2):'tout remboursé'));b.onclick=()=>{S.pick=id;draw()};gm.append(b)});
   v.append(gm);
   return v;
