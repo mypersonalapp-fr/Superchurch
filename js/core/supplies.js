@@ -1,0 +1,390 @@
+// Matériel : demande du mono, validation (Andrea puis Afie), achats, dossiers, remboursement, statistiques.
+// Tous les droits et toutes les règles (48 h, dimanche, semaine de délai, clôture) sont décidés par Supabase.
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const GN={BBZ:'BabyKidz',SK1:'SuperKids 1','SK2/CK':'SuperKids 2 / Champions','TTF/TTG':'TopTeens',Superchurch:'Direction'};
+const MONTHS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+const fr=s=>s?s.split('-').reverse().join('/'):'';
+const eur=n=>Number(n||0).toFixed(2).replace('.',',')+' €';
+const mlabel=k=>MONTHS[+k.slice(5,7)-1]+' '+k.slice(0,4);
+const toD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const nextSunday=s=>{const d=toD(s),k=(7-d.getUTCDay())%7;return new Date(d.getTime()+k*86400000).toISOString().slice(0,10)};
+const gname=g=>GN[g]||'Autre groupe';
+const COLORS=['c1','c2','c3','c4','c5','c6'];
+
+export function makeRpc({API,KEY,getToken}){
+ return async function rpc(name,body){
+  const r=await fetch(API+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()},body:JSON.stringify(body||{})});
+  const raw=await r.text();let d=null;try{d=raw?JSON.parse(raw):null}catch{}
+  if(!r.ok)throw Error(d?.message||'Erreur '+r.status);
+  return d;
+ };
+}
+
+// Nombre à afficher sur la case Matériel de l'accueil : achats à faire + demandes à traiter.
+export async function supplyBadge(ctx){
+ const rpc=makeRpc(ctx);let n=0;
+ try{n+=(await rpc('supply_my')).filter(r=>r.status==='approved').length}catch{}
+ try{
+  const role=await rpc('supply_role');
+  if(role){const q=await rpc('supply_queue');n+=q.requests.filter(r=>(r.status==='pending'&&(role==='manager'||role==='admin'))||(r.status==='to_control'&&(role==='controller'||role==='admin'))).length}
+ }catch{}
+ return n;
+}
+
+// ---------- Statistiques de dépenses (total Superchurch et par groupe, jamais par personne) ----------
+export async function renderSupplyStats(root,ctx,opts={}){
+ const rpc=makeRpc(ctx);
+ root.replaceChildren(el('p','Chargement…','sp-note'));
+ let rows;
+ try{rows=await rpc('supply_stats')}catch{
+  if(opts.quiet){root.replaceChildren();return false}
+  root.replaceChildren(el('p','Statistiques réservées à Andrea, Afie et aux admins.','sp-note'));return false;
+ }
+ const months=[...new Set(rows.map(r=>r.month))].sort().reverse();
+ let cur='all';
+ function draw(){
+  root.replaceChildren();
+  root.append(el('h3','💶 Dépenses de matériel','sp-h3'),el('p','Réservé à Andrea, Afie et aux admins','sp-note'));
+  const seg=el('div',null,'sp-chips');
+  [['all','Depuis le début'],...months.slice(0,6).map(m=>[m,mlabel(m)])].forEach(([k,t])=>{const b=el('button',t,'sp-chip'+(cur===k?' on':''));b.type='button';b.onclick=()=>{cur=k;draw()};seg.append(b)});
+  root.append(seg);
+  const sel=rows.filter(r=>cur==='all'||r.month===cur);
+  const spent=sel.reduce((s,r)=>s+Number(r.spent),0),rb=sel.reduce((s,r)=>s+Number(r.reimbursed),0),n=sel.reduce((s,r)=>s+r.n,0);
+  const big=el('div',null,'sp-tile c3 sp-w');big.append(el('small','Toute la Superchurch · '+(cur==='all'?'depuis le début':mlabel(cur))),el('b',eur(spent)));
+  const g=el('div',null,'sp-grid');
+  const t1=el('div',null,'sp-tile c5');t1.append(el('b',eur(rb)),el('small','déjà remboursé'));
+  const t2=el('div',null,'sp-tile c1');t2.append(el('b',eur(spent-rb)),el('small','encore à rembourser'));
+  const t3=el('div',null,'sp-tile c4 sp-w');t3.append(el('b',String(n)),el('small','achats sur la période'));
+  g.append(t1,t2,t3);root.append(big,g);
+  const card=el('div',null,'sp-card');card.append(el('h3','Par groupe','sp-h3'));
+  const by={};['BBZ','SK1','SK2/CK','TTF/TTG'].forEach(k=>by[k]=0);
+  sel.forEach(r=>{by[r.group]=(by[r.group]||0)+Number(r.spent)});
+  const mx=Math.max(...Object.values(by),0.01),COL={BBZ:'#fbe08a',SK1:'#b9d8f7','SK2/CK':'#c9e6a8','TTF/TTG':'#f4bfd9'};
+  Object.entries(by).forEach(([k,v])=>{
+   const row=el('div',null,'sp-row');row.append(el('span',gname(k)),el('span',eur(v)));
+   const bar=el('div',null,'sp-bar'),i=el('i');i.style.width=Math.round(v/mx*100)+'%';i.style.background=COL[k]||'#e8d8fb';bar.append(i);
+   card.append(row,bar);
+  });
+  root.append(card,el('p','Aucun détail par personne : seulement le total et les groupes.','sp-note'));
+  if(!rows.length)root.append(el('p','Aucune dépense pour le moment.','sp-note'));
+ }
+ draw();return true;
+}
+
+// Carte « Dépenses de matériel » ajoutée sous les statistiques, uniquement pour Andrea, Afie et les admins.
+export function attachSupplyStats(after,ctx){
+ if(after.nextElementSibling&&after.nextElementSibling.classList.contains('sp-stats-box'))after.nextElementSibling.remove();
+ const box=el('section',null,'sp-card sp-root sp-stats-box');box.hidden=true;after.after(box);
+ renderSupplyStats(box,ctx,{quiet:true}).then(ok=>{if(ok)box.hidden=false;else box.remove()});
+}
+
+// ---------- Écran Matériel ----------
+export function mountSupplies(root,ctx){
+ const rpc=makeRpc(ctx);
+ const S={tab:'ask',role:undefined,items:null,sel:{},date:'',cal:false,off:0,step:1,err:'',autre:'',busy:false,
+  my:null,got:{},amt:{},bought:null,queue:null,remark:{},remarkOpen:null,fold:null,pick:null,why:{},whyOther:{},reopenOpen:null,openReq:null,openPur:null,hist:{},badge:0};
+ const wrap=el('div',null,'sp-root');root.replaceChildren(wrap);
+ const say=m=>{S.err=m;draw()};
+
+ async function boot(){
+  try{S.role=await rpc('supply_role')}catch{S.role=null}
+  try{S.items=await (await fetch(ctx.API+'/rest/v1/supply_items?select=id,name,emoji,category&order=sort,name',{headers:{apikey:ctx.KEY,Authorization:'Bearer '+ctx.getToken()}})).json()}catch{S.items=[]}
+  if(!Array.isArray(S.items))S.items=[];
+  if(S.role)loadQueue();
+  draw();
+ }
+ async function loadQueue(){
+  try{S.queue=await rpc('supply_queue');S.badge=S.queue.requests.filter(mine).length}catch{S.queue={requests:[]}}
+  draw();
+ }
+ const mine=r=>(r.status==='pending'&&(S.role==='manager'||S.role==='admin'))||(r.status==='to_control'&&(S.role==='controller'||S.role==='admin'));
+ async function loadMy(){try{S.my=await rpc('supply_my')}catch(e){S.my=[];S.err=e.message}draw()}
+ async function loadFold(){try{S.fold=await rpc('supply_folders')}catch(e){S.fold={requests:[],today:today()};S.err=e.message}draw()}
+
+ function setTab(t){
+  S.tab=t;S.err='';S.pick=null;S.openReq=null;S.openPur=null;
+  if(t==='buy')loadMy();else if(t==='check')loadQueue();else if(t==='fold')loadFold();else draw();
+ }
+
+function tabs(){
+  const list=[['ask','🛍️','Demander'],['buy','🛒','Mes achats']];
+  if(S.role)list.push(['check','✅','À valider'],['fold','🗂️','Dossiers'],['stats','📊','Statistiques']);
+  const bar=el('div',null,'sp-tabs'+(list.length===2?' two':''));
+  list.forEach(([k,e,t],i)=>{const b=el('button',null,'sp-tab '+(S.tab===k?'on':''));b.type='button';b.append(el('span',e,'sp-te'),el('span',t,'sp-tl'));b.onclick=()=>setTab(k);
+   if(k==='check'&&S.badge)b.append(el('span',String(S.badge),'sp-dot'));
+   if(list.length===5&&i>=3)b.classList.add('wide');bar.append(b)});
+  return bar;
+ }
+
+ // ----- Demander -----
+ function qty(id,d){const v=Math.max(0,Math.min(99,(S.sel[id]||0)+d));if(v)S.sel[id]=v;else delete S.sel[id];draw()}
+ function itemTile(it){
+  const q=S.sel[it.id]||0;
+  const t=el('div',null,'sp-tile '+(q?'sel c1':'c0'));
+  if(q)t.append(el('span',String(q),'sp-badge'));
+  t.append(el('span',it.emoji,'sp-e'),el('strong',it.name));
+  const c=el('div',null,'sp-q');
+  if(q){const m=el('button','−');m.type='button';m.setAttribute('aria-label','Retirer');m.onclick=()=>qty(it.id,-1);c.append(m,el('span',String(q)))}
+  const p=el('button','+');p.type='button';p.setAttribute('aria-label','Ajouter');p.onclick=()=>qty(it.id,1);c.append(p);
+  t.append(c);return t;
+ }
+ function calendar(){
+  const t0=today(),base=new Date(Date.UTC(+t0.slice(0,4),+t0.slice(5,7)-1+S.off,1)),y=base.getUTCFullYear(),m=base.getUTCMonth();
+  const lead=(base.getUTCDay()+6)%7,nd=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  const box=el('div',null,'sp-card');
+  const nav=el('div',null,'sp-calnav');
+  const pv=el('button','‹','sp-round');pv.type='button';pv.disabled=S.off<=0;pv.setAttribute('aria-label','Mois précédent');pv.onclick=()=>{S.off--;draw()};
+  const nx=el('button','›','sp-round');nx.type='button';nx.setAttribute('aria-label','Mois suivant');nx.onclick=()=>{S.off++;draw()};
+  nav.append(pv,el('strong',MONTHS[m]+' '+y),nx);box.append(nav);
+  const g=el('div',null,'sp-cal');['L','M','M','J','V','S','D'].forEach(x=>g.append(el('b',x)));
+  for(let i=0;i<lead;i++)g.append(el('span'));
+  for(let d=1;d<=nd;d++){
+   const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),b=el('button',String(d));b.type='button';
+   if(k<t0)b.disabled=true;
+   if(S.date===k)b.className='on';else if(new Date(Date.UTC(y,m,d)).getUTCDay()===0)b.className='sun';
+   b.onclick=()=>{S.date=k;S.cal=false;draw()};g.append(b);
+  }
+  box.append(g,el('p','Les dimanches sont en lavande.','sp-note'));return box;
+ }
+ function dots(n){const d=el('div',null,'sp-steps');[1,2,3].forEach(i=>d.append(el('i',null,i<=n?'on':'')));return d}
+ function viewAsk(){
+  const v=el('div');
+  if(S.step===1){
+   v.append(dots(1),el('p','Choisis dans la boutique','sp-sub'));
+   const total=Object.keys(S.sel).length;
+   if(total){const t=el('div',null,'sp-tile c1 sp-w sp-mini');t.append(el('span','🧺','sp-e'),el('strong','Mon choix : '+total+' article'+(total>1?'s':'')));v.append(t)}
+   const g=el('div',null,'sp-grid sp-g4');(S.items||[]).forEach(it=>g.append(itemTile(it)));v.append(g);
+   v.append(el('p','Autre chose ?','sp-sub'));
+   const row=el('div',null,'sp-add');
+   const inp=el('input');inp.placeholder='Ex. : Papier crépon';inp.maxLength=40;inp.value=S.autre;inp.setAttribute('aria-label','Autre matériel');inp.oninput=()=>{S.autre=inp.value};
+   const ad=el('button','Ajouter','sp-small');ad.type='button';ad.disabled=S.busy;
+   ad.onclick=async()=>{const n=S.autre.trim();if(n.length<2){say('Écris au moins 2 lettres.');return}
+    S.busy=true;try{const it=await rpc('supply_add_item',{p_name:n});if(!S.items.some(x=>x.id===it.id))S.items.push(it);S.sel[it.id]=(S.sel[it.id]||0)||1;S.autre='';S.err=''}catch(e){S.err=e.message}S.busy=false;draw()};
+   ad.className='sp-small sp-full';row.append(inp,ad);v.append(row,el('p','Ce que tu ajoutes reste dans la liste pour tout le monde.','sp-note'));
+   v.append(el('p','Pour quand ?','sp-sub'));
+   const dt=el('button',null,'sp-tile c3 sp-w sp-btn-tile');dt.type='button';dt.append(el('span','📅','sp-e'),el('strong',S.date?fr(S.date):'Choisir une date'));dt.onclick=()=>{S.cal=!S.cal;draw()};
+   v.append(dt);if(S.cal)v.append(calendar());
+   if(S.err)v.append(el('p',S.err,'sp-err'));
+   const go=el('button','Valider mon choix','sp-btn');go.type='button';
+   go.onclick=()=>{if(!Object.keys(S.sel).length){say('Choisis au moins un matériel.');return}if(!S.date){say('Choisis pour quand.');return}S.err='';S.step=2;draw()};
+   v.append(go);
+  }else if(S.step===2){
+   v.append(dots(2),el('h3','Ma commande','sp-h3 sp-c'),el('p','Vérifie avant d\'envoyer','sp-note'));
+   const g=el('div',null,'sp-grid sp-g3');
+   (S.items||[]).filter(i=>S.sel[i.id]).forEach(i=>{const t=el('div',null,'sp-tile c1');t.append(el('span',i.emoji,'sp-e'),el('strong',i.name),el('small','× '+S.sel[i.id]));g.append(t)});
+   const d=el('div',null,'sp-tile c3 sp-w');d.append(el('span','📅','sp-e'),el('strong','Pour le '+fr(S.date)));g.append(d);v.append(g);
+   if(S.err)v.append(el('p',S.err,'sp-err'));
+   const ok=el('button',S.busy?'Envoi…':'✅ Valider la commande','sp-btn sp-ok');ok.type='button';ok.disabled=S.busy;
+   ok.onclick=async()=>{S.busy=true;draw();try{await rpc('supply_create',{p_needed_on:S.date,p_items:Object.entries(S.sel).map(([id,q])=>({item_id:id,qty:q}))});S.err='';S.step=3;S.my=null}catch(e){S.err=e.message}S.busy=false;draw();if(S.step===3)rain()};
+   const md=el('button','✏️ Modifier','sp-small sp-full');md.type='button';md.onclick=()=>{S.step=1;S.err='';draw()};
+   v.append(ok,md);
+  }else{
+   v.append(dots(3),el('div','🎉','sp-big'),el('h3','Demande envoyée !','sp-h3 sp-c'));
+   const c=el('div',null,'sp-card sp-c');c.append(el('p','Andrea et Afie vont la regarder.'));
+   const t=el('div',null,'sp-tile c5');t.append(el('strong','Réponse sous 48 h'),el('small','Tu auras une notification'));c.append(t);v.append(c);
+   const g=el('div',null,'sp-grid');
+   const a=el('div',null,'sp-tile c0');a.append(el('span','🔔','sp-e'),el('small','Tu es prévenu dès qu\'elle est validée'));
+   const b=el('div',null,'sp-tile c0');b.append(el('span','🛍️','sp-e'),el('small','Ensuite tu retrouves tout dans « Mes achats »'));g.append(a,b);v.append(g);
+   const nw=el('button','Faire une autre demande','sp-btn');nw.type='button';nw.onclick=()=>{S.sel={};S.date='';S.step=1;S.cal=false;S.off=0;draw()};v.append(nw);
+  }
+  return v;
+ }
+ function rain(){const E=['🎉','⭐','🎊','✨','💜'];for(let i=0;i<14;i++){const s=el('span',E[i%5],'sp-cf');s.style.left=(Math.random()*92)+'%';s.style.animationDelay=(Math.random()*.6)+'s';wrap.append(s)}setTimeout(()=>wrap.querySelectorAll('.sp-cf').forEach(x=>x.remove()),3200)}
+
+ // ----- éléments communs -----
+ function itemsGrid(r,cls){const g=el('div',null,'sp-grid sp-g3');r.items.forEach(i=>{const t=el('div',null,'sp-tile '+(cls||'c1'));t.append(el('span',i.emoji,'sp-e'),el('strong',i.name),el('small','× '+i.qty));g.append(t)});return g}
+ function hoursLeft(r){return Math.max(0,Math.ceil((new Date(r.created_at).getTime()+48*3600000-Date.now())/3600000))}
+ function hist(r){
+  if(!r.events||!r.events.length)return null;
+  const d=el('details',null,'sp-hist');d.open=!!S.hist[r.id];d.ontoggle=()=>{S.hist[r.id]=d.open};
+  d.append(el('summary','Historique'));
+  r.events.forEach(e=>d.append(el('p',new Date(e.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'})+' · '+e.text,'sp-ev')));
+  return d;
+ }
+ async function act(fn,after){S.busy=true;S.err='';draw();try{await fn()}catch(e){S.err=e.message}S.busy=false;if(after)await after();else draw()}
+
+ // ----- Mes achats -----
+ function viewBuy(){
+  const v=el('div');
+  if(S.my==null){v.append(el('p','Chargement…','sp-note'));return v}
+  if(S.err)v.append(el('p',S.err,'sp-err'));
+  if(S.bought){
+   const r=S.my.find(x=>x.id===S.bought);
+   if(r){
+    const a=el('div',null,'sp-tile c5 sp-w pop');a.append(el('span','🛍️','sp-e'),el('strong','Achat enregistré : '+eur(r.amount)),el('small','Andrea est prévenue'));
+    const rem=el('div',null,'sp-remind pop');rem.append(el('span','🧾','sp-e'),el('h3','N\'oublie pas la facture !'),el('p','Apporte la facture papier à Andrea dimanche '+fr(r.invoice_due)+', le jour de ton service.'));
+    const g=el('div',null,'sp-grid');
+    const x1=el('div',null,'sp-tile c1');x1.append(el('span','⏰','sp-e'),el('strong','Pas de facture dimanche ?'),el('small','1 semaine de plus, jusqu\'au '+fr(r.grace_until)));
+    const x2=el('div',null,'sp-tile c2');x2.append(el('span','🔒','sp-e'),el('strong','Ensuite'),el('small','dossier fermé, plus de retour'));g.append(x1,x2);
+    v.append(a,rem,g,el('p','Pas de facture, pas de remboursement.','sp-note'));
+   }
+  }
+  const todo=S.my.filter(r=>r.status==='approved'),wait=S.my.filter(r=>r.status==='pending'||r.status==='to_control'),run=S.my.filter(r=>r.status==='bought'),done=S.my.filter(r=>['reimbursed','closed','refused'].includes(r.status));
+  if(!S.my.length)v.append(el('div','Tu n\'as pas encore fait de demande. Va dans « Demander » pour commencer.','sp-card sp-note'));
+  todo.forEach(r=>{
+   const c=el('div',null,'sp-card');
+   c.append(el('h3','🛒 Ma liste de courses','sp-h3'),el('small','Pour le '+fr(r.needed_on)+' · touche une case quand c\'est dans ton panier','sp-small-t'));
+   if(r.auto)c.append(el('p','⏰ Le délai de 48 h est passé : tu peux acheter.','sp-note'));
+   if(r.note)c.append(el('p','💬 Remarque : '+r.note,'sp-note'));
+   const g=el('div',null,'sp-grid');
+   r.items.forEach(i=>{const k=r.id+i.name,on=!!S.got[k],t=el('button',null,'sp-tile '+(on?'got c5':'c0'));t.type='button';
+    t.append(el('span',on?'✓':'','sp-tick'),el('span',i.emoji,'sp-e'),el('strong',i.name),el('small','× '+i.qty));t.onclick=()=>{S.got[k]=!on;draw()};g.append(t)});
+   c.append(g,el('p','Montant dépensé','sp-sub'));
+   const inp=el('input');inp.inputMode='decimal';inp.placeholder='0,00 €';inp.className='sp-amt';inp.value=S.amt[r.id]||'';inp.setAttribute('aria-label','Montant dépensé');inp.oninput=()=>{S.amt[r.id]=inp.value};
+   const b=el('button',S.busy?'Envoi…':'✅ Valider mon achat','sp-btn sp-ok');b.type='button';b.disabled=S.busy;
+   b.onclick=()=>{const n=parseFloat(String(S.amt[r.id]||'').replace(',','.').replace(/[^0-9.]/g,''));if(!(n>0)){say('Entre le montant dépensé.');return}
+    act(async()=>{await rpc('supply_buy',{p_id:r.id,p_amount:n});S.bought=r.id;S.got={}},loadMy)};
+   c.append(inp,b);v.append(c);
+  });
+  if(wait.length){v.append(el('p','En attente de réponse','sp-sub'));const gw=el('div',null,'sp-grid');wait.forEach(r=>{
+   const t=el('div',null,'sp-tile c1');t.append(el('span','⏳','sp-e'),el('strong','Pour le '+fr(r.needed_on).slice(0,5)),el('small',r.items.map(i=>i.name+' ×'+i.qty).join(', ')),el('small',(r.status==='pending'?'Andrea doit valider':'Afie doit contrôler')+' · reste '+hoursLeft(r)+' h'));if(r.note)t.append(el('small','💬 '+r.note));gw.append(t)});v.append(gw)}
+  if(run.length){v.append(el('p','Achats en cours','sp-sub'));const gr=el('div',null,'sp-grid');run.forEach(r=>{
+   const t=el('div',null,'sp-tile c4');t.append(el('span','🧾','sp-e'),el('strong',eur(r.amount)),el('small',r.items.map(i=>i.name+' ×'+i.qty).join(', ')),el('small','Facture le '+fr(r.invoice_due).slice(0,5)+(r.reopened?' · rouvert':'')),el('small','Dernier délai '+fr(r.grace_until).slice(0,5)));gr.append(t)});v.append(gr)}
+  if(done.length){const d=el('details',null,'sp-fold');d.append(el('summary','Terminés ('+done.length+')'));
+   const g=el('div',null,'sp-grid');done.forEach(r=>{const c=r.status==='reimbursed'?'c5':r.status==='refused'?'c2':'lk';
+    const t=el('div',null,'sp-tile '+c);t.append(el('span',r.status==='reimbursed'?'🎉':r.status==='refused'?'🚫':'🔒','sp-e'),el('strong',r.items.map(i=>i.name).join(', ')),el('small',(r.status==='reimbursed'?'Remboursé · '+eur(r.amount):r.status==='refused'?'Refusée':'Fermé · '+eur(r.amount))));g.append(t)});
+   d.append(g);v.append(d)}
+  return v;
+ }
+
+ // ----- À valider : une case par demande, on l'ouvre pour répondre -----
+ function caseTile(emoji,lines,cls,fn){const t=el('button',null,'sp-tile sp-btn-tile '+cls);t.type='button';t.append(el('span',emoji,'sp-e'));lines.forEach((x,i)=>t.append(el(i===0?'strong':'small',x)));t.onclick=fn;return t}
+ function backBtn(text,fn){const b=el('button','← '+text,'sp-small');b.type='button';b.onclick=fn;return b}
+ function viewCheck(){
+  const v=el('div');
+  if(S.queue==null){v.append(el('p','Chargement…','sp-note'));return v}
+  if(S.err)v.append(el('p',S.err,'sp-err'));
+  const list=S.queue.requests.filter(mine);
+  const r=S.openReq?list.find(x=>x.id===S.openReq):null;
+  if(S.openReq&&!r)S.openReq=null;
+  if(!r){
+   if(!list.length){const z=el('div',null,'sp-tile c5 sp-w');z.append(el('span','✅','sp-e'),el('strong','Rien à traiter'),el('small','Toutes les demandes sont à jour'));v.append(z);return v}
+   v.append(el('p','Touche une case pour répondre','sp-sub'));
+   const g=el('div',null,'sp-grid');
+   list.forEach(q=>g.append(caseTile(q.status==='pending'?'👩':'🔍',[q.who,gname(q.group),'Pour le '+fr(q.needed_on).slice(0,5),'reste '+hoursLeft(q)+' h',q.status==='pending'?'À valider par Andrea':'À contrôler par Afie'],q.status==='pending'?'c1':'c4',()=>{S.openReq=q.id;S.err='';draw()})));
+   v.append(g);return v;
+  }
+  const after=async()=>{S.openReq=null;await loadQueue()};
+  v.append(backBtn('Toutes les demandes',()=>{S.openReq=null;S.err='';draw()}));
+  v.append(el('h3',r.who+' · '+gname(r.group),'sp-h3 sp-c'),el('small','Pour le '+fr(r.needed_on)+' · il reste '+hoursLeft(r)+' h pour répondre','sp-small-t sp-c'),itemsGrid(r));
+  if(r.note)v.append(el('p','💬 Remarque d\'Afie : '+r.note,'sp-note'));
+  const steps=el('div',null,'sp-grid');
+  const s1=el('div',null,'sp-tile '+(r.status==='pending'?'c1':'c5'));s1.append(el('span',r.status==='pending'?'👩':'👍','sp-e'),el('small',r.status==='pending'?'Andrea doit valider':'Andrea a validé'));
+  const s2=el('div',null,'sp-tile '+(r.status==='to_control'?'c1':'c0'));s2.append(el('span','🔍','sp-e'),el('small','Afie contrôle'));steps.append(s1,s2);v.append(steps);
+  if(r.status==='pending'){
+   const a=el('button','👍 Valider la demande','sp-btn sp-ok');a.type='button';a.disabled=S.busy;a.onclick=()=>act(()=>rpc('supply_decide',{p_id:r.id,p_action:'manager_ok'}),after);
+   const n=el('button','🚫 Refuser','sp-btn sp-no');n.type='button';n.disabled=S.busy;n.onclick=()=>act(()=>rpc('supply_decide',{p_id:r.id,p_action:'manager_refuse'}),after);
+   v.append(a,n);
+  }else{
+   const a=el('button','✅ Valider','sp-btn sp-ok');a.type='button';a.disabled=S.busy;a.onclick=()=>act(()=>rpc('supply_decide',{p_id:r.id,p_action:'controller_ok'}),after);
+   const g=el('div',null,'sp-two');
+   const n=el('button','🚫 Refuser','sp-btn sp-no');n.type='button';n.disabled=S.busy;n.onclick=()=>act(()=>rpc('supply_decide',{p_id:r.id,p_action:'controller_refuse'}),after);
+   const m=el('button','💬 Remarques','sp-btn sp-rq');m.type='button';m.onclick=()=>{S.remarkOpen=S.remarkOpen===r.id?null:r.id;draw()};
+   g.append(n,m);v.append(a,g);
+   if(S.remarkOpen===r.id){
+    const t=el('textarea');t.rows=2;t.maxLength=300;t.placeholder='Ex. : prends des feutres lavables';t.value=S.remark[r.id]||'';t.oninput=()=>{S.remark[r.id]=t.value};
+    const sb=el('button','Envoyer la remarque à Andrea','sp-btn');sb.type='button';sb.disabled=S.busy;
+    sb.onclick=()=>{if(!(S.remark[r.id]||'').trim()){say('Écris ta remarque.');return}act(async()=>{await rpc('supply_decide',{p_id:r.id,p_action:'controller_remark',p_note:S.remark[r.id]});S.remarkOpen=null;S.remark[r.id]=''},after)};
+    v.append(t,sb);
+   }
+  }
+  const h=hist(r);if(h)v.append(h);
+  return v;
+ }
+
+ // ----- Dossiers -----
+ const canPay=()=>S.role==='manager'||S.role==='admin';
+ function payBtn(r,today0){
+  const ok=r.reopened||today0>=r.invoice_due;
+  const b=el('button',ok?'💶 Remboursé':'💶 Remboursé · disponible dimanche '+fr(r.invoice_due),'sp-btn '+(ok?'sp-ok':'sp-gy'));b.type='button';b.disabled=!ok||S.busy;
+  if(ok)b.onclick=()=>act(()=>rpc('supply_reimburse',{p_id:r.id}),loadFold);return b;
+ }
+ function reopenBox(r){
+  const box=el('div',null,'sp-reopen');
+  box.append(el('p','Pourquoi rouvrir ?','sp-sub'));
+  const g=el('div',null,'sp-grid');
+  [['🤒','Mono malade'],['🧾','Facture retrouvée'],['✏️','Autre raison']].forEach(([e,t])=>{const b=el('button',null,'sp-tile sp-btn-tile '+(S.why[r.id]===t?'sel c1':'c0'));b.type='button';b.append(el('span',e,'sp-e'),el('strong',t));b.onclick=()=>{S.why[r.id]=t;draw()};g.append(b)});
+  box.append(g);
+  if(S.why[r.id]==='Autre raison'){const i=el('input');i.maxLength=100;i.placeholder='Écris la raison';i.value=S.whyOther[r.id]||'';i.oninput=()=>{S.whyOther[r.id]=i.value};box.append(i)}
+  const b=el('button','🔓 Rouvrir le dossier','sp-btn sp-no');b.type='button';b.disabled=S.busy;
+  b.onclick=()=>{let w=S.why[r.id];if(!w){say('Choisis une raison.');return}if(w==='Autre raison'){w=(S.whyOther[r.id]||'').trim();if(!w){say('Écris la raison.');return}}
+   act(()=>rpc('supply_reopen',{p_id:r.id,p_reason:w}),loadFold)};
+  box.append(b);return box;
+ }
+ function purTile(r,withWho){
+  const st=r.status,emoji=st==='reimbursed'?'🎉':st==='closed'?'🔒':r.reopened?'🔓':'⏳',cls=st==='reimbursed'?'c5':st==='closed'?'lk':'c1';
+  const short=r.items.map(i=>i.name).join(', ');
+  const state=st==='reimbursed'?'Remboursé':st==='closed'?'Fermé':r.reopened?'Rouvert':'Facture le '+fr(r.invoice_due).slice(0,5);
+  return caseTile(emoji,[withWho?r.who:fr(r.spent_on).slice(0,5),eur(r.amount),short,state],cls,()=>{S.openPur=r.id;S.err='';draw()});
+ }
+ function purDetail(r,today0){
+  const st=r.status,cls=st==='reimbursed'?'c5':st==='closed'?'lk':'c1',d=el('div');
+  d.append(el('h3',r.who+' · '+gname(r.group),'sp-h3 sp-c'));
+  const stt=el('div',null,'sp-tile sp-w '+cls);
+  stt.append(el('span',st==='reimbursed'?'🎉':st==='closed'?'🔒':r.reopened?'🔓':'⏳','sp-e'),el('strong',st==='reimbursed'?'Remboursé : dossier fermé':st==='closed'?'Fermé : facture non remise après le délai':r.reopened?'Dossier rouvert : en attente de remboursement':'En attente de la facture papier'));
+  d.append(stt);
+  const info=el('div',null,'sp-grid sp-g3');
+  [['💶',eur(r.amount),'Montant','c3'],['🛍️',fr(r.spent_on).slice(0,5),'Achat fait le','c4'],['🧾',fr(r.invoice_due).slice(0,5),'Facture attendue','c1']].forEach(([e,b,l,c])=>{const t=el('div',null,'sp-tile '+c);t.append(el('span',e,'sp-e'),el('b',b),el('small',l));info.append(t)});
+  d.append(info);
+  if(st==='bought'||st==='closed'){const t=el('div',null,'sp-tile sp-w c2');t.append(el('small','Dernier délai pour la facture'),el('b',fr(r.grace_until)));d.append(t)}
+  d.append(el('p','Matériel acheté','sp-sub'),itemsGrid(r));
+  if(canPay()){
+   if(st==='bought')d.append(payBtn(r,today0));
+   if(st==='closed'){const o=el('button',S.reopenOpen===r.id?'Annuler':'🔓 Rouvrir ce dossier','sp-btn sp-no');o.type='button';o.onclick=()=>{S.reopenOpen=S.reopenOpen===r.id?null:r.id;draw()};d.append(o);if(S.reopenOpen===r.id)d.append(reopenBox(r))}
+  }
+  const h=hist(r);if(h)d.append(h);
+  return d;
+ }
+ function viewFold(){
+  const v=el('div');
+  if(S.fold==null){v.append(el('p','Chargement…','sp-note'));return v}
+  if(S.err)v.append(el('p',S.err,'sp-err'));
+  const reqs=S.fold.requests,t0=S.fold.today||today();
+  if(S.openPur){
+   const r=reqs.find(x=>x.id===S.openPur);
+   if(r){v.append(backBtn(S.pick?'Dossier de '+r.who:'Tous les dossiers',()=>{S.openPur=null;S.err='';draw()}),purDetail(r,t0));return v}
+   S.openPur=null;
+  }
+  if(S.pick){
+   const list=reqs.filter(r=>r.member_id===S.pick);if(!list.length){S.pick=null;return viewFold()}
+   v.append(backBtn('Tous les dossiers',()=>{S.pick=null;draw()}));
+   const tot=list.reduce((s,r)=>s+Number(r.amount||0),0),du=list.filter(r=>r.status==='bought').reduce((s,r)=>s+Number(r.amount),0);
+   v.append(el('h3','Dossier de '+list[0].who,'sp-h3 sp-c'));
+   const g=el('div',null,'sp-grid');const a=el('div',null,'sp-tile c3');a.append(el('small','Total depuis le début'),el('b',eur(tot)));
+   const d=el('div',null,'sp-tile '+(du?'c1':'c5'));d.append(el('small','Encore dû'),el('b',eur(du)));g.append(a,d);v.append(g,el('p','Son historique','sp-sub'));
+   const months=[...new Set(list.map(r=>r.spent_on.slice(0,7)))].sort();let run=0;
+   months.forEach(m=>{const l=list.filter(r=>r.spent_on.slice(0,7)===m),sm=l.reduce((x,r)=>x+Number(r.amount),0);run+=sm;
+    const c=el('div',null,'sp-card');const hd=el('div',null,'sp-row');hd.append(el('strong',mlabel(m)),el('strong',eur(sm)));c.append(hd);
+    const gg=el('div',null,'sp-grid sp-g3');gg.style.marginTop='8px';l.forEach(r=>gg.append(purTile(r,false)));c.append(gg);
+    const bar=el('div',null,'sp-bar'),i=el('i');i.style.width=Math.round(run/tot*100)+'%';bar.append(i);c.append(bar,el('small','Cumulé depuis le début : '+eur(run),'sp-small-t'));v.append(c)});
+   return v;
+  }
+  const due=reqs.filter(r=>r.status==='bought'),totDue=due.reduce((s,r)=>s+Number(r.amount),0);
+  const g=el('div',null,'sp-grid');
+  const a=el('div',null,'sp-tile sp-mini '+(totDue?'c1':'c5'));a.append(el('span','💶','sp-e'),el('b',eur(totDue)),el('small',totDue?'dus aux monos':'tout est remboursé'));
+  const d=el('div',null,'sp-tile sp-mini c3');d.append(el('span','📅','sp-e'),el('b',t0===nextSunday(t0)?'Dimanche':fr(nextSunday(t0)).slice(0,5)),el('small',t0===nextSunday(t0)?'jour du remboursement':'prochain dimanche'));g.append(a,d);v.append(g);
+  if(due.length){v.append(el('p','À rembourser ('+due.length+')','sp-sub'));const gd=el('div',null,'sp-grid sp-g3');due.forEach(r=>gd.append(purTile(r,true)));v.append(gd)}
+  const byM={};reqs.forEach(r=>{(byM[r.member_id]=byM[r.member_id]||[]).push(r)});
+  const ids=Object.keys(byM).sort((x,y)=>byM[x][0].who.localeCompare(byM[y][0].who,'fr'));
+  v.append(el('p','Dossiers des monos ('+ids.length+')','sp-sub'));
+  if(!ids.length)v.append(el('p','Aucun achat pour le moment.','sp-note'));
+  const gm=el('div',null,'sp-grid sp-g3');
+  ids.forEach((id,n)=>{const l=byM[id],tot=l.reduce((s,r)=>s+Number(r.amount),0),du2=l.filter(r=>r.status==='bought').reduce((s,r)=>s+Number(r.amount),0);
+   const b=el('button',null,'sp-tile sp-btn-tile '+COLORS[n%COLORS.length]);b.type='button';
+   b.append(el('span','🗂️','sp-e'),el('strong',l[0].who),el('small',gname(l[0].group)),el('b',eur(tot)),el('small',du2?'dû : '+eur(du2):'tout remboursé'));b.onclick=()=>{S.pick=id;draw()};gm.append(b)});
+  v.append(gm);
+  return v;
+ }
+
+ function viewStats(){const v=el('div');renderSupplyStats(v,ctx);return v}
+
+ function draw(){
+  wrap.replaceChildren(tabs());
+  if(S.role===undefined){wrap.append(el('p','Chargement…','sp-note'));return}
+  const view=S.tab==='ask'?viewAsk():S.tab==='buy'?viewBuy():S.tab==='check'?viewCheck():S.tab==='fold'?viewFold():viewStats();
+  wrap.append(view);
+ }
+ boot();
+ return {refresh(){S.step=S.step===3?3:S.step;if(S.tab==='buy')loadMy();else if(S.tab==='check')loadQueue();else if(S.tab==='fold')loadFold();else draw()}};
+}

@@ -8,6 +8,7 @@ import {initReceived} from './mono-received.js';
 import {initPush} from './mono-push.js';
 import {initCounter} from './mono-counter.js';
 import {renderStatsTab} from './stats-tab.js';
+import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
 // Planning Studio dans un écran superposé : on ouvre et on ferme sans recharger la page.
@@ -94,6 +95,10 @@ async function load(){
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
 {const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token}))}}
+{const sctx={API,KEY,getToken:()=>token};
+ $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
+ $('statsTile').addEventListener('click',()=>attachSupplyStats($('statsRoot'),sctx));
+ supplyBadge(sctx).then(n=>{const t=$('suppliesTile');t.querySelector('.dot-new')?.remove();if(n>0)t.append(Object.assign(document.createElement('span'),{className:'dot-new',textContent:String(n)}))}).catch(()=>{})}
 $('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getItem('sc.mode'+E.NS)}catch{}if(sm==='admin'||sm==='member')chooseMode(sm);else $('modeChooser').hidden=false;}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});
  }catch{await logout()}
