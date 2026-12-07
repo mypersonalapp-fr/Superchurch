@@ -115,7 +115,7 @@ export function mountSupplies(root,ctx){
 
 function tabs(){
   const list=[['ask','🛍️','Demander'],['buy','🛒','Mes achats']];
-  if(S.role)list.push(['check','✅','À valider'],['fold','🗂️','Dossiers'],['stats','📊','Statistiques']);
+  if(S.role)list.push(['check','✅','À valider'],['fold','🗂️','Dossiers']);
   const bar=el('div',null,'sp-tabs'+(list.length===2?' two':''));
   list.forEach(([k,e,t],i)=>{const b=el('button',null,'sp-tab '+(S.tab===k?'on':''));b.type='button';b.append(el('span',e,'sp-te'),el('span',t,'sp-tl'));b.onclick=()=>setTab(k);
    if(k==='check'&&S.badge)b.append(el('span',String(S.badge),'sp-dot'));
@@ -444,12 +444,11 @@ function tabs(){
   return v;
  }
 
- function viewStats(){const v=el('div');renderSupplyStats(v,ctx);return v}
 
  function draw(){
   wrap.replaceChildren(tabs());
   if(S.role===undefined){wrap.append(el('p','Chargement…','sp-note'));return}
-  const view=S.tab==='ask'?viewAsk():S.tab==='buy'?viewBuy():S.tab==='check'?viewCheck():S.tab==='fold'?viewFold():viewStats();
+  const view=S.tab==='ask'?viewAsk():S.tab==='buy'?viewBuy():S.tab==='check'?viewCheck():S.tab==='fold'?viewFold():viewAsk();
   wrap.append(view);
  }
  boot();
