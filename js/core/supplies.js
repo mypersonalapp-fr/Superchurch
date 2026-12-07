@@ -184,11 +184,13 @@ function tabs(){
    v.append(ok,md);
   }else{
    v.append(dots(3),el('div','🎉','sp-big'),el('h3','Demande envoyée !','sp-h3 sp-c'));
-   const c=el('div',null,'sp-card sp-c');c.append(el('p','Andrea et Afie vont la regarder.'));
-   const t=el('div',null,'sp-tile c5');t.append(el('strong','Réponse sous 48 h'),el('small','Tu auras une notification'));c.append(t);v.append(c);
-   const g=el('div',null,'sp-grid');
-   const a=el('div',null,'sp-tile c0');a.append(el('span','🔔','sp-e'),el('small','Tu es prévenu dès qu\'elle est validée'));
-   const b=el('div',null,'sp-tile c0');b.append(el('span','🛍️','sp-e'),el('small','Ensuite tu retrouves tout dans « Mes achats »'));g.append(a,b);v.append(g);
+   const sd=el('div',null,'sp-sent');
+   const t1=el('div',null,'sp-tile sp-big2 c0');t1.append(el('span','👩‍👧','sp-e'),el('strong','Andrea et Afie vont la regarder'));
+   const t2=el('div',null,'sp-tile sp-big2 c5');t2.append(el('span','⏰','sp-e'),el('strong','Réponse sous 48 h'),el('small','Tu auras une notification'));
+   const g=el('div',null,'sp-grid sp-gap');
+   const a=el('div',null,'sp-tile sp-big2 c1');a.append(el('span','🔔','sp-e'),el('small','Tu es prévenu dès qu\'elle est validée'));
+   const b=el('div',null,'sp-tile sp-big2 c4');b.append(el('span','🛍️','sp-e'),el('small','Ensuite tu retrouves tout dans « Mes achats »'));g.append(a,b);
+   sd.append(t1,t2,g);v.append(sd);
    const nw=el('button','Faire une autre demande','sp-btn');nw.type='button';nw.onclick=()=>{S.sel={};S.date='';S.step=1;S.cal=false;S.off=0;draw()};v.append(nw);
   }
   return v;

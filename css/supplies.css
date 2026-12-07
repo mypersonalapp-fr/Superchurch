@@ -82,3 +82,9 @@
 .sp-rc{margin-bottom:8px}.sp-tile.sp-big2{padding:12px 6px;border-radius:20px}.sp-big2 .sp-e{font-size:38px}.sp-big2 strong{font-size:14px}.sp-big2 b{font-size:30px;line-height:1}
 .sp-big2 .sp-badge{font-size:12px;min-width:22px;height:22px;line-height:22px;border-radius:11px;top:-5px;right:-3px}
 .sp-w+.sp-w{margin-top:8px}.sp-w small{font-size:12px;color:#42166b}
+
+.sp-sent{display:flex;flex-direction:column;gap:16px;margin-top:20px}.sp-sent .sp-tile{padding:18px 12px;border-radius:22px;width:100%}
+.sp-sent .sp-e{font-size:34px}.sp-sent strong{font-size:17px;line-height:1.3}.sp-sent small{font-size:12px;line-height:1.35;color:#42166b}
+.sp-gap{gap:14px;margin:0}.sp-gap .sp-tile{padding:16px 8px}.sp-gap .sp-e{font-size:32px}
+.sp-big{font-size:58px;line-height:1.1;margin-top:6px}
+.sp-sent+.sp-btn{margin-top:28px}
