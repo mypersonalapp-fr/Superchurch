@@ -344,8 +344,8 @@ function tabs(){
  // ----- Dossiers -----
  const canPay=()=>S.role==='manager'||S.role==='admin';
  function payBtn(r,today0){
-  const ok=r.reopened||today0>=r.invoice_due;
-  const b=el('button',ok?'💶 Remboursé':'💶 Remboursé · disponible dimanche '+fr(r.invoice_due),'sp-btn '+(ok?'sp-ok':'sp-gy'));b.type='button';b.disabled=!ok||S.busy;
+  const ok=r.reopened||r.invoice_received||today0>=r.invoice_due;
+  const b=el('button',ok?'💶 Remboursé':'💶 Remboursé · dès la facture reçue ou dimanche '+fr(r.invoice_due).slice(0,5),'sp-btn '+(ok?'sp-ok':'sp-gy'));b.type='button';b.disabled=!ok||S.busy;
   if(ok)b.onclick=()=>act(()=>rpc('supply_reimburse',{p_id:r.id}),loadFold);return b;
  }
  function reopenBox(r){
@@ -378,7 +378,11 @@ function tabs(){
   if(st==='bought'||st==='closed'){const t=el('div',null,'sp-tile sp-w c2');t.append(el('small','Dernier délai pour la facture'),el('b',fr(r.grace_until)));d.append(t)}
   d.append(el('p','Matériel acheté','sp-sub'),itemsGrid(r));
   if(canPay()){
-   if(st==='bought')d.append(payBtn(r,today0));
+   if(st==='bought'){
+    if(r.invoice_received){const t=el('div',null,'sp-tile sp-w c5 sp-sep2');t.append(el('span','🧾','sp-e'),el('strong','Facture reçue'));d.append(t)}
+    else if(!r.reopened&&today0<r.invoice_due){const f=el('button','🧾 J’ai reçu la facture','sp-btn sp-rq');f.type='button';f.disabled=S.busy;f.onclick=()=>act(()=>rpc('supply_invoice_received',{p_id:r.id}),loadFold);d.append(f)}
+    d.append(payBtn(r,today0));
+   }
    if(st==='closed'){const o=el('button',S.reopenOpen===r.id?'Annuler':'🔓 Rouvrir ce dossier','sp-btn sp-no');o.type='button';o.onclick=()=>{S.reopenOpen=S.reopenOpen===r.id?null:r.id;draw()};d.append(o);if(S.reopenOpen===r.id)d.append(reopenBox(r))}
   }
   const h=hist(r);if(h)d.append(h);
