@@ -42,10 +42,15 @@ export async function renderSupplyStats(root,ctx,opts={}){
   root.replaceChildren(el('p','Statistiques réservées à Andrea, Afie et aux admins.','sp-note'));return false;
  }
  const months=[...new Set(rows.map(r=>r.month))].sort().reverse();
- let cur='all';
+ let cur='all',shown=false;
  function draw(){
   root.replaceChildren();
-  root.append(el('h3','💶 Dépenses de matériel','sp-h3'),el('p','Réservé à Andrea, Afie et aux admins','sp-note'));
+  const hd=el('button',null,'sp-tile c3 sp-w sp-cat2'+(shown?' sp-op':''));hd.type='button';hd.setAttribute('aria-expanded',shown?'true':'false');
+  const tx=el('span',null,'sp-ct');tx.append(el('strong','Dépenses de matériel'),el('small',shown?'Touche pour masquer':'Touche pour afficher'));
+  hd.append(el('span','💶','sp-e'),tx,el('span',shown?'▲':'▼','sp-ar'));hd.onclick=()=>{shown=!shown;draw()};
+  root.append(hd);
+  if(!shown)return;
+  root.append(el('p','Réservé à Andrea, Afie et aux admins','sp-note'));
   const seg=el('div',null,'sp-chips');
   [['all','Depuis le début'],...months.slice(0,6).map(m=>[m,mlabel(m)])].forEach(([k,t])=>{const b=el('button',t,'sp-chip'+(cur===k?' on':''));b.type='button';b.onclick=()=>{cur=k;draw()};seg.append(b)});
   root.append(seg);
