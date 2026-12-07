@@ -95,3 +95,9 @@
 .sp-btn-tile.sp-big2{padding:16px 8px}.sp-btn-tile.sp-big2 b{font-size:20px}.sp-btn-tile.sp-big2 strong{font-size:16px}
 .sp-big2 small{font-size:12px;line-height:1.3}.sp-link{padding:14px 12px;font:600 16px Fredoka,Arial,sans-serif;color:#42166b;margin-top:14px}
 .sp-pur strong+small{font:700 20px Fredoka,Arial,sans-serif;color:#3a1263;line-height:1.2}
+
+.sp-sep2{margin-top:16px}
+.sp-et{position:relative;padding:16px 6px 12px}.sp-et .sp-q{margin-top:6px}
+.sp-x{position:absolute;top:-6px;left:-3px;width:26px;height:26px;border-radius:13px;border:2px solid #fff;background:#d4562f;color:#fff;font:700 14px/22px Fredoka,Arial,sans-serif;padding:0;cursor:pointer;z-index:2}
+.sp-new{border-color:#3b8a2a}.sp-badge.sp-added{background:#3b8a2a;padding:0 8px;right:-3px;top:-6px}
+.sp-dash{border:2px dashed #b184d6;background:linear-gradient(145deg,#fff,#efe6fb);cursor:pointer;font:inherit}.sp-dash b{font:700 34px/1 Fredoka,Arial,sans-serif;color:#7a2a9a}.sp-dash strong{font-size:14px}
