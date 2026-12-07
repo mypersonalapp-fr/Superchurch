@@ -1,6 +1,6 @@
 // Service worker Superchurch : rend l'appli installable et garde l'écran de base si le réseau coupe.
 // Aucune donnée privée n'est mise en cache : seules les pages et ressources statiques du site le sont.
-const CACHE='superchurch-shell-v28';
+const CACHE='superchurch-shell-v29';
 const SHELL=['auth.html','espace.html','css/style.css','css/auth.css','css/admin.css','css/mono.css','assets/logo.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

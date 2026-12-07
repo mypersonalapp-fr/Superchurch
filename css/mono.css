@@ -258,3 +258,11 @@ html.in-view p.private{display:none!important}
 .tm-resp{background:#ffe3d6}.tm-static{cursor:default}
 .tm-sub{margin:14px 0 8px;text-align:center;font-weight:800;color:#63379a}
 .tm-back{margin:0 0 10px}#teamGroups h3{text-align:center;margin:0 0 10px}
+
+.rr{margin:6px 0 4px}.rr-toggle{font:inherit;font-size:12px;font-weight:800;color:#63379a;background:#f0e2ff;border:2px solid #fff;border-radius:14px;box-shadow:0 2px 0 #cbb0e9;min-height:30px;padding:0 12px;cursor:pointer}
+.rr-panel{margin-top:8px}.rr-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rr-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;padding:4px;font:inherit;color:#3A1C5E;border:2px solid #fff;border-radius:16px;box-shadow:0 2px 0 #cbb0e9;cursor:pointer}
+.rr-tile b{font-size:13px}.rr-tile small{font-size:11px;color:#63379a}.rr-tile.lu{background:#f0e2ff}.rr-tile.pas{background:#ffe3d6}.rr-tile.on{border-color:#63379a}
+.rr-g{margin:10px 0 4px;text-align:center;font-size:12px;font-weight:800;color:#63379a}.rr-empty{text-align:center;font-size:12px}
+.rr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.rr-name{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:38px;padding:3px 4px;border:2px solid #fff;border-radius:14px;box-shadow:0 2px 0 #cbb0e9;text-align:center;overflow-wrap:anywhere}
+.rr-name b{font-size:12px}.rr-name small{font-size:10px;color:#63379a}.rr-name.lu{background:#f0e2ff}.rr-name.pas{background:#ffe3d6}
