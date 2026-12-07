@@ -11,16 +11,51 @@ export function initPosts({API,KEY,getToken,group,canWrite,privileged}){
   const raw=await r.text();let d=null;try{d=raw?JSON.parse(raw):null}catch{}
   if(!r.ok)throw Error(d?.message||'Erreur '+r.status);return d;
  }
+const cap=t=>String(t||'').toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const hhmm=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function receipt(id){
+ const box=node('div',null,'rr');
+ const tog=node('button','👁 Accusé de lecture ▾','rr-toggle');tog.type='button';
+ const panel=node('div',null,'rr-panel');panel.hidden=true;
+ let rows=null;
+ const draw=(which)=>{
+  panel.replaceChildren();
+  const read=rows.filter(x=>x.read_at),unread=rows.filter(x=>!x.read_at);
+  const top=node('div',null,'rr-top');
+  for(const [k,label,list] of [['lu','Ont lu',read],['pas','Pas encore lu',unread]]){
+   const b=node('button',null,'rr-tile '+k+(which===k?' on':''));b.type='button';b.append(node('b',label),node('small',list.length+' personne'+(list.length>1?'s':'')));
+   b.onclick=()=>draw(which===k?null:k);top.append(b);
+  }
+  panel.append(top);
+  if(which){
+   const list=which==='lu'?read:unread,by={};
+   for(const x of list)(by[x.group_code]??=[]).push(x);
+   if(!list.length)panel.append(node('p','Personne pour le moment.','rr-empty'));
+   for(const g of Object.keys(by)){
+    panel.append(node('p',gname(g)+' · '+by[g].length,'rr-g'));
+    const grid=node('div',null,'rr-grid');
+    for(const x of by[g]){const t=node('div',null,'rr-name '+which);t.append(node('b',cap(x.first_name)+(x.last_name?' '+cap(x.last_name).charAt(0)+'.':'')));if(x.read_at)t.append(node('small',hhmm(x.read_at)));grid.append(t)}
+    panel.append(grid);
+   }
+  }
+ };
+ const setLabel=()=>{const n=rows.filter(x=>x.read_at).length;tog.textContent='👁 Lu par '+n+' sur '+rows.length+(panel.hidden?' ▾':' ▴')};
+ call('/rest/v1/rpc/post_read_status','POST',{p_id:id}).then(d=>{rows=d||[];setLabel()}).catch(()=>{tog.hidden=true});
+ tog.onclick=()=>{if(!rows)return;panel.hidden=!panel.hidden;if(!panel.hidden)draw(null);setLabel()};
+ box.append(tog,panel);return box;
+}
  async function list(kind,box){
   box.replaceChildren(node('p','Chargement…'));
   try{
    const rows=await call('/rest/v1/posts?select=id,title,body,meeting_date,audience,group_code,author_id,author_name,created_at&kind=eq.'+kind+'&order=created_at.desc&limit=30');
+   if(rows.length)call('/rest/v1/rpc/mark_posts_read','POST',{p_ids:rows.map(r=>r.id)}).catch(()=>{});
    box.replaceChildren(...(rows.length?rows.map(r=>{
     const c=node('article',null,'post');c.append(node('h3',r.title));
     const meta=[r.author_name,fdate(r.created_at)];if(kind==='minutes'&&r.meeting_date)meta.unshift('Réunion du '+fdate(r.meeting_date));
     c.append(node('small',meta.join(' · ')));
     if(kind==='message')c.append(node('span',r.audience==='all'?'Tout le monde':gname(r.group_code),'pill2'));
     const pb=node('p',r.body);c.append(pb);
+    if(privileged||r.author_id===document.body.dataset.memberId)c.append(receipt(r.id));
     if(privileged||r.author_id===document.body.dataset.memberId){
      const bar=node('div',null,'post-actions');
      const ed=node('button','✏️ Modifier','admin-secondary');ed.type='button';
