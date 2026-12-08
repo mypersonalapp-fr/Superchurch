@@ -110,10 +110,11 @@ export function initAdmin({API,KEY,getToken}){
    field('first_name','Prénom','text',nice(m.first_name)),field('last_name','Nom','text',nice(m.last_name)),
    field('phone','Téléphone','tel',m.phone),field('email','E-mail','email',m.email),
    field('group_code','Groupe',null,m.group_code,ALL_GROUPS),field('role','Fonction',null,m.role,ROLES),genderField(f,m.gender));
-  f.first_name.required=true;f.email.disabled=!!m.linked;f.group_code.disabled=protectedRole;f.role.disabled=protectedRole;
+  f.first_name.required=true;const mailOk=!m.linked||m.account_status==='Activation en attente';f.email.disabled=!mailOk;f.group_code.disabled=protectedRole;f.role.disabled=protectedRole;
   const act=h('input',{type:'checkbox'});act.checked=!!m.active;act.disabled=m.is_admin||m.role==='Administrateur';
   form.append(h('label',{class:'ad-check'},act,' Fiche active'));
-  if(m.linked)form.append(h('p',{class:'ad-hint'},'L’adresse de connexion ne se change pas ici (compte déjà créé).'));
+  if(m.linked&&mailOk)form.append(h('p',{class:'ad-hint'},'Tu peux changer l’adresse tant que le compte n’est pas activé. Pense ensuite à relancer l’invitation.'));
+  if(m.linked&&!mailOk)form.append(h('p',{class:'ad-hint'},'L’adresse de connexion ne se change plus ici (compte déjà activé).'));
   if(protectedRole)form.append(h('p',{class:'ad-hint'},'Affectation protégée (direction ou administration).'));
   const out=h('p',{class:'ad-msg',role:'status'});const save=h('button',{type:'submit',class:'ad-btn primary'},'Enregistrer la fiche');
   form.append(save,out);
@@ -123,7 +124,15 @@ export function initAdmin({API,KEY,getToken}){
    if(!act.disabled&&act.checked!==m.active)changes.active=act.checked;
    if(!Object.keys(changes).length){out.textContent='Aucun changement à enregistrer.';return}
    save.disabled=true;out.textContent='Enregistrement…';
-   try{await call('/rest/v1/rpc/admin_edit_member','POST',{target_id:m.id,changes});await load();go('fiche',m.id,'✓ Fiche enregistrée.')}
+   try{
+    if(m.linked&&changes.email!==undefined){
+     const r=await fetch(API+'/functions/v1/invite-member',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:JSON.stringify({member_id:m.id,action:'change_email',email:changes.email})});
+     const res=await r.json().catch(()=>({}));
+     if(!r.ok)throw Error(res.message||'Adresse non modifiée');
+     delete changes.email;
+    }
+    if(Object.keys(changes).length)await call('/rest/v1/rpc/admin_edit_member','POST',{target_id:m.id,changes});
+    await load();go('fiche',m.id,'✓ Fiche enregistrée.')}
    catch(err){out.textContent='Non enregistré : '+err.message}finally{save.disabled=false}
   };
   r.append(h('details',{class:'ad-edit',open:true},h('summary',{},'✎ Modifier la fiche'),form));
