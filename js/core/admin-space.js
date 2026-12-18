@@ -19,6 +19,22 @@ const reason=m=>({'Activation en attente':'Invitation envoyée','Non invité':'N
 function badge(m){const on=isActive(m);return h('span',{class:'ad-badge '+(on?'on':'off')},on?'● Actif':'● Inactif')}
 function avatar(m){const [,,c]=groupInfo(m.group_code);const a=h('span',{class:'ad-avatar',style:'background:'+c},initials(m));return a}
 
+export function renderContactReport(r,{API,KEY,getToken}){
+ r.replaceChildren(h('p',{class:'ad-count'},'Chargement…'));
+ const req=()=>fetch(API+'/rest/v1/rpc/contact_report',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'}).then(x=>{if(!x.ok)throw Error('Accès indisponible');return x.json()});
+ req().then(data=>{
+ r.replaceChildren();let filter='all';
+ const sel=h('select',{class:'ad-input'},h('option',{value:'all'},'Tous les groupes'),[...new Set(data.map(m=>m.group_code).filter(Boolean))].map(g=>h('option',{value:g},groupInfo(g)[1])));
+ const counts=h('div',{class:'ad-counters',style:'grid-template-columns:repeat(3,1fr)'}),list=h('div',{class:'ad-list'}),msg=h('p',{class:'ad-count',role:'status'}),chips=h('div',{class:'ad-chips'});
+ const has=m=>!!String(m.email||'').trim(),base=()=>data.filter(m=>sel.value==='all'||m.group_code===sel.value),rows=()=>base().filter(m=>filter==='all'||(filter==='valid'?has(m):!has(m)));
+ function paint(){let b=base();counts.replaceChildren(...[['Membres',b.length],['Renseignés',b.filter(has).length],['Manquants',b.filter(m=>!has(m)).length]].map(([l,n])=>h('div',{class:'ad-counter'},h('small',{},l),h('strong',{},String(n)))));list.replaceChildren(...rows().map(m=>h('div',{class:'ad-row'},avatar(m),h('span',{class:'ad-main'},h('strong',{},fullName(m)),h('small',{},groupInfo(m.group_code)[1]),h('small',{style:'overflow-wrap:anywhere'},m.email||'E-mail manquant')),h('span',{class:'ad-badge '+(has(m)?'on':'off')},has(m)?'✓':'!'))));if(!list.children.length)list.append(h('p',{class:'ad-empty'},'Aucun membre')); }
+ for(const [v,t] of [['all','Tous'],['valid','Avec e-mail'],['missing','Sans e-mail']])chips.append(h('button',{type:'button',class:'ad-chip '+(v==='all'?'sel':''),onclick:e=>{filter=v;for(const c of chips.children)c.classList.toggle('sel',c===e.currentTarget);paint()}},t));
+ sel.onchange=paint;
+ const csv=()=>{const cell=v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'export function initAdmin").replace(/"/g,'""')+'"';const body='\ufeffNom;Prénom;Groupe;E-mail\r\n'+rows().map(m=>[m.last_name,m.first_name,m.group_code,m.email].map(cell).join(';')).join('\r\n');const u=URL.createObjectURL(new Blob([body],{type:'text/csv;charset=utf-8'}));const a=h('a',{href:u,download:'superchurch-contacts.csv'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ r.append(h('section',{class:'ad-card'},h('h3',{},'✉️ Adresses e-mail'),h('p',{class:'ad-hint'},'Rapport confidentiel · Administrateur et Afie')),counts,h('section',{class:'ad-card'},h('h3',{},'Filtres du rapport'),sel,chips),h('section',{class:'ad-card'},h('h3',{},'Exporter le rapport'),h('button',{class:'ad-btn primary',onclick:csv},'📊 Exporter CSV / Excel'),h('button',{class:'ad-btn',onclick:async()=>{try{await navigator.clipboard.writeText([...new Set(rows().filter(has).map(m=>m.email.trim()))].join('; '));msg.textContent='Adresses copiées.'}catch{msg.textContent='Copie indisponible.'}}},'📋 Copier les adresses e-mail'),h('button',{class:'ad-btn',onclick:()=>window.print()},'📄 Imprimer / PDF'),msg),list);paint();
+ }).catch(()=>r.replaceChildren(h('p',{class:'ad-empty'},'Rapport indisponible ou accès non autorisé.')));
+}
+
 export function initAdmin({API,KEY,getToken}){
  let dir=[],view='home',param=null,filters={q:'',group:'all',status:'all',shown:12},openGroup=null,flash='';
  async function call(path,method='GET',body){
@@ -29,14 +45,14 @@ export function initAdmin({API,KEY,getToken}){
  }
  async function load(){dir=await call('/rest/v1/rpc/admin_member_list','POST',{})}
  const root=()=>$('adView');
- const titles={home:'Administration',members:'Membres',fiche:'Fiche membre',add:'Ajouter un membre',annuaire:'Annuaire',leaders:'Responsables',stats:'Statistiques',supplies:'Matériel'};
+ const titles={home:'Administration',members:'Membres',fiche:'Fiche membre',add:'Ajouter un membre',annuaire:'Annuaire',leaders:'Responsables',stats:'Statistiques',reports:'Rapports',supplies:'Matériel'};
  function go(v,p=null,msg=''){view=v;param=p;flash=msg;render();window.scrollTo(0,0)}
  function render(){
   $('adTitle').textContent=titles[view]||'Administration';
   $('adBack').hidden=view==='home';
   $('adStatus').textContent=flash;$('adStatus').hidden=!flash;
   const r=root();r.replaceChildren();
-  ({home:renderHome,members:renderMembers,fiche:renderFiche,add:renderAdd,annuaire:renderAnnuaire,leaders:renderLeaders,stats:renderStats,supplies:renderSupplies}[view]||renderHome)(r);
+  ({home:renderHome,members:renderMembers,fiche:renderFiche,add:renderAdd,annuaire:renderAnnuaire,leaders:renderLeaders,stats:renderStats,reports:r=>renderContactReport(r,{API,KEY,getToken}),supplies:renderSupplies}[view]||renderHome)(r);
  }
  $('adBack').onclick=()=>go(view==='fiche'?'members':'home');
 
@@ -45,7 +61,7 @@ export function initAdmin({API,KEY,getToken}){
   const pending=dir.filter(m=>m.account_status==='Activation en attente').length;
   const counters=[['👥','Membres',dir.length,()=>go('members')],['✉️','En attente',pending,()=>{filters={q:'',group:'all',status:'pending',shown:12};go('members')}],['▱','Groupes',new Set(dir.filter(m=>m.active&&GROUPS.some(g=>g[0]===m.group_code&&g[0]!=='Superchurch')).map(m=>m.group_code)).size,()=>go('annuaire')],['⛨','Responsables',dir.filter(m=>m.active&&m.role==='Responsable').length,()=>go('leaders')]];
   r.append(h('div',{class:'ad-counters'},counters.map(([i,l,n,f])=>h('button',{type:'button',class:'ad-counter',onclick:f},h('span',{class:'ad-ico'},i),h('small',{},l),h('strong',{},String(n))))));
-  const tiles=[['👥','Membres','Fiches, modifier, inviter','members','t1'],['➕','Ajouter','Nouveau membre','add','t2'],['📖','Annuaire','Par groupe','annuaire','t3'],['⛨','Responsables','Rôles importants','leaders','t4'],['📊','Statistiques','Comptes et groupes','stats','t5']];
+  const tiles=[['👥','Membres','Fiches, modifier, inviter','members','t1'],['➕','Ajouter','Nouveau membre','add','t2'],['📖','Annuaire','Par groupe','annuaire','t3'],['⛨','Responsables','Rôles importants','leaders','t4'],['📊','Statistiques','Comptes et groupes','stats','t5'],['📑','Rapports','Contacts · E-mails · Exports','reports','t6']];
   const grid=h('div',{class:'ad-tiles'},tiles.map(([i,t,s,v,c])=>h('button',{type:'button',class:'ad-tile '+c,onclick:()=>{if(v==='members')filters={q:'',group:'all',status:'all',shown:12};go(v)}},h('span',{class:'ad-ico'},i),h('strong',{},t),h('small',{},s),h('span',{class:'ad-chev'},'›'))));
   grid.append(h('a',{class:'ad-tile t6',href:'planning-atelier.html'},h('span',{class:'ad-ico'},'📅'),h('strong',{},'Planning Studio'),h('small',{},'Importer · Créer · Publier'),h('span',{class:'ad-chev'},'›')));
   grid.append(h('button',{type:'button',class:'ad-tile t2',onclick:()=>go('supplies')},h('span',{class:'ad-ico'},'🛍️'),h('strong',{},'Matériel'),h('small',{},'Demandes, achats, dépenses'),h('span',{class:'ad-chev'},'›')));
