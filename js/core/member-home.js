@@ -1,6 +1,6 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js';
-import {initAdmin} from './admin-space.js';
+import {initAdmin,renderContactReport} from './admin-space.js';
 import './mono-nav.js';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
@@ -98,6 +98,7 @@ document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,mem
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
  $('statsTile').addEventListener('click',()=>attachSupplyStats($('statsRoot'),sctx));
+ try{const allowed=await request('/rest/v1/rpc/contact_report_allowed','POST',{},token);if(allowed===true){$('reportsTile').hidden=false;$('reportsTile').onclick=()=>renderContactReport($('reportsRoot'),{API,KEY,getToken:()=>token})}}catch{}
  supplyBadge(sctx).then(n=>{const t=$('suppliesTile');t.querySelector('.dot-new')?.remove();if(n>0)t.append(Object.assign(document.createElement('span'),{className:'dot-new',textContent:String(n)}))}).catch(()=>{})}
 $('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getItem('sc.mode'+E.NS)}catch{}if(sm==='admin'||sm==='member')chooseMode(sm);else $('modeChooser').hidden=false;}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});
