@@ -95,7 +95,7 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  if(r<0||!nextPeople.some(m=>m.id===a.member_id))throw Error('Une fiche du brouillon est inactive ou introuvable.');
  const k=key(a.service_date,p,r);
  if(parts.length>1)nextMerges[k]=parts.length;
- (nextTeams[k]??=[]).push({id:a.member_id,teacher:a.teacher,counter:!!a.counter,training:false});nextDates.push(a.service_date);
+ (nextTeams[k]??=[]).push({id:a.member_id,teacher:a.teacher,counter:!!a.counter,training:nextPeople.find(m=>m.id===a.member_id)?.role==='Formation'});nextDates.push(a.service_date);
  }
  people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=true;month=d.month_start.slice(0,7);day='';$('month').value=month;currentDraftId=d.id;archiveFile=null;$('verse').textContent='';$('importPanel').hidden=true;render();savedClean=true;$('state').textContent='Brouillon serveur';$('feedback').textContent='Brouillon chargé. Enregistrer crée une nouvelle version ; aucune publication.';
  }
@@ -120,8 +120,8 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  const m=person(x.id); if(!m)throw Error('Membre introuvable.');
  let matches=serverDirectory.filter(v=>v.id===m.id);if(!matches.length)matches=serverDirectory.filter(v=>normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last));if(matches.length>1)matches=matches.filter(v=>v.group_code===m.group&&v.role===m.role);
  if(matches.length!==1)throw Error('Fiche absente ou ambiguë : '+m.name+' '+(m.last||''));
- if(x.training)throw Error('Les affectations Formation nécessitent une règle serveur dédiée.');
- assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!!x.teacher,counter:!!x.counter});
+ if(x.training&&matches[0].role!=='Formation')throw Error('Vérifier le statut Formation de '+m.name);
+ assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!x.training&&!!x.teacher,counter:!x.training&&!!x.counter});
  }
  }
  if(!assignments.length)throw Error('Aucune affectation à enregistrer.');
