@@ -106,18 +106,18 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  if(!imported&&!real)throw Error('Connecte-toi depuis Mon espace pour enregistrer.');
  if(conflicts().length||ruleConflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie les cellules, les doublons et la règle de service (pas matin + après-midi, ni deux dimanches de suite).');
  await connectPlanning();
- let assignments=[];
+ let assignments=[], pendingMembers=[];
  for(const [k,a] of Object.entries(teams)){
  const [date,p,r]=k.split('|');const section=labels.slice(+r,+r+span(date,+p,+r)).join('/');
  for(const x of a){
  const m=person(x.id); if(!m)throw Error('Membre introuvable.');
  let matches=serverDirectory.filter(v=>v.id===m.id);if(!matches.length)matches=serverDirectory.filter(v=>normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last));if(matches.length>1)matches=matches.filter(v=>v.group_code===m.group&&v.role===m.role);
- if(matches.length!==1)throw Error('Fiche absente ou ambiguë : '+m.name+' '+(m.last||''));
- if(x.training)throw Error('Les affectations Formation nécessitent une règle serveur dédiée.');
+ if(matches.length!==1||x.training){pendingMembers.push(m.name+' '+(m.last||'')+' — '+date+(x.training?' (formation)':' (fiche absente ou ambiguë)'));continue;}
  assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!!x.teacher,counter:!!x.counter});
  }
  }
- if(!assignments.length)throw Error('Aucune affectation à enregistrer.');
+ if(!assignments.length)throw Error('Aucune affectation reconnue à enregistrer.');
+ if(pendingMembers.length&&!confirm('Ces affectations restent à traiter et ne seront pas publiées :\n'+pendingMembers.join('\n')+'\n\nEnregistrer les autres affectations ?'))return;
  const saved=await api('/rest/v1/planning_imports',{month_start:month+'-01',assignments},'POST',{Prefer:'return=representation'});
  currentDraftId=saved?.[0]?.id||null;savedClean=!!currentDraftId;
  let archived='';
@@ -130,7 +130,7 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
    archived=' Fichier Excel gardé en sauvegarde privée (supprimé à la publication, 30 jours maximum).';archiveFile=null;
   }catch{archived=' Le fichier Excel n’a pas pu être mis en sauvegarde ; le brouillon est bien enregistré.'}
  }
- $('state').textContent='Brouillon serveur';$('feedback').textContent=assignments.length+' affectation(s) enregistrée(s). Pas encore publié.'+archived;
+ $('state').textContent='Brouillon serveur';$('feedback').textContent=assignments.length+' affectation(s) enregistrée(s). Pas encore publié.'+archived+(pendingMembers.length?' À traiter : '+pendingMembers.join(' ; '):'');
  }
  $('save').onclick=()=>{if((imported||real)){$('save').disabled=true;saveReal().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{$('save').disabled=false});return}try{localStorage.setItem(window.SC_ENV?.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2',JSON.stringify({month,teams,extra,people,raw,merges,imported}));$('feedback').textContent='Brouillon fictif enregistré sur cet appareil.'}catch{$('feedback').textContent='Stockage local indisponible.'}};
  $('publish').onclick=()=>{if($('publish').disabled)return;if((imported||real)){publishReal();return}notifs=Object.entries(teams).flatMap(([k,a])=>a.filter(x=>x.teacher).map(x=>person(x.id)?.name+' — Enseignement '+fmt(k.split('|')[0])+' · '+labels[+k.split('|')[2]]+' · '+(+k.split('|')[1]?'Après-midi':'Matin')));$('state').textContent='Publié (simulation)';$('feedback').textContent=notifs.length+' notification(s) simulée(s). Aucune publication réelle.'};
