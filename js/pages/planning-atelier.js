@@ -2,14 +2,14 @@
 (()=>{'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels=['BABIES','SK1','SK2','CHAMPIONS','TOPTEENS'],groups=['BBZ','SK1','SK2/CK','SK2/CK','TTF/TTG'],icons=['🧸','🚀','⭐','🏆','🎯'],colors=['#ffe59c','#cce5ff','#d9efbf','#d9efbf','#f8cfe4'];
 const demo=[['Esther','Lina','Noé'],['Julie','Sarah','Eva'],['Paul','Anna','Luc'],['Rose','Élie','Simon']].flatMap((a,i)=>a.map((name,j)=>({id:'demo-'+i+'-'+j,name,group:['BBZ','SK1','SK2/CK','TTF/TTG'][i],role:['Responsable','Moniteur','Aide'][j]})));
-let serverDirectory=[],accessToken=null,absences=[]; let people=demo,teams={},raw={},merges={},extra=[],imported=false,month=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,7),day='',monthly=matchMedia('(min-width:700px) and (orientation:landscape)').matches,period=0,real=false,teachPick=null,cntPick=null,active=null,notifs=[],pending=null,candidateFile=null,archiveFile=null,currentDraftId=null,savedClean=false,userId=null;
+let draftBatch=[];let serverDirectory=[],accessToken=null,absences=[]; let people=demo,teams={},raw={},merges={},extra=[],imported=false,month=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,7),day='',monthly=matchMedia('(min-width:700px) and (orientation:landscape)').matches,period=0,real=false,teachPick=null,cntPick=null,active=null,notifs=[],pending=null,candidateFile=null,archiveFile=null,currentDraftId=null,savedClean=false,userId=null;
 const person=id=>people.find(p=>p.id===id),key=(d,p,r)=>d+'|'+p+'|'+r,fmt=d=>d.slice(8)+'/'+d.slice(5,7),team=k=>teams[k]||[];
 function dates(){let [y,m]=month.split('-').map(Number),a=[];for(let i=1;i<=new Date(y,m,0).getDate();i++)if(new Date(y,m-1,i).getDay()===0)a.push(month+'-'+String(i).padStart(2,'0'));return [...new Set([...a,...extra])].sort()}
 function span(d,p,r){if(imported){for(let j=0;j<r;j++)if(j+(merges[key(d,p,j)]||1)>r)return 0;return merges[key(d,p,r)]||1}if(!p)return 1;return r===0||r===2?2:r===1||r===3?0:1}
 function conflicts(){let seen=new Set(),out=[];for(const [k,a] of Object.entries(teams)){let d=k.split('|')[0];for(let x of a){let id=d+'|'+x.id;if(seen.has(id))out.push({d,id:x.id});seen.add(id)}}return out}
 const absentOn=(id,d)=>absences.find(a=>a.member_id===id&&d>=a.date_from&&d<=a.date_to);
 function absentConflicts(){let out=[];for(const [k,a] of Object.entries(teams)){let d=k.split('|')[0];for(let x of a){let ab=absentOn(x.id,d);if(ab)out.push({d,id:x.id,bad:ab.status==='unjustified'})}}return out}
-function dirty(){savedClean=false;$('state').textContent='Brouillon';$('feedback').textContent=''}
+function dirty(){draftBatch=[];savedClean=false;$('state').textContent='Brouillon';$('feedback').textContent=''}
 const DAY=86400000,dn=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)),MOIS=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const exempt=id=>{const m=person(id);return !m||m.role==='Responsable'};
 const near=(x,y)=>(x.d===y.d&&x.p!==y.p)||Math.abs(dn(x.d)-dn(y.d))===7*DAY;
@@ -96,7 +96,7 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  if(parts.length>1)nextMerges[k]=parts.length;
  (nextTeams[k]??=[]).push({id:a.member_id,teacher:a.teacher,counter:!!a.counter,training:false});nextDates.push(a.service_date);
  }
- people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=true;month=d.month_start.slice(0,7);day='';$('month').value=month;currentDraftId=d.id;archiveFile=null;$('verse').textContent='';$('importPanel').hidden=true;render();savedClean=true;$('state').textContent='Brouillon serveur';$('feedback').textContent='Brouillon chargé. Enregistrer crée une nouvelle version ; aucune publication.';
+ people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=true;month=d.month_start.slice(0,7);day='';$('month').value=month;currentDraftId=d.id;draftBatch=[];archiveFile=null;$('verse').textContent='';$('importPanel').hidden=true;render();savedClean=true;$('state').textContent='Brouillon serveur';$('feedback').textContent='Brouillon chargé. Enregistrer crée une nouvelle version ; aucune publication.';
  }
  function draftAction(button,fn){button.disabled=true;fn().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{button.disabled=button.id==='openDraft'&&!$('savedDrafts').value})}
  $('listDrafts').onclick=()=>draftAction($('listDrafts'),listDrafts);
@@ -106,7 +106,7 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  if(!imported&&!real)throw Error('Connecte-toi depuis Mon espace pour enregistrer.');
  if(conflicts().length||ruleConflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie les cellules, les doublons et la règle de service (pas matin + après-midi, ni deux dimanches de suite).');
  await connectPlanning();
- let assignments=[], pendingMembers=[];
+ let assignments=[], pendingMembers=Object.entries(raw).flatMap(([k,v])=>(v.unmatched||[]).map(n=>n+' — '+k.split('|')[0]+' (non reconnu)'));
  for(const [k,a] of Object.entries(teams)){
  const [date,p,r]=k.split('|');const section=labels.slice(+r,+r+span(date,+p,+r)).join('/');
  for(const x of a){
@@ -118,8 +118,9 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  }
  if(!assignments.length)throw Error('Aucune affectation reconnue à enregistrer.');
  if(pendingMembers.length&&!confirm('Ces affectations restent à traiter et ne seront pas publiées :\n'+pendingMembers.join('\n')+'\n\nEnregistrer les autres affectations ?'))return;
- const saved=await api('/rest/v1/planning_imports',{month_start:month+'-01',assignments},'POST',{Prefer:'return=representation'});
- currentDraftId=saved?.[0]?.id||null;savedClean=!!currentDraftId;
+ const batches=new Map();for(const a of assignments){const m=a.service_date.slice(0,7);if(!batches.has(m))batches.set(m,[]);batches.get(m).push(a)}
+ const ids=[];for(const [m,items] of batches){const saved=await api('/rest/v1/planning_imports',{month_start:m+'-01',assignments:items},'POST',{Prefer:'return=representation'});if(!saved?.[0]?.id)throw Error('Brouillon non confirmé pour '+m);ids.push({id:saved[0].id,month:m,count:items.length})}
+ currentDraftId=ids[0].id;draftBatch=ids;savedClean=true;
  let archived='';
  if(archiveFile&&currentDraftId&&userId){
   try{
@@ -141,11 +142,12 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
   if(!currentDraftId||!savedClean)throw Error('Enregistre d’abord le brouillon, puis publie.');
   if(!confirm(SC_ENV.IS_TEST?'Publier dans la base TEST uniquement ?':'Publier ce planning ? Chaque moniteur sera notifié et le verra dans son calendrier.'))return;
   await connectPlanning();
-  const already=await api('/rest/v1/rpc/planning_month',{p_month:month+'-01'});
-  let replace=false;
-  if(already.length){if(!confirm('Un planning est déjà publié pour ce mois. Le remplacer par celui-ci ?'))throw Error('Publication annulée.');replace=true}
-  const out=await api('/rest/v1/rpc/publish_planning',{p_import:currentDraftId,p_replace:replace});if($('verseText').value.trim()){try{await saveVerse()}catch{}}
-  $('state').textContent='Publié';$('feedback').textContent=out.services+' affectation(s) publiée(s)'+(SC_ENV.IS_TEST?' en base test':'')+', '+out.notifications+' notification(s) envoyée(s). Le fichier Excel de sauvegarde est supprimé.';
+  const batch=draftBatch.length?draftBatch:[{id:currentDraftId,month}];const plans=[];
+  for(const item of batch){const already=await api('/rest/v1/rpc/planning_month',{p_month:item.month+'-01'});if(already.length&&!confirm('Remplacer le planning publié de '+item.month+' ?'))return;plans.push({...item,replace:!!already.length})}
+  let total=0,notifications=0;const report=[];
+  for(const item of plans){const out=await api('/rest/v1/rpc/publish_planning',{p_import:item.id,p_replace:item.replace});const rows=await api('/rest/v1/rpc/planning_month',{p_month:item.month+'-01'});if(!Array.isArray(rows)||rows.length!==Number(out.services)||(item.count!=null&&rows.length!==item.count))throw Error('Publication à vérifier pour '+item.month+' : '+(rows?.length??0)+' affectations visibles. Mois déjà traités : '+report.join(', '));total+=rows.length;notifications+=Number(out.notifications)||0;report.push(item.month+' : '+rows.length)}
+  if($('verseText').value.trim()){try{await saveVerse()}catch{}}
+  $('state').textContent='Publié';$('feedback').textContent=total+' affectation(s) vérifiée(s) : '+report.join(' ; ')+' · '+notifications+' notification(s).';
  }catch(e){$('feedback').textContent=e.message}
  finally{b.disabled=false}
  }
