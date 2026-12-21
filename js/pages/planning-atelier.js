@@ -118,7 +118,7 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  await connectPlanning();
  let assignments=[];
  for(const [k,a] of Object.entries(teams)){
- const [date,p,r]=k.split('|');const section=+r===5?'TOPTEENS GARÇONS':+r===4&&!+p&&(!imported||Object.keys(teams).some(k=>k.endsWith('|5')))?'TOPTEENS FILLES':labels.slice(+r,+r+span(date,+p,+r)).join('/');if(section.startsWith('TOPTEENS ')&&!SC_ENV.IS_TEST)throw Error('Sections Topteens disponibles en base test uniquement.');
+ const [date,p,r]=k.split('|');const section=+r===5?'TOPTEENS GARÇONS':+r===4&&!+p&&(!imported||Object.keys(teams).some(k=>k.endsWith('|5')))?'TOPTEENS FILLES':labels.slice(+r,+r+span(date,+p,+r)).join('/');
  for(const x of a){
  const m=person(x.id); if(!m)throw Error('Membre introuvable.');
  let matches=serverDirectory.filter(v=>v.id===m.id);if(!matches.length)matches=serverDirectory.filter(v=>normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last));if(matches.length>1)matches=matches.filter(v=>v.group_code===m.group&&v.role===m.role);
