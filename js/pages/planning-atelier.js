@@ -76,10 +76,10 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  }
  async function listDrafts(){
  await connectPlanning();
- const rows=await api('/rest/v1/planning_imports?select=id,month_start,created_at&order=created_at.desc&limit=100',null,'GET');
+ const rows=await api('/rest/v1/planning_imports?select=id,month_start,created_at&status=eq.draft&order=created_at.desc&limit=100',null,'GET');
  const select=$('savedDrafts');select.replaceChildren();
  for(const row of rows){const o=document.createElement('option');o.value=row.id;o.textContent=row.month_start.slice(0,7)+' · '+new Date(row.created_at).toLocaleString('fr-FR');select.append(o)}
- $('openDraft').disabled=!rows.length;
+ $('openDraft').disabled=!rows.length; $('deleteDraft').disabled=!rows.length;
  $('feedback').textContent=rows.length?rows.length+' brouillon(s) disponible(s).':'Aucun brouillon serveur enregistré.';
  }
  async function openDraft(){
@@ -101,6 +101,12 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  function draftAction(button,fn){button.disabled=true;fn().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{button.disabled=button.id==='openDraft'&&!$('savedDrafts').value})}
  $('listDrafts').onclick=()=>draftAction($('listDrafts'),listDrafts);
  $('openDraft').onclick=()=>draftAction($('openDraft'),openDraft);
+ const deleteDraft=document.createElement('button');
+ deleteDraft.id='deleteDraft';deleteDraft.type='button';deleteDraft.textContent='Supprimer le brouillon sélectionné';deleteDraft.disabled=true;
+ $('openDraft').after(deleteDraft);
+ $('savedDrafts').addEventListener('change',()=>{deleteDraft.disabled=!$('savedDrafts').value});
+ deleteDraft.onclick=async()=>{const id=$('savedDrafts').value;if(!id||!confirm('Supprimer définitivement ce brouillon enregistré ? Le planning publié ne sera pas modifié.'))return;deleteDraft.disabled=true;try{await connectPlanning();const deleted=await api('/rest/v1/planning_imports?id=eq.'+encodeURIComponent(id)+'&status=eq.draft',null,'DELETE',{Prefer:'return=representation'});if(!Array.isArray(deleted)||deleted.length!==1)throw Error('Aucun brouillon supprimé : vérifie tes autorisations.');if(currentDraftId===id){currentDraftId=null;savedClean=false;dirty()}await listDrafts();$('feedback').textContent='Brouillon supprimé. '+$('savedDrafts').options.length+' restant(s).'}catch(e){$('feedback').textContent=e.message}finally{deleteDraft.disabled=!$('savedDrafts').value}};
+
  const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
  async function saveReal(){
  if(!imported&&!real)throw Error('Connecte-toi depuis Mon espace pour enregistrer.');
