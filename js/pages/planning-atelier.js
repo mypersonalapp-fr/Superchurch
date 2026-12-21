@@ -149,9 +149,9 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  }catch(e){$('feedback').textContent=e.message}
  finally{b.disabled=false}
  }
- const manage=document.createElement('div');manage.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin:12px 0';
+ const manage=document.createElement('div');manage.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0';
  const resetBtn=document.createElement('button'),withdrawBtn=document.createElement('button');
- for(const b of [resetBtn,withdrawBtn]){b.type='button';b.className=$('save').className;manage.append(b)}
+ for(const b of [resetBtn,withdrawBtn]){b.type='button';b.className=$('save').className;b.style.cssText='width:100%;min-width:0;white-space:normal;overflow-wrap:normal;padding:10px 6px;font-size:clamp(12px,3.4vw,16px);line-height:1.25;min-height:48px';manage.append(b)}
  resetBtn.textContent='Vider le brouillon actuel';withdrawBtn.textContent='Retirer le planning publié';
  $('save').parentElement.after(manage);
  resetBtn.onclick=()=>{if(!confirm('Vider le brouillon affiché ? Le planning publié et les brouillons serveur restent inchangés.'))return;teams={};raw={};merges={};extra=[];imported=false;pending=null;candidateFile=null;archiveFile=null;currentDraftId=null;savedClean=false;day='';localStorage.removeItem(SC_ENV.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2');render();$('feedback').textContent='Brouillon vidé. Tu peux importer un nouveau fichier.'};
