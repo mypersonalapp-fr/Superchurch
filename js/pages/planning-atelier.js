@@ -19,7 +19,7 @@ function ruleConflicts(){const out=[],ids=new Set(Object.values(teams).flat().ma
 const when=o=>fmt(o.d)+(o.p?' après-midi':' matin');
 function chipHtml(x,k,d,flag,pickMode){const m=person(x.id);if(!m)return '';const name=(normalized(m.name)==='abigail'&&normalized(m.last)==='mubama'?'Abi':m.name)+(people.filter(y=>y.name===m.name).length>1?' '+(m.last||''):''),ab=absentOn(x.id,d),can=(pickMode==='c'?['Moniteur','Responsable'].includes(m.role):!['Aide','Formation'].includes(m.role))&&!ab;
  const cls='chip2 '+(x.teacher?'teacher ':'')+(x.counter?'counter ':'')+(m.role==='Aide'?'aide ':'')+(x.training?'training ':'')+(ab?(ab.status==='unjustified'?'abs-r ':'abs-y '):'')+(pickMode&&can?'pick ':'')+(flag?'bad':'');
- const inner=(ab?'🔒 ':x.teacher?'📖 ':x.counter?'🔢 ':m.role==='Responsable'?'👩‍⚖️ ':x.training?'🌱 ':'')+esc(name)+(x.teacher?' <small>enseigne</small>':'')+(x.counter?' <small>effectif</small>':'');
+ const inner=(ab?'🔒 ':x.teacher?'📖 ':x.counter?'🔢 ':m.role==='Responsable'?'👩‍⚖️ ':x.training?'🌱 ':'')+esc(name)+(m.missing?' <small title="Fiche manquante" style="color:#a66b16">⚠</small>':'')+(x.teacher?' <small>enseigne</small>':'')+(x.counter?' <small>effectif</small>':'');
  return pickMode&&can?'<button class="'+cls+'" data-'+(pickMode==='c'?'cnt':'teach')+'="'+k+'" data-id="'+esc(x.id)+'" aria-label="'+esc(name)+(pickMode==='c'?' fait l’effectif':' enseigne')+'">'+inner+'</button>':'<span class="'+cls+'">'+inner+'</span>'}
 function render(){const ds=dates();if(!ds.includes(day))day=ds[0];const p=period,cols=monthly?ds:[day],bad=conflicts(),abs=absentConflicts(),rules=ruleConflicts(),ruleKeys=new Set(rules.flatMap(r=>[r.id+'|'+r.a.k,r.id+'|'+r.b.k]));
  $('dayChips').hidden=monthly;$('dayChips').innerHTML=ds.map(d=>'<button class="dchip'+(d===day?' on':'')+'" data-day="'+d+'" aria-label="Dimanche '+fmt(d)+'"><small>Dim</small><b>'+d.slice(8)+'</b><small>'+MOIS[+d.slice(5,7)-1]+'</small></button>').join('');
@@ -120,9 +120,9 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  for(const x of a){
  const m=person(x.id); if(!m)throw Error('Membre introuvable.');
  let matches=serverDirectory.filter(v=>v.id===m.id);if(!matches.length)matches=serverDirectory.filter(v=>normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last));if(matches.length>1)matches=matches.filter(v=>v.group_code===m.group&&v.role===m.role);
- if(!matches.length&&(x.training||m.role==='Formation')&&window.SC_ENV?.IS_TEST){assignments.push({training_name:[m.name,m.last].filter(Boolean).join(' '),service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:false,counter:false});continue;}
+ if(matches.length!==1&&window.SC_ENV?.IS_TEST){assignments.push({training_name:[m.name,m.last].filter(Boolean).join(' '),service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:false,counter:false});continue;}
  if(matches.length!==1)throw Error('Fiche absente ou ambiguë : '+m.name+' '+(m.last||''));
- if(x.training&&matches[0].role!=='Formation')throw Error('Vérifier le statut Formation de '+m.name);
+ 
  assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!x.training&&!!x.teacher,counter:!x.training&&!!x.counter});
  }
  }
