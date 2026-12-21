@@ -7,7 +7,7 @@ let serverDirectory=[],accessToken=null,absences=[]; let people=demo,teams={},ra
 const displayName=m=>{const n=normalized(m.name+' '+(m.last||''));return ({'abigail mubama':'Abi','audrey gourtaud':'Drey','audrey brunoir':'Audrey B.','inedride guindoud':'Iné','keilyne ait-mouffok':'Kayline','theophile billard':'Théo'})[n]||m.name};
 const person=id=>people.find(p=>p.id===id),key=(d,p,r)=>d+'|'+p+'|'+r,fmt=d=>d.slice(8)+'/'+d.slice(5,7),team=k=>teams[k]||[];
 function dates(){let [y,m]=month.split('-').map(Number),a=[];for(let i=1;i<=new Date(y,m,0).getDate();i++)if(new Date(y,m-1,i).getDay()===0)a.push(month+'-'+String(i).padStart(2,'0'));return [...new Set([...a,...extra])].sort()}
-function span(d,p,r){if(r===5&&(p||imported))return 0;if(imported){for(let j=0;j<r;j++)if(j+(merges[key(d,p,j)]||1)>r)return 0;return merges[key(d,p,r)]||1}if(!p)return 1;return r===0||r===2?2:r===1||r===3?0:1}
+function span(d,p,r){if(r===5&&p)return 0;if(r===5&&imported&&!Object.keys(teams).some(k=>k.endsWith('|5')))return 0;if(imported){for(let j=0;j<r;j++)if(j+(merges[key(d,p,j)]||1)>r)return 0;return merges[key(d,p,r)]||1}if(!p)return 1;return r===0||r===2?2:r===1||r===3?0:1}
 function conflicts(){let seen=new Set(),out=[];for(const [k,a] of Object.entries(teams)){let d=k.split('|')[0];for(let x of a){let id=d+'|'+x.id;if(seen.has(id))out.push({d,id:x.id});seen.add(id)}}return out}
 const absentOn=(id,d)=>absences.find(a=>a.member_id===id&&d>=a.date_from&&d<=a.date_to);
 function absentConflicts(){let out=[];for(const [k,a] of Object.entries(teams)){let d=k.split('|')[0];for(let x of a){let ab=absentOn(x.id,d);if(ab)out.push({d,id:x.id,bad:ab.status==='unjustified'})}}return out}
@@ -94,7 +94,7 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  if(rows.length!==1)throw Error('Brouillon introuvable.');
  const d=rows[0], nextPeople=serverDirectory.map(v=>({id:v.id,name:v.first_name,last:v.last_name,group:v.group_code,role:v.role})), nextTeams={},nextMerges={},nextDates=[];
  for(const a of d.assignments){
- const parts=a.section.split('/'),r=labels.indexOf(parts[0]),p=a.slot==='afternoon'?1:0;
+ const parts=a.section.split('/'),r=parts[0]==='TOPTEENS FILLES'?4:labels.indexOf(parts[0]),p=a.slot==='afternoon'?1:0;
  if(r<0||!nextPeople.some(m=>m.id===a.member_id))throw Error('Une fiche du brouillon est inactive ou introuvable.');
  const k=key(a.service_date,p,r);
  if(parts.length>1)nextMerges[k]=parts.length;
@@ -118,7 +118,7 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  await connectPlanning();
  let assignments=[];
  for(const [k,a] of Object.entries(teams)){
- const [date,p,r]=k.split('|');const section=labels.slice(+r,+r+span(date,+p,+r)).join('/');if(+r===5||(+r===4&&!+p&&!imported))throw Error('Enregistrement Topteens séparés : adaptation serveur nécessaire avant publication.');
+ const [date,p,r]=k.split('|');const section=+r===5?'TOPTEENS GARÇONS':+r===4&&!+p&&!imported?'TOPTEENS FILLES':labels.slice(+r,+r+span(date,+p,+r)).join('/');if(section.startsWith('TOPTEENS ')&&!SC_ENV.IS_TEST)throw Error('Sections Topteens disponibles en base test uniquement.');
  for(const x of a){
  const m=person(x.id); if(!m)throw Error('Membre introuvable.');
  let matches=serverDirectory.filter(v=>v.id===m.id);if(!matches.length)matches=serverDirectory.filter(v=>normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last));if(matches.length>1)matches=matches.filter(v=>v.group_code===m.group&&v.role===m.role);
