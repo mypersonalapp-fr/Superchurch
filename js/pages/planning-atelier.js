@@ -101,7 +101,7 @@ function categories(){if(!active)return;placedPills();let [d,p,r]=active.split('
  function draftAction(button,fn){button.disabled=true;fn().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{button.disabled=button.id==='openDraft'&&!$('savedDrafts').value})}
  $('listDrafts').onclick=()=>draftAction($('listDrafts'),listDrafts);
  $('openDraft').onclick=()=>draftAction($('openDraft'),openDraft);
- const normalized=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ');
+ const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
  async function saveReal(){
  if(!imported&&!real)throw Error('Connecte-toi depuis Mon espace pour enregistrer.');
  if(conflicts().length||ruleConflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie les cellules, les doublons et la règle de service (pas matin + après-midi, ni deux dimanches de suite).');
