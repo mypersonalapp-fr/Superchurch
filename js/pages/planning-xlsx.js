@@ -13,7 +13,7 @@ window.readPlanningWorkbook=async function(file){
  const shared=entries.has('xl/sharedStrings.xml')?tags(await xml('xl/sharedStrings.xml'),'si'):[];
  function runs(node){if(!node)return[];let rr=tags(node,'r');return rr.length?rr.map(r=>({text:tags(r,'t').map(t=>t.textContent).join(''),color:first(r,'color')?.getAttribute('rgb')||''})):[{text:tags(node,'t').map(t=>t.textContent).join(''),color:''}]}
  async function sheet(name){let s=sheets.find(x=>norm(x.getAttribute('name'))===norm(name));if(!s)throw Error('Onglet absent : '+name);let id=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id'),target=rel.get(id);if(!target)throw Error('Onglet invalide');let d=await xml(target.startsWith('/')?target.slice(1):'xl/'+target.replace(/^\.\//,'')),cells=new Map();for(let c of tags(d,'c')){let val=first(c,'v')?.textContent||'',t=c.getAttribute('t'),rr=t==='s'?runs(shared[+val]):t==='inlineStr'?runs(first(c,'is')):[{text:val,color:''}];cells.set(c.getAttribute('r'),{text:rr.map(r=>r.text).join(''),runs:rr})}return {cells,merges:tags(d,'mergeCell').map(x=>x.getAttribute('ref'))}}
- const sh=await sheet('Récap planning'),contact=await sheet('CONTACT'),get=(s,a)=>s.cells.get(a)?.text||'';
+ const allSheets=new Map();for(const s of sheets){const name=s.getAttribute('name');allSheets.set(norm(name),await sheet(name))}const sh=allSheets.get('RECAP PLANNING'),contact=allSheets.get('CONTACT');if(!sh||!contact)throw Error('Onglet planning ou CONTACT absent');const get=(s,a)=>s.cells.get(a)?.text||'';
  const people=[];let group='',role='';for(let i=2;i<=300;i++){let name=get(contact,'A'+i).trim(),last=get(contact,'B'+i).trim(),n=norm(name);if(!n)continue;
  if(n.includes('BABY KIDS'))group='BBZ';else if(n==='SUPERKIDS 1')group='SK1';else if(n==='SK2- CK')group='SK2/CK';else if(n==='TOPTEENS')group='TTF/TTG';
  if(n.startsWith('RESPONSABLES')){role='Responsable';continue}if(n.startsWith('MONOS')||n==='MONITEURS'){role='Moniteur';continue}if(n.startsWith('AIDES')){role='Aide';continue}if(n==='FORMATION'){role='Formation';group='';continue}if(['SUPERKIDS 1','SK2- CK','TOPTEENS'].includes(n))continue;
@@ -27,5 +27,5 @@ window.readPlanningWorkbook=async function(file){
  teams[k]=matched;
  }}
  if(!dates.length)throw Error('Aucune date reconnue dans le récapitulatif.');
- return {dates,teams,merges,raw,people,verse:get(sh,'B2'),month:dates[0].slice(0,7)};
+ return {dates,teams,merges,raw,people,sourceSheets:[...allSheets].map(([name,s])=>({name,cells:[...s.cells].map(([address,cell])=>({address,...cell})),merges:s.merges})),verse:get(sh,'B2'),month:dates[0].slice(0,7)};
 };
