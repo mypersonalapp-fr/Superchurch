@@ -8,16 +8,21 @@ const E=window.SC_ENV;
 const el=(tag,text,cls)=>Object.assign(document.createElement(tag),{textContent:text||'',...(cls?{className:cls}:{})});
 function card(title,body,cls=''){const c=el('article','','sc-test-card '+cls);c.append(el('h3',title,'sc-name'),el('p',body));return c}
 export function renderPersonal(root,items){renderPersonalCalendar(root,items)}
+export function publicationCounts(state){
+ const targets=state.targets||[],journal=state.journal||[];
+ const notified=new Set(journal.filter(j=>['simulated','resynchronized'].includes(j.status)).map(j=>j.identity));
+ return {targets:targets.length,ready:targets.filter(t=>!t.reason&&notified.has(t.identity)).length,pending:targets.filter(t=>!!t.reason).length};
+}
 async function start(){
  if(!E?.IS_TEST||E.API!=='https://vetbicbysoguqasxuoff.supabase.co'){ $('status').textContent='Accès interdit : ouvre l’espace test depuis l’accueil.';return }
  let token;
  const call=async(path,body,access)=>{const r=await fetch(E.API+path,{method:'POST',headers:{apikey:E.KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.message||d.error_description||'Requête refusée');return d};
  const rpc=(action,data={})=>call('/rest/v1/rpc/sc_test_api',{action,data},token);
- let directory=[],draft=null,st;
+ let directory=[],draft=null,st,selectedIdentity='';
  const panels=[...document.querySelectorAll('[data-test-panel]')], menu=$('testMenu'), back=$('testBack');
  const headerBack=$('testHeaderBack');
  const navigation=createTestNavigation({history,location,listen:(event,fn)=>window.addEventListener(event,fn),views:panels.map(p=>p.dataset.testPanel),render(name){
-  menu.hidden=!!name;back.hidden=!name;for(const p of panels)p.hidden=p.dataset.testPanel!==name;
+  menu.hidden=!!name;$('publishedSummary').parentElement.hidden=!!name;back.hidden=!name;for(const p of panels)p.hidden=p.dataset.testPanel!==name;
   document.documentElement.classList.toggle('studio-open',name==='studio');
   const frame=$('testStudioFrame');if(name==='studio'&&!$('work').hidden&&!frame.getAttribute('src'))frame.src=frame.dataset.src;
   headerBack.setAttribute('aria-label',name?'Retour à l’écran précédent':'Retour au choix des espaces');
@@ -40,16 +45,32 @@ async function start(){
  $('testLogin').onclick=()=>{try{sessionStorage.setItem('sc.test.workspace','1')}catch{}};
 
  const run=fn=>async e=>{const b=e?.currentTarget;if(b)b.disabled=true;try{await fn()}catch(err){$('status').textContent=err.message}finally{if(b)b.disabled=false}};
+ function renderPublicationSummary(root, state){
+  root.replaceChildren();
+  if(!state.batch){root.hidden=true;return}
+  root.hidden=false;
+  const counts=publicationCounts(state);
+  root.append(el('h3','✅ Planning publié en test'),el('p',counts.targets+' destinataires · '+counts.ready+' notification(s) simulée(s) · '+counts.pending+' à vérifier'),el('p','Aucun e-mail ou push réel envoyé.'));
+  const actions=el('div','','test-publication-actions');
+  for(const [label,view] of [['📅 Voir les agendas','personal'],['🎨 Messages & Activités','activities'],['⚠️ Voir les alertes','alerts'],['🔔 Journal de diffusion','journal']]){
+   const b=el('button',label);b.type='button';b.onclick=()=>openView(view);actions.append(b);
+  }
+  root.append(actions);
+ }
  const refresh=async()=>{directory=await rpc('directory');st=await rpc('state',{month:$('month').value});renderState();renderDirectory();$('status').textContent='Annuaire de test connecté · '+directory.length+' fiches.'};
  $('month').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,7);
  function renderState(){
   $('alerts').replaceChildren(el('h2','Alertes Admin & Afie'));
   $('personal').replaceChildren(el('h2','Aperçu de l’espace personnel'));
   $('journal').replaceChildren(el('h2','Journal de diffusion simulée'));
+  const summary=el('div','','sc-test-card test-publication-summary');$('journal').append(summary);renderPublicationSummary(summary,st);
+  renderPublicationSummary($('publishedSummary'),st);
   const select=el('select');select.setAttribute('aria-label','Moniteur à consulter');select.append(new Option('Choisir une personne',''));
   const view=el('div','','test-personal');$('personal').append(select,view);
   for(const t of st.targets){const d=directory.find(x=>x.id===t.member_id);select.add(new Option(t.label+(d?.reason?' · fiche à vérifier':''),t.identity))}
-  select.onchange=()=>renderPersonal(view,st.targets.filter(t=>{const selected=st.targets.find(x=>x.identity===select.value);return t.identity===select.value||(selected?.member_id&&t.member_id===selected.member_id)}).flatMap(t=>t.items));
+  select.onchange=()=>{selectedIdentity=select.value;renderPersonal(view,st.targets.filter(t=>{const selected=st.targets.find(x=>x.identity===select.value);return t.identity===select.value||(selected?.member_id&&t.member_id===selected.member_id)}).flatMap(t=>t.items))};
+  if(st.targets.length){select.value=st.targets.find(t=>t.identity===selectedIdentity)?.identity||st.targets.find(t=>!t.reason)?.identity||st.targets[0].identity;select.onchange()}
+  else view.append(el('p','Aucun planning publié pour ce mois.'));
   const pending=st.targets.filter(t=>t.reason);
   if(!pending.length)$('alerts').append(el('p','Aucune exception de diffusion.'));
   const eligible=pending.filter(t=>t.member_id&&directory.some(d=>d.id===t.member_id&&d.active&&!d.reason));
@@ -68,7 +89,7 @@ async function start(){
  try{const saved=readSession('.test');if(!saved){$('status').textContent='Connecte-toi avec ton compte de test.';$('testLogin').hidden=false;return;}const session=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:saved.refresh_token});token=session.access_token;saveSession(session.refresh_token,false,'.test');await refresh();$('work').hidden=false;if(navigation.current==='studio'){const f=$('testStudioFrame');if(!f.getAttribute('src'))f.src=f.dataset.src}}
  catch(e){$('status').textContent=e.message;$('testLogin').hidden=false;return}
  $('refresh').onclick=run(refresh);$('month').onchange=run(async()=>{draft=null;$('publish').hidden=true;$('review').replaceChildren();await refresh()});
- $('read').onclick=run(async()=>{await refresh();const parsed=await window.readPlanningWorkbook($('file').files[0]);draft=buildTestPayload(parsed,directory);$('month').value=parsed.month;$('review').replaceChildren(el('h2','Vérification de l’import'),el('p',draft.services.length+' affectations · '+draft.days.length+' dates de programme · '+draft.meetings.filter(m=>m.kind==='meeting').length+' réunion(s) confirmée(s) · '+draft.meetings.filter(m=>m.kind==='service').length+' événement(s) collectif(s).'));
+ $('read').onclick=run(async()=>{$('publishResult').hidden=true;await refresh();const parsed=await window.readPlanningWorkbook($('file').files[0]);draft=buildTestPayload(parsed,directory);$('month').value=parsed.month;$('review').replaceChildren(el('h2','Vérification de l’import'),el('p',draft.services.length+' affectations · '+draft.days.length+' dates de programme · '+draft.meetings.filter(m=>m.kind==='meeting').length+' réunion(s) confirmée(s) · '+draft.meetings.filter(m=>m.kind==='service').length+' événement(s) collectif(s).'));
   const globalExceptions=draft.exceptions.filter(x=>!x.row?.date);for(const x of globalExceptions)$('review').append(card(x.reason,x.row?.text||'','blocked'));
   const preview=el('div','','test-import-calendar');$('review').append(preview);
   mountStudioImportReview(preview,draft,{onClassify(n,choice){
@@ -77,7 +98,18 @@ async function start(){
   }});
   mountActivities($('root'),draft.days,parsed.month);$('publish').hidden=false;$('publish').disabled=draft.exceptions.length>0;
  });
- $('publish').onclick=run(async()=>{if(!draft)return;const {services,meetings,days}=draft;st=await rpc('publish',{month:$('month').value,payload:{services,meetings,days}});$('publish').hidden=true;$('review').replaceChildren();draft=null;await refresh();openView('journal');$('status').textContent='Planning publié en test. Aucun envoi réel.'});
+ $('publish').onclick=async()=>{
+  if(!draft||draft.exceptions.length)return;
+  const b=$('publish'),out=$('publishResult');b.disabled=true;b.textContent='Publication en cours…';out.hidden=false;out.textContent='Enregistrement du planning en test…';
+  try{
+   const {services,meetings,days}=draft;
+   const result=await rpc('publish',{month:$('month').value,payload:{services,meetings,days}});
+   if(!result?.batch)throw Error('La base n’a pas confirmé la publication.');
+   st=result;draft=null;b.hidden=true;$('review').replaceChildren();out.textContent='Planning publié en test. Aucun envoi réel.';renderState();
+   $('status').textContent=out.textContent;openView('journal');
+  }catch(err){out.textContent=(draft?'Publication non confirmée : ':'Planning enregistré, affichage à actualiser : ')+err.message;}
+  finally{b.textContent='Valider et publier en test';b.disabled=false;}
+ };
 }
 if($('work')&&$('file'))start();
 

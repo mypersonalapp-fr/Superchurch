@@ -1,7 +1,7 @@
 import {configureTestWorkspaceLink} from './test-workspace-link.js';
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js';
-import {renderPersonal} from './test-planning-ui.js';
+import {renderPersonal} from './test-planning-ui.js?v=publication-2';
 import {loadMemberPlanning} from './member-planning.js';
 import {initAdmin,renderContactReport} from './admin-space.js?v=da-1';
 import {show as showMemberView} from './mono-nav.js?v=space-back-1';
@@ -113,11 +113,14 @@ $('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getIt
    testLink.hidden=!(m.is_admin||m.first_name.toLowerCase()==='afie');
    async function loadTestPersonal(){
     const data=await request('/rest/v1/rpc/sc_test_api','POST',{action:'personal',data:{}},token);
-    const root=$('testPersonalPlanning');root.hidden=false;renderPersonal(root,data.items||[]);if(data.items?.length){const heading=document.createElement('h3');heading.textContent='Planning importé en test';root.prepend(heading);}
+    const root=$('testPersonalPlanning');root.hidden=false;renderPersonal(root,data.items||[]);
+    $('view-planning').classList.toggle('has-test-publication',!!data.days?.length||!!data.items?.length);
+    if(data.items?.length){const heading=document.createElement('h3');heading.textContent='Planning importé en test';root.prepend(heading);}
+    else if(data.days?.length){root.replaceChildren(Object.assign(document.createElement('p'),{textContent:'Aucune affectation ou réunion pour ce compte de test.'}));}
     mountActivities($('testActivities'),data.days||[]);
    }
    $('testActivitiesTile').addEventListener('click',()=>loadTestPersonal().catch(()=>{$('testActivities').textContent='Programme de test indisponible.'}));
-   document.querySelectorAll('[data-open=planning]').forEach(x=>x.addEventListener('click',()=>loadTestPersonal().catch(()=>{})));
+   document.querySelectorAll('[data-open=planning]').forEach(x=>x.addEventListener('click',()=>loadTestPersonal().catch(()=>{$('testPersonalPlanning').hidden=false;$('testPersonalPlanning').textContent='Impossible de charger le planning de test.';})));
    loadTestPersonal().catch(()=>{});
   }
  }catch{await logout()}
