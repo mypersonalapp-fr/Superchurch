@@ -38,3 +38,21 @@
 .test-module{min-width:0}.test-module input[type=search]{width:100%;margin:8px 0}.test-module #publish{width:100%;margin:12px 0}
 .test-workspace [hidden]{display:none!important}
 @media(max-width:350px){.test-workspace{padding:10px}.test-menu{gap:9px}.test-menu button{min-height:92px;padding:8px 4px}}
+
+/* Planning test: selected date, separate periods, compact team keys. */
+.test-date-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0 16px}
+.test-date-strip .test-date-key{min-height:64px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:5px 2px;background:#fffdf9;border:2px solid white;box-shadow:0 3px 0 #d9c2ed;border-radius:15px;line-height:1.15}
+.test-date-key strong{font-size:22px;line-height:1.05}.test-date-key small{font-size:11px;font-weight:700}
+.test-date-key[aria-pressed=true]{background:#e5d6fa;border-color:#9468ba;box-shadow:0 2px 0 #a88bc6;color:#48206f}
+.test-selected-date{font-size:17px;text-align:center;text-transform:capitalize;margin:10px 0}
+.test-slot{padding:10px;margin:12px 0;background:#fff9e4;border:2px solid white;border-radius:19px}
+.test-slot.afternoon{background:#e8f0df}.test-slot>h3{font-size:16px;margin:0 0 8px}
+.test-slot .test-programme-card{margin:8px 0 12px;background:#fffdf9;box-shadow:0 2px 0 #d6c6df}.test-programme-card p{font-size:13px;font-weight:600;line-height:1.45}
+.test-team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.test-team{min-width:0;padding:7px;border-radius:15px;background:#f2e7fb;border:2px solid white;box-shadow:0 3px 0 #d3bee7}
+.test-team h4{font-size:12px;line-height:1.25;color:#48206f;margin:0 0 8px;text-align:center}
+.test-member-chip{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px;padding:5px 4px;margin:4px 0;border-radius:9px;background:#fffdf9;font-size:12px;font-weight:700;line-height:1.35}
+.test-mission-icon{font-size:14px;min-width:16px}.test-member-name{white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;overflow-x:auto}.test-unresolved{grid-column:2;font-size:10px;color:#996022}
+.test-source-note{padding:10px;margin:10px 0;border:1px solid #d5c8a9;border-radius:14px;background:#fff9e8;font-size:12px}.test-source-note summary{font-weight:750;cursor:pointer}.test-source-note p{font-size:12px;line-height:1.5}.test-source-note select{width:100%;margin-top:8px}
+.test-note{background:#fff1d2}.test-collective{font-size:12px;font-weight:700;line-height:1.5;margin:6px 0}.test-empty{font-size:13px;margin:6px 0}
+@media(max-width:350px){.test-date-strip{gap:4px}.test-team-grid{gap:6px}.test-slot{padding:7px}.test-team{padding:5px}}

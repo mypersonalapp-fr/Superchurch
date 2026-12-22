@@ -1,7 +1,7 @@
 // Pure domain functions. No database or network access.
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
 export function normalizeProgramme(rows, validDates){
- const dates=new Set(validDates), days=new Map(), meetings=new Map(), exceptions=[];
+ const dates=new Set(validDates), days=new Map(), meetings=new Map(), exceptions=[], notes=[];
  for(const row of rows){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(row.date||'')||!Number.isFinite(Date.parse(row.date+'T00:00:00Z'))||new Date(row.date+'T00:00:00Z').toISOString().slice(0,10)!==row.date){exceptions.push({row,reason:'Date non reconnue'});continue}
   const text=String(row.text||'');if(!text.trim())continue;
@@ -9,15 +9,17 @@ export function normalizeProgramme(rows, validDates){
    const day=days.get(row.date)||{date:row.date,message:'',activity:''};
    if(day[row.kind]&&norm(day[row.kind])!==norm(text)){exceptions.push({row,reason:'Contenus multiples à vérifier'});continue}
    day[row.kind]=text;days.set(row.date,day);
+  }else if(row.kind==='meeting_note'){
+   notes.push({...row,reason:'Note de l’onglet Réunions sans destinataires explicites — non intégrée automatiquement'});
   }else if(row.kind==='meeting'){
    const a=norm(row.audience), audience=a==='PLENIERE'?'all':a==='RESPONSABLES'?'leaders':a==='GROUPE'&&row.group?'group':null;
-   if(!audience){exceptions.push({row,reason:'Destinataires non reconnus'});continue}
+   if(!audience){notes.push({...row,reason:'Note de l’onglet Réunions sans destinataires explicites — non intégrée automatiquement'});continue}
    const time=String(row.time||'').trim();if(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){exceptions.push({row,reason:'Horaire non reconnu'});continue}
    const key=JSON.stringify([row.date,time,norm(text),audience,norm(row.group)]);
    meetings.set(key,{date:row.date,time,title:text,audience,group:row.group||null,key});
   }else exceptions.push({row,reason:'Type de contenu inconnu'});
  }
- return {days:[...days.values()].sort((a,b)=>a.date.localeCompare(b.date)),meetings:[...meetings.values()],exceptions};
+ return {days:[...days.values()].sort((a,b)=>a.date.localeCompare(b.date)),meetings:[...meetings.values()],exceptions,notes};
 }
 export function meetingsFor(member,meetings){
  if(!member||member.active===false)return [];

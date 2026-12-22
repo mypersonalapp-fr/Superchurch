@@ -1,16 +1,12 @@
 import {readSession,saveSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js';
-import {buildTestPayload,personalRows,missionIcon} from './test-planning-model.js';
+import {buildTestPayload} from './test-planning-model.js';
+import {renderImportCalendar,renderPersonalCalendar} from './test-calendar.js';
 const $=id=>document.getElementById(id);
 const E=window.SC_ENV;
 const el=(tag,text,cls)=>Object.assign(document.createElement(tag),{textContent:text||'',...(cls?{className:cls}:{})});
 function card(title,body,cls=''){const c=el('article','','sc-test-card '+cls);c.append(el('h3',title,'sc-name'),el('p',body));return c}
-export function renderPersonal(root,items){
- root.replaceChildren();
- const dates=new Map();for(const i of personalRows(items)){if(!dates.has(i.date))dates.set(i.date,[]);dates.get(i.date).push(i)}
- if(!dates.size)root.append(el('p','Aucune affectation publiée.'));
- for(const [date,rows] of dates){root.append(el('h3',new Date(date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})));const grid=el('div','','sc-grid');for(const i of rows){const meeting=i.kind==='meeting';grid.append(card(meeting?'👥 Réunion':(missionIcon[i.mission]||'🤝')+' '+(i.mission||'Service'),meeting?[i.time,i.title].filter(Boolean).join(' · '):[(i.slot==='afternoon'?'Après-midi':'Matin'),i.section,i.counter?'🔢 Effectif':''].filter(Boolean).join(' · '),meeting?'meeting':'service'))}root.append(grid)}
-}
+export function renderPersonal(root,items){renderPersonalCalendar(root,items)}
 async function start(){
  if(!E?.IS_TEST||E.API!=='https://vetbicbysoguqasxuoff.supabase.co'){ $('status').textContent='Accès interdit : ouvre l’espace test depuis l’accueil.';return }
  let token;
@@ -61,9 +57,14 @@ async function start(){
  try{const saved=readSession('.test');if(!saved){$('status').textContent='Connecte-toi avec ton compte de test.';$('testLogin').hidden=false;return;}const session=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:saved.refresh_token});token=session.access_token;saveSession(session.refresh_token,false,'.test');await refresh();$('work').hidden=false}
  catch(e){$('status').textContent=e.message;$('testLogin').hidden=false;return}
  $('refresh').onclick=run(refresh);$('month').onchange=run(async()=>{draft=null;$('publish').hidden=true;$('review').replaceChildren();await refresh()});
- $('read').onclick=run(async()=>{await refresh();const parsed=await window.readPlanningWorkbook($('file').files[0]);draft=buildTestPayload(parsed,directory);$('month').value=parsed.month;$('review').replaceChildren(el('h2','Vérification de l’import'),el('p',draft.services.length+' affectations · '+draft.days.length+' dates de programme · '+draft.meetings.length+' réunions ou événements collectifs.'));
-  for(const x of draft.exceptions){const c=card(x.reason,x.row?.text||'');if(x.row?.kind==='meeting'){const sel=el('select');['À vérifier','Tous les membres','Responsables','BBZ','SK1','SK2/CK','TTF/TTG','Ne pas publier'].forEach(v=>sel.add(new Option(v,v)));sel.onchange=()=>{draft.meetings=draft.meetings.filter(m=>m.source!==x.row.source);if(sel.value!=='À vérifier'&&sel.value!=='Ne pas publier')draft.meetings.push({kind:'meeting',date:x.row.date,time:x.row.time,title:x.row.text,source:x.row.source,audience:sel.value==='Tous les membres'?'all':sel.value==='Responsables'?'leaders':'group',group:sel.value});x.reviewed=sel.value!=='À vérifier';$('publish').disabled=draft.exceptions.some(e=>e.row?.kind==='meeting'&&!e.reviewed)};c.append(sel)}$('review').append(c)}
-  const preview=el('div','','test-personal');for(const s of draft.services)preview.append(card(s.label,[s.date,s.section,s.mission].join(' · ')));const details=el('details');details.append(el('summary','Voir toutes les affectations'),preview);$('review').append(details);mountActivities($('root'),draft.days,parsed.month);$('publish').hidden=false;$('publish').disabled=draft.exceptions.some(e=>e.row?.kind==='meeting'&&!e.reviewed);
+ $('read').onclick=run(async()=>{await refresh();const parsed=await window.readPlanningWorkbook($('file').files[0]);draft=buildTestPayload(parsed,directory);$('month').value=parsed.month;$('review').replaceChildren(el('h2','Vérification de l’import'),el('p',draft.services.length+' affectations · '+draft.days.length+' dates de programme · '+draft.meetings.filter(m=>m.kind==='meeting').length+' réunion(s) confirmée(s) · '+draft.meetings.filter(m=>m.kind==='service').length+' événement(s) collectif(s).'));
+  const globalExceptions=draft.exceptions.filter(x=>!x.row?.date);for(const x of globalExceptions)$('review').append(card(x.reason,x.row?.text||'','blocked'));
+  const preview=el('div','','test-import-calendar');$('review').append(preview);
+  renderImportCalendar(preview,draft,{onClassify(n,choice){
+   draft.meetings=draft.meetings.filter(m=>m.source!==n.source);
+   if(choice!=='Ne pas intégrer')draft.meetings.push({kind:'meeting',date:n.date,time:n.time,title:n.text,source:n.source,audience:choice==='Tous les membres'?'all':choice==='Responsables'?'leaders':'group',group:choice});
+  }});
+  mountActivities($('root'),draft.days,parsed.month);$('publish').hidden=false;$('publish').disabled=draft.exceptions.length>0;
  });
  $('publish').onclick=run(async()=>{if(!draft)return;const {services,meetings,days}=draft;st=await rpc('publish',{month:$('month').value,payload:{services,meetings,days}});$('publish').hidden=true;$('review').replaceChildren();draft=null;await refresh();openView('journal');$('status').textContent='Planning publié en test. Aucun envoi réel.'});
 }
