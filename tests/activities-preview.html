@@ -2,6 +2,7 @@
 import {mountActivities} from '../js/core/planning-activities.js';
 import {normalizeProgramme} from '../js/core/planning-programme.js';
 import {stageDelivery} from '../js/core/planning-delivery.js';
+import {simulateNotifications} from '../js/core/planning-notification-preview.js';
 const $=id=>document.getElementById(id);
 $('file').onchange=async e=>{ $('root').replaceChildren();$('review').replaceChildren();$('status').textContent='Lecture…';try{
 const parsed=await window.readPlanningWorkbook(e.target.files[0]);const result=normalizeProgramme(parsed.programmeRows,parsed.dates);
@@ -11,6 +12,10 @@ const people=new Map(parsed.people.map(p=>[p.id,p]));
 const assignments=Object.entries(parsed.teams).flatMap(([slot,team])=>team.map(a=>({...a,slot,member_id:a.id,raw_name:people.get(a.id)?.name})));
 const delivery=stageDelivery(assignments,[]);
 const note=document.createElement('p');note.textContent=assignments.length+' affectations conservées. Annuaire non connecté dans cet aperçu isolé : aucune diffusion réelle.';$('review').append(note);
+const panel=document.createElement('section');panel.className='sc-delivery';const heading=document.createElement('h2');heading.textContent='Journal de diffusion — simulation';panel.append(heading);
+const notifications=simulateNotifications(delivery.queue,{id:'local-preview',revision:1,label:parsed.month});
+for(const n of notifications){const card=document.createElement('article');const title=document.createElement('h3');title.textContent=n.recipient;const p=document.createElement('p');p.textContent=n.status==='blocked'?'Non notifié : annuaire de test non connecté':n.title+' — '+n.body;card.append(title,p);panel.append(card)}
+$('review').append(panel);
 mountActivities($('root'),result.days,parsed.month);
 }catch(err){$('status').textContent=err.message}};
 </script></body></html>
