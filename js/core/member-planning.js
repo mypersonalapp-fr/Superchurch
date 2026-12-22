@@ -95,7 +95,10 @@ export async function loadMemberPlanning(request,token){
 async function loadNotifications(request,token){
  const list=$('notificationItems'),banner=$('notifBanner'),mark=$('markRead');
  try{
-  const rows=await request('/rest/v1/notifications?select=id,title,body,created_at,read_at&order=created_at.desc&limit=30','GET',null,token);
+  let rows=await request('/rest/v1/notifications?select=id,title,body,created_at,read_at&order=created_at.desc&limit=30','GET',null,token);
+  const readKey='sc.test.notifications.read.'+(document.body.dataset.memberId||'unknown');
+  let seen=[];try{seen=JSON.parse(localStorage.getItem(readKey)||'[]')}catch{}
+  if(window.SC_ENV?.IS_TEST){const simulated=await request('/rest/v1/rpc/sc_test_api','POST',{action:'personal_notifications',data:{}},token);rows=[...rows,...simulated.map(x=>({...x,simulated:true,read_at:seen.includes(x.id+':'+x.created_at)?x.created_at:null}))].sort((a,b)=>b.created_at.localeCompare(a.created_at));}
   const unread=rows.filter(r=>!r.read_at);
   list.replaceChildren(...(rows.length?rows.map(r=>{
    const p=el('p',null,r.read_at?'notif':'notif unread');
@@ -110,7 +113,7 @@ async function loadNotifications(request,token){
   mark.hidden=!unread.length;
   mark.onclick=async()=>{
    mark.disabled=true;
-   try{await request('/rest/v1/notifications?read_at=is.null','PATCH',{read_at:new Date().toISOString()},token);await loadNotifications(request,token)}catch{}
+   try{if(window.SC_ENV?.IS_TEST)localStorage.setItem(readKey,JSON.stringify([...new Set([...seen,...rows.filter(x=>x.simulated).map(x=>x.id+':'+x.created_at)])]));await request('/rest/v1/notifications?read_at=is.null','PATCH',{read_at:new Date().toISOString()},token);await loadNotifications(request,token)}catch{}
    mark.disabled=false;
   };
  }catch{list.replaceChildren(el('p','Notifications indisponibles pour le moment.'))}
@@ -119,7 +122,8 @@ async function loadNotifications(request,token){
 async function loadNext(request,token){
  const box=$('nextService');if(!box)return;
  try{
-  const rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher,counter&service_date=gte.'+iso(new Date())+'&order=service_date&limit=3','GET',null,token);
+  let rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher,counter&service_date=gte.'+iso(new Date())+'&order=service_date&limit=3','GET',null,token);
+  if(window.SC_ENV?.IS_TEST){const data=await request('/rest/v1/rpc/sc_test_api','POST',{action:'personal',data:{}},token);const imported=(data.items||[]).filter(x=>x.kind==='service'&&!x.audience&&x.date>=iso(new Date())).map(x=>({service_date:x.date,slot:x.slot,section:x.section,group_code:x.group,teacher:x.mission==='Enseignement',counter:!!x.counter}));rows=[...rows,...imported.filter(x=>!rows.some(y=>y.service_date===x.service_date&&y.slot===x.slot&&y.section===x.section))].sort((a,b)=>a.service_date.localeCompare(b.service_date)).slice(0,3);}
   box.replaceChildren(el('h3','À venir'));
   if(!rows.length){box.append(el('p','Aucun service à venir.'));return}
   rows.forEach(r=>{const d=parse(r.service_date);const c=el('div',null,r.teacher?'svc teach':'svc');
