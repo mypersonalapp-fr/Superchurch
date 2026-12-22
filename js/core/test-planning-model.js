@@ -23,7 +23,7 @@ export function buildTestPayload(parsed,directory){
   }
  }
  const programme=normalizeProgramme(parsed.programmeRows,parsed.dates);
- const meetings=programme.meetings.map(m=>({...m,kind:'meeting'}));
+ const meetings=[...programme.meetings.map(m=>({...m,kind:'meeting'})),...programme.calendarNotes];
  for(const e of parsed.collectiveEvents||[])meetings.push({kind:'service',date:e.date,slot:e.period?'afternoon':'morning',section:sections[e.section],mission:'Accompagnement',title:e.text,audience:'moniteurs'});
  const days=programme.days.map(d=>({...d,illustration:illustrationCategory(d.activity)}));
  exceptions.push(...programme.exceptions);
@@ -37,9 +37,9 @@ export const missionIcon={Enseignement:'📖',Formation:'🌱',Aide:'🌸',Accom
 // A date can contain morning and afternoon teams plus independent meetings.
 // Worksheet provenance is never used to merge a meeting note into programme text.
 export function calendarDays({services=[],meetings=[],days=[],notes=[],exceptions=[]}={}){
- const byDate=new Map();const get=date=>{if(!byDate.has(date))byDate.set(date,{date,morning:[],afternoon:[],meetings:[],notes:[],exceptions:[],message:'',activity:''});return byDate.get(date)};
+ const byDate=new Map();const get=date=>{if(!byDate.has(date))byDate.set(date,{date,morning:[],afternoon:[],morningNotes:[],afternoonNotes:[],meetings:[],notes:[],exceptions:[],message:'',activity:''});return byDate.get(date)};
  for(const d of days)Object.assign(get(d.date),{message:d.message||'',activity:d.activity||''});
- for(const s of [...services,...meetings]){const d=get(s.date);if(s.kind==='meeting')d.meetings.push(s);else d[s.slot==='afternoon'?'afternoon':'morning'].push(s)}
+ for(const s of [...services,...meetings]){const d=get(s.date);if(s.kind==='meeting')d.meetings.push(s);else if(s.kind==='programme_note')d[s.slot==='afternoon'?'afternoonNotes':'morningNotes'].push(s);else d[s.slot==='afternoon'?'afternoon':'morning'].push(s)}
  for(const n of notes)get(n.date).notes.push(n);
  for(const e of exceptions)if(e.row?.date)get(e.row.date).exceptions.push(e);
  return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));

@@ -33,8 +33,7 @@ window.readPlanningWorkbook=async function(file){
  for(const [sheetName,headerRow,contentRows,kind] of [['MESSAGE',5,[8,9],'message'],['ACTIVITES',4,[5],'activity']]){
   const source=allSheets.get(sheetName);if(!source){programmeExceptions.push({sheet:sheetName,reason:'Onglet absent'});continue}
   for(const [address,cell] of source.cells){const m=address.match(/^([A-Z]+)(\d+)$/);if(!m||+m[2]!==headerRow)continue;const d=date(cell.text);if(!d)continue;
-   const values=contentRows.map(row=>get(source,m[1]+row).trim()).filter(Boolean);
-   if(values.length)programmeRows.push({date:d,kind,text:values.join('\n'),source:sheetName+'!'+m[1]+contentRows[0]});
+   for(const row of contentRows){const value=get(source,m[1]+row).trim();if(value)programmeRows.push({date:d,kind:kind==='message'&&row===9?'calendar_note':kind,text:value,source:sheetName+'!'+m[1]+row});}
   }
  }
  const meetingsSheet=allSheets.get('REUNIONS');

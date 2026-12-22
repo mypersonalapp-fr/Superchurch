@@ -31,11 +31,15 @@ function sectionTeams(parent,items){
  }
  parent.append(grid)
 }
+function programmeNotes(parent,day,slot){
+ for(const n of day[slot+'Notes'])parent.append(box('📌 À prévoir',n.title,'test-note'));
+}
 export function renderImportCalendar(root,draft,{onClassify}={}){
  calendar(root,calendarDays(draft),(body,d)=>{
   for(const [slot,label,content] of [['morning','☀️ Matin',d.message],['afternoon','🌤️ Après-midi',d.activity]]){
    const part=el('section','','test-slot '+slot);part.append(el('h3',label));
    if(content)part.append(box(slot==='morning'?'📖 Message du matin':'🎨 Activité de l’après-midi',content,'test-programme-card'));
+   programmeNotes(part,d,slot);
    sectionTeams(part,d[slot]);
    for(const n of d.notes.filter(n=>n.kind==='staff_note'&&n.slot===slot)){part.append(box('⚠️ Aide TopTeens',n.reason,'test-note'))}
    body.append(part)
@@ -52,7 +56,7 @@ export function renderImportCalendar(root,draft,{onClassify}={}){
 }
 export function renderPersonalCalendar(root,items){
  const unique=personalRows(items);calendar(root,calendarDays({services:unique}),(body,d)=>{
-  for(const [slot,label] of [['morning','☀️ Matin'],['afternoon','🌤️ Après-midi']])if(d[slot].length){const part=el('section','','test-slot '+slot);part.append(el('h3',label));for(const s of d[slot])part.append(box((missionIcon[s.mission]||'🤝')+' '+(s.mission||'Service'),[s.section,s.counter?'🔢 Effectif':'',s.title].filter(Boolean).join(' · '),'service'));body.append(part)}
+  for(const [slot,label] of [['morning','☀️ Matin'],['afternoon','🌤️ Après-midi']])if(d[slot].length||d[slot+'Notes'].length){const part=el('section','','test-slot '+slot);part.append(el('h3',label));for(const s of d[slot])part.append(box((missionIcon[s.mission]||'🤝')+' '+(s.mission||'Service'),[s.section,s.counter?'🔢 Effectif':'',s.title].filter(Boolean).join(' · '),'service'));programmeNotes(part,d,slot);body.append(part)}
   if(d.meetings.length){const part=el('section','','test-slot');part.append(el('h3','👥 Réunions'));for(const m of d.meetings)part.append(box('👥 Réunion',[m.time,m.title].filter(Boolean).join(' · '),'meeting'));body.append(part)}
  })
 }
