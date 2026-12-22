@@ -17,8 +17,23 @@ async function start(){
  const call=async(path,body,access)=>{const r=await fetch(E.API+path,{method:'POST',headers:{apikey:E.KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.message||d.error_description||'Requête refusée');return d};
  const rpc=(action,data={})=>call('/rest/v1/rpc/sc_test_api',{action,data},token);
  let directory=[],draft=null,st;
+ const panels=[...document.querySelectorAll('[data-test-panel]')], menu=$('testMenu'), back=$('testBack');
+ function openView(name){const valid=panels.some(p=>p.dataset.testPanel===name);menu.hidden=valid;back.hidden=!valid;for(const p of panels)p.hidden=!valid||p.dataset.testPanel!==name;window.scrollTo(0,0)}
+ for(const b of menu.querySelectorAll('[data-test-view]'))b.onclick=()=>openView(b.dataset.testView);
+ back.onclick=()=>openView(null);
+ function renderDirectory(){
+  const q=$('directorySearch').value.toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const root=$('directoryList');root.replaceChildren();
+  const matches=directory.filter(d=>[d.first_name,d.last_name,d.group_code].filter(Boolean).join(' ').toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q));
+  root.append(el('p',matches.length+' fiche(s)'));
+  for(const d of matches)root.append(card([d.first_name,d.last_name].filter(Boolean).join(' '),[d.group_code,d.role,d.reason||'Fiche complète'].filter(Boolean).join(' · '),d.reason?'blocked':''));
+ }
+ $('directorySearch').oninput=renderDirectory;
+ $('directoryManage').onclick=()=>{try{sessionStorage.setItem('sc.mode.test','admin')}catch{}};
+ $('testLogin').onclick=()=>{try{sessionStorage.setItem('sc.test.workspace','1')}catch{}};
+
  const run=fn=>async e=>{const b=e?.currentTarget;if(b)b.disabled=true;try{await fn()}catch(err){$('status').textContent=err.message}finally{if(b)b.disabled=false}};
- const refresh=async()=>{directory=await rpc('directory');st=await rpc('state',{month:$('month').value});renderState();$('status').textContent='Annuaire de test connecté · '+directory.length+' fiches.'};
+ const refresh=async()=>{directory=await rpc('directory');st=await rpc('state',{month:$('month').value});renderState();renderDirectory();$('status').textContent='Annuaire de test connecté · '+directory.length+' fiches.'};
  $('month').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,7);
  function renderState(){
   $('alerts').replaceChildren(el('h2','Alertes Admin & Afie'));
@@ -43,13 +58,13 @@ async function start(){
   for(const j of st.journal){const t=st.targets.find(t=>t.identity===j.identity);$('journal').append(card(t?.label||j.identity,[j.status==='blocked'?'Non notifié':j.status==='resynchronized'?'Renvoyé / synchronisé':'Notification simulée',j.reason||'Ton planning est disponible dans ton espace personnel.',new Date(j.at).toLocaleString('fr-FR'), 'Par '+(directory.find(d=>d.id===j.actor)?.first_name||'Compte autorisé')].join(' · '),j.status==='blocked'?'blocked':''))}
   mountActivities($('root'),st.days||[],$('month').value);
  }
- try{const saved=readSession('.test');if(!saved)throw Error('Connecte-toi avec ton compte de test depuis l’accueil.');const session=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:saved.refresh_token});token=session.access_token;saveSession(session.refresh_token,false,'.test');await refresh();$('work').hidden=false}
- catch(e){$('status').textContent=e.message;return}
+ try{const saved=readSession('.test');if(!saved){$('status').textContent='Connecte-toi avec ton compte de test.';$('testLogin').hidden=false;return;}const session=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:saved.refresh_token});token=session.access_token;saveSession(session.refresh_token,false,'.test');await refresh();$('work').hidden=false}
+ catch(e){$('status').textContent=e.message;$('testLogin').hidden=false;return}
  $('refresh').onclick=run(refresh);$('month').onchange=run(async()=>{draft=null;$('publish').hidden=true;$('review').replaceChildren();await refresh()});
  $('read').onclick=run(async()=>{await refresh();const parsed=await window.readPlanningWorkbook($('file').files[0]);draft=buildTestPayload(parsed,directory);$('month').value=parsed.month;$('review').replaceChildren(el('h2','Vérification de l’import'),el('p',draft.services.length+' affectations · '+draft.days.length+' dates de programme · '+draft.meetings.length+' réunions ou événements collectifs.'));
   for(const x of draft.exceptions){const c=card(x.reason,x.row?.text||'');if(x.row?.kind==='meeting'){const sel=el('select');['À vérifier','Tous les membres','Responsables','BBZ','SK1','SK2/CK','TTF/TTG','Ne pas publier'].forEach(v=>sel.add(new Option(v,v)));sel.onchange=()=>{draft.meetings=draft.meetings.filter(m=>m.source!==x.row.source);if(sel.value!=='À vérifier'&&sel.value!=='Ne pas publier')draft.meetings.push({kind:'meeting',date:x.row.date,time:x.row.time,title:x.row.text,source:x.row.source,audience:sel.value==='Tous les membres'?'all':sel.value==='Responsables'?'leaders':'group',group:sel.value});x.reviewed=sel.value!=='À vérifier';$('publish').disabled=draft.exceptions.some(e=>e.row?.kind==='meeting'&&!e.reviewed)};c.append(sel)}$('review').append(c)}
   const preview=el('div','','test-personal');for(const s of draft.services)preview.append(card(s.label,[s.date,s.section,s.mission].join(' · ')));const details=el('details');details.append(el('summary','Voir toutes les affectations'),preview);$('review').append(details);mountActivities($('root'),draft.days,parsed.month);$('publish').hidden=false;$('publish').disabled=draft.exceptions.some(e=>e.row?.kind==='meeting'&&!e.reviewed);
  });
- $('publish').onclick=run(async()=>{if(!draft)return;const {services,meetings,days}=draft;st=await rpc('publish',{month:$('month').value,payload:{services,meetings,days}});$('publish').hidden=true;$('review').replaceChildren();draft=null;await refresh();$('status').textContent='Planning publié en test. Aucun envoi réel.'});
+ $('publish').onclick=run(async()=>{if(!draft)return;const {services,meetings,days}=draft;st=await rpc('publish',{month:$('month').value,payload:{services,meetings,days}});$('publish').hidden=true;$('review').replaceChildren();draft=null;await refresh();openView('journal');$('status').textContent='Planning publié en test. Aucun envoi réel.'});
 }
 if($('work')&&$('file'))start();
