@@ -29,6 +29,17 @@ window.readPlanningWorkbook=async function(file){
  for(let part of parts){if(norm(part)==='AIDE TT'){collectiveMarkers.push({date:d,period:p,section:r,source:addr,text:part});continue}let found=people.filter(x=>norm(x.name)===norm(part)||norm(x.name+' '+x.last)===norm(part));const alias=aliases[norm(part)];if(alias)found=people.filter(x=>norm(x.name)===alias[0]&&norm(x.last)===alias[1]);if(found.length>1){const gs=['BBZ','SK1','SK2/CK','SK2/CK','TTF/TTG'].slice(r,r+(merges[k]||1));const same=found.filter(x=>gs.includes(x.group));if(same.length===1)found=same;}let run=cell.runs.find(x=>norm(x.text).includes(norm(part))&&x.color);if(found.length!==1){const group=['BBZ','SK1','SK2/CK','SK2/CK','TTF/TTG'][r],training=run?.color.toUpperCase().endsWith('34A853')||false;let provisional={id:'unmatched-'+group+'-'+norm(part),name:part.charAt(0).toUpperCase()+part.slice(1).toLowerCase(),last:'',group,role:training?'Formation':'Moniteur',missing:true};let existing=people.find(x=>x.id===provisional.id);if(!existing)people.push(provisional);found=[existing||provisional];}let a=found[0];matched.push({id:a.id,teacher:run?.color.toUpperCase().endsWith('FF0000')||false,training:a.role==='Formation'||run?.color.toUpperCase().endsWith('34A853')||false})}
  teams[k]=matched;
  }}
+ const programmeRows=[],programmeExceptions=[];
+ for(const [sheetName,headerRow,contentRows,kind] of [['MESSAGE',5,[8,9],'message'],['ACTIVITES',4,[5],'activity']]){
+  const source=allSheets.get(sheetName);if(!source){programmeExceptions.push({sheet:sheetName,reason:'Onglet absent'});continue}
+  for(const [address,cell] of source.cells){const m=address.match(/^([A-Z]+)(\d+)$/);if(!m||+m[2]!==headerRow)continue;const d=date(cell.text);if(!d)continue;
+   const values=contentRows.map(row=>get(source,m[1]+row).trim()).filter(Boolean);
+   if(values.length)programmeRows.push({date:d,kind,text:values.join('\n'),source:sheetName+'!'+m[1]+contentRows[0]});
+  }
+ }
+ const meetingsSheet=allSheets.get('REUNIONS');
+ if(meetingsSheet)for(const [address,cell] of meetingsSheet.cells){const m=address.match(/^B(\d+)$/);if(!m)continue;const d=date(cell.text);if(!d)continue;const value=get(meetingsSheet,'C'+m[1]).trim();if(!value)continue;const timeMatch=value.match(/^(\d{1,2})\s*[h:]\s*(\d{2})\s*:?\s*/i);const time=timeMatch?timeMatch[1].padStart(2,'0')+':'+timeMatch[2]:'';const title=timeMatch?value.slice(timeMatch[0].length):value;const n=norm(title);const audience=/PLENIERE/.test(n)?'Plénière':/RESPONSABLES/.test(n)?'Responsables':'';const row={date:d,kind:'meeting',text:title,time,audience,source:'REUNIONS!C'+m[1]};programmeRows.push(row);if(!audience)programmeExceptions.push({row,reason:'Destinataires à confirmer'});
+ }
  if(!dates.length)throw Error('Aucune date reconnue dans le récapitulatif.');
- return {dates,teams,merges,raw,people,collectiveEvents,collectiveMarkers,sourceSheets:[...allSheets].map(([name,s])=>({name,cells:[...s.cells].map(([address,cell])=>({address,...cell})),merges:s.merges})),verse:get(sh,'B2'),month:dates[0].slice(0,7)};
+ return {dates,teams,merges,raw,people,collectiveEvents,collectiveMarkers,programmeRows,programmeExceptions,sourceSheets:[...allSheets].map(([name,s])=>({name,cells:[...s.cells].map(([address,cell])=>({address,...cell})),merges:s.merges})),verse:get(sh,'B2'),month:dates[0].slice(0,7)};
 };
