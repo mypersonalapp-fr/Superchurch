@@ -16,7 +16,7 @@ export async function loadMemberPlanning(request,token){
   const start=iso(month),end=iso(new Date(month.getFullYear(),month.getMonth()+1,1));
   mine.replaceChildren(el('p','Chargement…'));full.replaceChildren();
   let detail=$('dayDetail');if(!detail){detail=el('div',null,'day-detail');detail.id='dayDetail';mine.before(detail)}detail.replaceChildren();detail.hidden=true;let selected=null,allRows=[],rowsM=[],absM=[];
-  let mode=selectedMode,loaded=false,testItems=[];
+  let mode=selectedMode,loaded=false,testItems=[],testTeams=[];
   const tabs=el('div',null,'mp-tabs');
   const teamTab=el('button','👥 Équipes du jour'),myTab=el('button','👤 Mon service');
   for(const b of [teamTab,myTab])b.type='button';
@@ -50,7 +50,7 @@ export async function loadMemberPlanning(request,token){
   try{
    let rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher,counter&service_date=gte.'+start+'&service_date=lt.'+end+'&order=service_date','GET',null,token);
    let myAbs=[];try{const mid=document.body.dataset.memberId;if(mid)myAbs=await request('/rest/v1/absences?select=date_from,date_to,status&cancelled_at=is.null&member_id=eq.'+mid+'&date_to=gte.'+start+'&date_from=lt.'+end,'GET',null,token)}catch{}
-   if(window.SC_ENV?.IS_TEST){const data=await request('/rest/v1/rpc/sc_test_api','POST',{action:'personal',data:{}},token);testItems=(data.items||[]).filter(x=>x.date>=start&&x.date<end);const imported=testItems.filter(x=>x.kind==='service'&&!x.audience).map(x=>({service_date:x.date,slot:x.slot,section:x.section,group_code:x.group,teacher:x.mission==='Enseignement',counter:!!x.counter,mission:x.mission}));rows=[...rows,...imported.filter(x=>!rows.some(y=>y.service_date===x.service_date&&y.slot===x.slot&&y.section===x.section))];}
+   if(window.SC_ENV?.IS_TEST){const data=await request('/rest/v1/rpc/sc_test_api','POST',{action:'personal',data:{}},token);testTeams=(data.teams||[]).filter(x=>x.date>=start&&x.date<end);testItems=(data.items||[]).filter(x=>x.date>=start&&x.date<end);const imported=testItems.filter(x=>x.kind==='service'&&!x.audience).map(x=>({service_date:x.date,slot:x.slot,section:x.section,group_code:x.group,teacher:x.mission==='Enseignement',counter:!!x.counter,mission:x.mission}));rows=[...rows,...imported.filter(x=>!rows.some(y=>y.service_date===x.service_date&&y.slot===x.slot&&y.section===x.section))];}
    rowsM=rows;absM=myAbs;
    const grid=$('calGrid');grid.replaceChildren();
    if(grid){grid.classList.add('mp-sundays');const now=iso(new Date());const dates=[];
@@ -77,7 +77,7 @@ export async function loadMemberPlanning(request,token){
     const m=el('div',null,'svc-main');m.append(el('strong',slotName(r.slot)+' · '+(r.section||r.group_code)),el('small',(r.teacher?'📖 De service · tu enseignes':'De service')+(r.section?' · '+r.section:'')));
     c.append(dt,m);return c;
    }));
-   const all=await request('/rest/v1/rpc/planning_month','POST',{p_month:start},token);allRows=all;
+   const all=await request('/rest/v1/rpc/planning_month','POST',{p_month:start},token);allRows=[...all,...testTeams.map(x=>({service_date:x.date,slot:x.slot,section:x.section,group_code:x.group,first_name:x.label,role:x.mission,teacher:x.mission==='Enseignement',attendance:!!x.counter})).filter(x=>!all.some(y=>y.service_date===x.service_date&&y.slot===x.slot&&y.section===x.section&&nice(y.first_name)===nice(x.first_name)))];
    loaded=true;showDay(selected);
   }catch{detail.hidden=false;detail.replaceChildren(el('p','Planning indisponible pour le moment.'));}
  }
