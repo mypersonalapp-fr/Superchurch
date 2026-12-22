@@ -8,7 +8,7 @@ const nice=v=>String(v??'').toLocaleLowerCase('fr-FR').replace(/(^|[\s\-’'])(\
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 
-export async function loadMemberPlanning(request,token){
+export async function loadMemberPlanning(request,token,member={}){
  let selectedDate=null,selectedMode='teams';let month=new Date();month=new Date(month.getFullYear(),month.getMonth(),1);
  const mine=$('myServices'),full=$('fullPlanning'),title=$('planningMonth');
  async function render(){
@@ -31,16 +31,16 @@ export async function loadMemberPlanning(request,token){
     const ab=absM.find(x=>k>=x.date_from&&k<=x.date_to);if(ab)detail.append(el('p','🌴 Tu es déclaré(e) absent(e) ce jour.','day-note'));
     const my=rowsM.filter(x=>x.service_date===k);
     for(const r of my){const c=el('div',null,r.teacher?'svc teach':'svc');const m=el('div',null,'svc-main');m.append(el('strong',slotName(r.slot)+' · '+(r.section||r.group_code)),el('small',(r.teacher?'📖 De service · tu enseignes':'De service')+(r.counter?' · 🔢 Tu fais l’effectif':'')));c.append(m);detail.append(c)}
-    if(!my.length&&!ab)detail.append(el('p','Tu n’es pas de service ce dimanche.'));return;
+    if(!my.length&&!ab)detail.append(el('p','Tu n’es pas de service ce dimanche.'));
    }
    if(!loaded){detail.append(el('p','Chargement des équipes…'));return}
-   const day=allRows.filter(x=>x.service_date===k);
+   const norm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const group=norm(member.group_code);const day=allRows.filter(x=>x.service_date===k&&(mode!=='mine'||!group||[x.group_code,x.section].some(v=>norm(v)===group)));if(mode==='mine')detail.append(el('h3',group?'Mon équipe · '+member.group_code:'Équipe non renseignée · toutes les équipes','mp-date'));
    if(!day.length){detail.append(el('p','Aucun planning publié pour ce dimanche.'));return}
    for(const sl of ['morning','afternoon']){
     const box=el('section',null,'mp-service');box.append(el('h4',sl==='morning'?'☀️ Service du matin':'🌤️ Service de l’après-midi'));
     const sections=new Map();for(const r of day.filter(x=>x.slot===sl)){const sec=r.section||r.group_code||'Groupe';if(!sections.has(sec))sections.set(sec,[]);sections.get(sec).push(r)}
     if(!sections.size)box.append(el('p','Aucun service publié.'));
-    for(const [sec,ps] of sections){const line=el('div',null,'mp-group');const [icon,color]=groupMeta(sec);const tag=el('strong',icon+' '+sec,'mp-group-tag');tag.style.background=color;const names=el('div',null,'mp-names');ps.forEach((r,i)=>{if(i)names.append(document.createTextNode(', '));names.append(el('span',nice(r.first_name)+(r.role==='Responsable'?' 👸':r.role==='Aide'?' ✿':r.role==='Formation'?' 🌱':'')+(r.teacher?' 📖':'')+((r.attendance===true||r.counts_attendance===true)?' 🔢':''),'person'))});line.append(tag,names);box.append(line)}
+    for(const [sec,ps] of sections){const line=el('div',null,'mp-group');const [icon,color]=groupMeta(sec);const tag=el('strong',icon+' '+sec,'mp-group-tag');tag.style.background=color;const names=el('div',null,'mp-names');names.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%';ps.forEach(r=>{const icons=[r.role==='Responsable'?'👸':r.role==='Aide'?'✿':r.role==='Formation'?'🌱':r.role==='Accompagnement'?'🤝':'',r.teacher||r.role==='Enseignement'?'📖':'',r.attendance||r.counts_attendance||r.counter?'🔢':''].filter(Boolean).join(' ');const card=el('div',null,'person');card.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 4px;min-height:64px;border-radius:12px;background:'+(r.teacher?'#fbe3e3':r.role==='Formation'?'#e1f0d8':r.role==='Aide'?'#f1e5fa':'#fff')+';border:2px solid #fff';card.append(el('span',icons),el('strong',nice(r.first_name)));names.append(card)});line.style.cssText='display:flex;flex-direction:column;align-items:stretch;gap:8px';line.append(tag,names);box.append(line)}
     detail.append(box)
    }
 
