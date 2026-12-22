@@ -56,3 +56,9 @@
 .test-source-note{padding:10px;margin:10px 0;border:1px solid #d5c8a9;border-radius:14px;background:#fff9e8;font-size:12px}.test-source-note summary{font-weight:750;cursor:pointer}.test-source-note p{font-size:12px;line-height:1.5}.test-source-note select{width:100%;margin-top:8px}
 .test-note{background:#fff1d2}.test-collective{font-size:12px;font-weight:700;line-height:1.5;margin:6px 0}.test-empty{font-size:13px;margin:6px 0}
 @media(max-width:350px){.test-date-strip{gap:4px}.test-team-grid{gap:6px}.test-slot{padding:7px}.test-team{padding:5px}}
+
+
+/* Native Studio overlay: identical viewport and controls to the personal-space overlay. */
+.test-workspace #studioView .mono-back{align-self:flex-start;margin:8px 12px 4px;flex:none;background:#f0e2ff;color:#63379a;font:800 14px Nunito,Arial,sans-serif;border:2px solid #fff;border-radius:20px;padding:6px 14px;box-shadow:0 2px 0 #cbb0e9}
+.test-studio-preview-frame{display:block;width:100%;border:0;background:#fff5cb;min-height:320px}
+.test-menu button:nth-child(7){background:linear-gradient(145deg,#fff,#e4d7f5);box-shadow:0 4px 0 #bca2d5}

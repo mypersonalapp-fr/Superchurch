@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {handleSpaceBack} from '../js/core/space-back.js';
+for(const [mode,adminSubpage,memberSubpage,studioOpen,expected] of [['admin',false,false,false,'chooser'],['member',false,false,false,'chooser'],['admin',true,false,false,'admin'],['member',false,true,false,'member'],['member',false,false,true,'studio']]){
+ test('Back '+[mode,adminSubpage,memberSubpage,studioOpen].join('/'),()=>{const calls=[];handleSpaceBack({mode,adminSubpage,memberSubpage,studioOpen,closeStudio:()=>calls.push('studio'),backAdmin:()=>calls.push('admin'),backMember:()=>calls.push('member'),backToChooser:()=>calls.push('chooser')});assert.deepEqual(calls,[expected])})
+}
+test('header arrow in shared admin/member shell, hidden initially',()=>{const h=fs.readFileSync(new URL('../espace.html',import.meta.url),'utf8');assert.match(h,/<header class="app-head"><button[^>]+id="spaceBack"[^>]+hidden/);assert.equal((h.match(/id="spaceBack"/g)||[]).length,1)});

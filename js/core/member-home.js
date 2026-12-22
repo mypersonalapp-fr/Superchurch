@@ -4,7 +4,8 @@ import {mountActivities} from './planning-activities.js';
 import {renderPersonal} from './test-planning-ui.js';
 import {loadMemberPlanning} from './member-planning.js';
 import {initAdmin,renderContactReport} from './admin-space.js?v=da-1';
-import './mono-nav.js';
+import {show as showMemberView} from './mono-nav.js?v=space-back-1';
+import {handleSpaceBack} from './space-back.js';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js';
@@ -207,7 +208,23 @@ $('teamSave').onclick=async()=>{
  finally{selectTeamMember()}
 };
 
-function chooseMode(mode){if(!adminAllowed)return;selectedMode=mode;try{sessionStorage.setItem('sc.mode'+E.NS,mode)}catch{}$('modeChooser').hidden=true;$('modeSwitch').hidden=false;$('home').hidden=false;$('memberArea').hidden=mode==='admin';$('admin').hidden=mode!=='admin';if(mode==='admin'){adminSpace.open();}else{adminSpace.close();}window.scrollTo(0,0)}
-$('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>chooseMode('admin');$('modeSwitch').onclick=()=>{if(!adminAllowed)return;try{sessionStorage.removeItem('sc.mode'+E.NS)}catch{}adminSpace.close();$('admin').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('modeChooser').hidden=false;selectedMode='member';};
-
-
+function chooseMode(mode){
+ if(!adminAllowed)return;
+ selectedMode=mode;try{sessionStorage.setItem('sc.mode'+E.NS,mode)}catch{}
+ $('modeChooser').hidden=true;$('modeSwitch').hidden=false;$('home').hidden=false;
+ $('spaceBack').hidden=!E.IS_TEST;
+ $('memberArea').hidden=mode==='admin';$('admin').hidden=mode!=='admin';
+ if(mode==='admin')adminSpace.open();else{adminSpace.close();showMemberView(null)}
+ window.scrollTo(0,0);
+}
+function returnToChooser(){
+ if(!adminAllowed)return;
+ try{sessionStorage.removeItem('sc.mode'+E.NS)}catch{}
+ studio.close();adminSpace.close();showMemberView(null);
+ $('admin').hidden=true;$('memberArea').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('spaceBack').hidden=true;$('modeChooser').hidden=false;selectedMode='member';
+ window.scrollTo(0,0);
+}
+$('chooseMember').onclick=()=>chooseMode('member');
+$('chooseAdmin').onclick=()=>chooseMode('admin');
+$('modeSwitch').onclick=returnToChooser;
+$('spaceBack').onclick=()=>{if(E.IS_TEST&&adminAllowed)handleSpaceBack({mode:selectedMode,studioOpen:!!studio.box&&!studio.box.hidden,adminSubpage:!$('adBack').hidden,memberSubpage:$('monoHome').hidden,closeStudio:()=>studio.close(),backAdmin:()=>$('adBack').click(),backMember:()=>showMemberView(null),backToChooser:returnToChooser})};

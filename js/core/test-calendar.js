@@ -60,3 +60,65 @@ export function renderPersonalCalendar(root,items){
   if(d.meetings.length){const part=el('section','','test-slot');part.append(el('h3','👥 Réunions'));for(const m of d.meetings)part.append(box('👥 Réunion',[m.time,m.title].filter(Boolean).join(' · '),'meeting'));body.append(part)}
  })
 }
+
+
+// Import verification uses the actual Studio stylesheet inside an isolated frame.
+// This is read-only: the normal validation/publish controls and exceptions stay in the test workspace.
+const studioColors=['#f9dfca','#fae8a9','#dcefd3','#dce7fa','#efdbef','#e1ddfa'];
+const studioGroups=['BABIES','SK1','SK2','CHAMPIONS','TOPTEENS','TOPTEENS GARÇONS'];
+const studioGroupIcons=['🍼','🌈','⭐','🏆','⚡','⚡'];
+function teamGroups(items){
+ const groups=new Map();
+ for(const item of items){const key=item.section||item.group||'Équipe';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item)}
+ return [...groups];
+}
+export function renderStudioImportReview(root,draft,{onClassify}={}){
+ const days=calendarDays(draft);root.replaceChildren();if(!days.length){root.append(el('p','Aucune date disponible.'));return}
+ let day=days[0],slot='morning',monthly=false;
+ const nav=el('nav','','studio-nav');const dayView=el('button','▣ Par jour'),monthView=el('button','▦ Mensuel');dayView.type=monthView.type='button';nav.append(dayView,monthView);
+ const datebar=el('div','','dchips');datebar.id='dayChips';const periods=el('div','','ptabs');periods.id='periodTabs';const body=el('div');body.id='tables';
+ const morning=el('button','☀️ Matin','ptab'),afternoon=el('button','⛅ Après-midi','ptab');morning.type=afternoon.type='button';periods.append(morning,afternoon);
+ root.append(nav,datebar,periods,body);
+ const openDay=d=>{day=d;monthly=false;paint()};
+ dayView.onclick=()=>{monthly=false;paint()};monthView.onclick=()=>{monthly=true;paint()};
+ morning.onclick=()=>{slot='morning';paint()};afternoon.onclick=()=>{slot='afternoon';paint()};
+ function percent(d){const groups=teamGroups(d[slot]).filter(([,items])=>items.some(x=>!x.audience));return groups.length?Math.round(groups.filter(([,items])=>items.some(x=>x.counter)).length/groups.length*100):0}
+ function paint(){
+  dayView.setAttribute('aria-pressed',String(!monthly));monthView.setAttribute('aria-pressed',String(monthly));datebar.hidden=monthly;periods.hidden=monthly;datebar.replaceChildren();
+  for(const d of days){const b=el('button','','dchip'+(d===day?' on':''));b.type='button';b.setAttribute('aria-pressed',String(d===day));const progress=el('progress');progress.max=100;progress.value=percent(d);progress.title='Effectifs renseignés';b.append(el('small',fmt(d.date,{weekday:'short'})),el('b',d.date.slice(-2)),progress,el('small',percent(d)+'%'));b.setAttribute('aria-label',fmt(d.date,{weekday:'long',day:'numeric',month:'long'})+' · '+percent(d)+'% des effectifs renseignés');b.onclick=()=>openDay(d);datebar.append(b)}
+  morning.classList.toggle('on',slot==='morning');afternoon.classList.toggle('on',slot==='afternoon');morning.setAttribute('aria-pressed',String(slot==='morning'));afternoon.setAttribute('aria-pressed',String(slot==='afternoon'));body.replaceChildren();
+  if(monthly){const grid=el('div','','studio-cards');for(const d of days){const c=el('article','','studio-group');c.style.setProperty('--group-color','#f1e7fc');const b=el('button',fmt(d.date,{weekday:'short',day:'numeric',month:'short'}),'studio-group-title');b.type='button';b.onclick=()=>openDay(d);c.append(b,el('p','☀️ '+d.morning.filter(x=>!x.audience).length+' affectation(s)'),el('p','⛅ '+d.afternoon.filter(x=>!x.audience).length+' affectation(s)'));if(d.meetings.length)c.append(el('p','👥 '+d.meetings.length+' réunion(s)'));grid.append(c)}body.append(grid);return}
+  const legend=el('div','✿　🌱　🔢　📖','studio-legend');legend.setAttribute('aria-label','Aide, formation, effectif, enseignement');
+  body.append(legend,el('div',(slot==='morning'?'Service du matin':'Service de l’après-midi')+' · '+day[slot].filter(x=>!x.audience).length+' affectation(s)','studio-service'));
+  const grid=el('div','','studio-cards');
+  for(const [section,team] of teamGroups(day[slot])){
+   const pos=Math.max(0,studioGroups.indexOf(section.split(' / ')[0]));const c=el('article','','studio-group');c.style.setProperty('--group-color',studioColors[pos]);const head=el('header');head.append(el('span',studioGroupIcons[pos]+' '+section,'studio-group-title'));c.append(head);
+   const names=el('div','','studio-members');for(const x of team){if(x.audience){names.append(el('div',x.title||'Tous les moniteurs','studio-name'));continue}const role=x.mission==='Enseignement'?'teacher':x.mission==='Formation'?'training':x.mission==='Aide'?'aide':'';const row=el('div','','studio-name '+role);row.append(el('span',x.label||'Nom non renseigné'),el('span',' '+(x.mission==='Aide'?'✿':missionIcon[x.mission]||'🤝')+(x.counter?' 🔢':''),'mission-icons'));if(!x.member_id)row.append(el('small',' · Fiche à vérifier'));names.append(row)}
+   const count=team.filter(x=>x.counter).length;c.append(names,el('div',team.filter(x=>!x.audience).length+' membre(s)','studio-meta'),el('div','🔢 '+count+'/1'+(count?' ✓':' ◌'),'studio-count'+(count?' complete':'')));grid.append(c);
+  }
+  if(grid.children.length)body.append(grid);else body.append(el('p','Aucune affectation renseignée.','studio-meta'));
+  const content=slot==='morning'?day.message:day.activity;
+  if(content)body.append(box(slot==='morning'?'📖 Message du matin':'🎨 Activité de l’après-midi',content,'test-programme-card'));
+  programmeNotes(body,day,slot);
+  for(const n of day.notes.filter(n=>n.kind==='staff_note'&&n.slot===slot))body.append(box('⚠️ Aide TopTeens',n.reason,'test-note'));
+  if(day.meetings.length){body.append(el('h3','👥 Réunions'));for(const m of day.meetings)body.append(box(m.time||'Horaire non précisé',m.title,'meeting'))}
+  for(const n of day.notes.filter(n=>n.kind==='meeting_note'||n.kind==='meeting')){
+   const detail=el('details','','test-source-note');detail.append(el('summary',n.selection&&n.selection!=='Ne pas intégrer'?'Destinataires confirmés':'Note de l’onglet Réunions — non publiée'),box([n.source,n.time].filter(Boolean).join(' · '),n.text));
+   if(onClassify){const sel=el('select');sel.setAttribute('aria-label','Destinataires de la réunion');for(const opt of ['Ne pas intégrer','Tous les membres','Responsables','BBZ','SK1','SK2/CK','TTF/TTG'])sel.add(new Option(opt,opt));sel.value=n.selection||'Ne pas intégrer';sel.onchange=()=>{n.selection=sel.value;onClassify(n,sel.value);detail.querySelector('summary').textContent=sel.value==='Ne pas intégrer'?'Note de l’onglet Réunions — non publiée':'Destinataires confirmés'};detail.append(sel)}body.append(detail);
+  }
+  for(const x of day.exceptions)body.append(box(x.reason,x.row?.text||'','blocked'));
+ }
+ paint();
+}
+export function mountStudioImportReview(root,draft,options){
+ const frame=el('iframe','','test-studio-preview-frame');frame.title='Vérification Excel — présentation Planning Studio';
+ // No untrusted workbook contents enter srcdoc; cells are rendered with textContent.
+ frame.srcdoc='<!doctype html><html lang="fr"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../css/test-planning.css"><link rel="stylesheet" href="../css/planning-atelier.css"><style>html,body{height:auto!important;min-height:0!important}main{height:auto!important;min-height:0!important;overflow:visible!important;margin:0!important;padding:4px!important}main [hidden]{display:none!important}.studio-group .studio-name{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}.studio-group-title{max-width:100%}</style></head><body><main></main></body></html>';
+ frame.addEventListener('load',()=>{
+  const inner=frame.contentDocument?.querySelector('main');if(!inner)return;
+  renderStudioImportReview(inner,draft,options);
+  const resize=()=>{if(frame.isConnected)frame.style.height=Math.ceil(inner.getBoundingClientRect().height+8)+'px'};
+  resize();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(resize);observer.observe(inner)}
+ });
+ root.replaceChildren(frame);
+}

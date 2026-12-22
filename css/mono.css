@@ -286,3 +286,7 @@ html.in-view p.private{display:none!important}
 #view-planning .mp-names{color:#352058;line-height:1.55;overflow-wrap:anywhere;font-size:.95rem}
 #view-planning .mp-legend{font-size:.8rem;text-align:center;color:#48206f;background:#f5eaff;border-radius:14px;padding:10px}
 @media(min-width:850px){#view-planning:has(.mp-sundays){display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}#view-planning[hidden]{display:none!important}#view-planning>h2,#view-planning>.mono-back{grid-column:1/-1}#view-planning>.plan-nav{grid-column:1}#view-planning .mp-sundays{grid-column:1;grid-template-columns:1fr}#view-planning #dayDetail{grid-column:2;grid-row:3/span 2}}
+
+
+/* Test uniquement : même petite touche de retour que l'accueil test. */
+.app-head .space-back{position:absolute;left:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;padding:0;border:2px solid white;border-radius:14px;background:#fffdf9;box-shadow:0 3px 0 #d9b96b;color:#48206f;font:800 26px/1 Nunito,system-ui,sans-serif;cursor:pointer}.app-head .space-back[hidden]{display:none!important}
