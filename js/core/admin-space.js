@@ -36,7 +36,7 @@ export function renderContactReport(r,{API,KEY,getToken}){
 }
 
 export function initAdmin({API,KEY,getToken}){
- let dir=[],view='home',param=null,filters={q:'',group:'all',status:'all',shown:12},openGroup=null,flash='';
+ let dir=[],view='home',param=null,filters={q:'',group:'all',status:'all',shown:12},openGroup=null,flash='',previous=[];
  async function call(path,method='GET',body){
   const r=await fetch(API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()},...(body?{body:JSON.stringify(body)}:{})});
   const raw=await r.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{}
@@ -46,7 +46,7 @@ export function initAdmin({API,KEY,getToken}){
  async function load(){dir=await call('/rest/v1/rpc/admin_member_list','POST',{})}
  const root=()=>$('adView');
  const titles={home:'Administration',members:'Membres',fiche:'Fiche membre',add:'Ajouter un membre',annuaire:'Annuaire',leaders:'Responsables',stats:'Statistiques',reports:'Rapports',supplies:'Matériel'};
- function go(v,p=null,msg=''){view=v;param=p;flash=msg;render();window.scrollTo(0,0)}
+ function go(v,p=null,msg='',record=true){if(record&&(v!==view||p!==param))previous.push({view,param});view=v;param=p;flash=msg;render();window.scrollTo(0,0)}
  function render(){
   $('adTitle').textContent=titles[view]||'Administration';
   $('adBack').hidden=view==='home';
@@ -54,7 +54,7 @@ export function initAdmin({API,KEY,getToken}){
   const r=root();r.replaceChildren();
   ({home:renderHome,members:renderMembers,fiche:renderFiche,add:renderAdd,annuaire:renderAnnuaire,leaders:renderLeaders,stats:renderStats,reports:r=>renderContactReport(r,{API,KEY,getToken}),supplies:renderSupplies}[view]||renderHome)(r);
  }
- $('adBack').onclick=()=>go(view==='fiche'?'members':'home');
+ $('adBack').onclick=()=>{const prior=previous.pop();go(prior?.view||'home',prior?.param??null,'',false)};
 
  // ---------- Accueil ----------
  function renderHome(r){
@@ -158,7 +158,7 @@ export function initAdmin({API,KEY,getToken}){
    del.onclick=async()=>{
     if(!confirm('Supprimer définitivement '+fullName(m)+' ? Cette action est irréversible.'))return;
     del.disabled=true;dmsg.textContent='Suppression…';
-    try{await call('/rest/v1/rpc/admin_delete_member','POST',{target_id:m.id});await load();go('members')}
+    try{await call('/rest/v1/rpc/admin_delete_member','POST',{target_id:m.id});await load();const prior=previous.pop();go(prior?.view||'members',prior?.param??null,'',false)}
     catch(err){dmsg.textContent='Non supprimé : '+err.message;del.disabled=false}
    };
    r.append(h('div',{class:'ad-danger'},del,dmsg));
@@ -263,8 +263,9 @@ export function initAdmin({API,KEY,getToken}){
  async function open(){
   document.querySelector('.member-space').classList.add('admin-view');
   $('adStatus').hidden=false;$('adStatus').textContent='Chargement…';root().replaceChildren();
-  try{await load();flash='';go('home')}catch(err){$('adStatus').textContent='Accès indisponible ou non autorisé.'}
+  try{await load();flash='';previous=[];go('home',null,'',false)}catch(err){$('adStatus').textContent='Accès indisponible ou non autorisé.'}
  }
- function close(){document.querySelector('.member-space').classList.remove('admin-view');dir=[];root().replaceChildren();view='home'}
+ function close(){document.querySelector('.member-space').classList.remove('admin-view');dir=[];root().replaceChildren();view='home';param=null;previous=[]}
  return {open,close};
 }
+

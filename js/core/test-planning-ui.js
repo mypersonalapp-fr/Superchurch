@@ -1,3 +1,4 @@
+import {createTestNavigation} from './test-navigation.js';
 import {readSession,saveSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js';
 import {buildTestPayload} from './test-planning-model.js';
@@ -14,9 +15,16 @@ async function start(){
  const rpc=(action,data={})=>call('/rest/v1/rpc/sc_test_api',{action,data},token);
  let directory=[],draft=null,st;
  const panels=[...document.querySelectorAll('[data-test-panel]')], menu=$('testMenu'), back=$('testBack');
- function openView(name){const valid=panels.some(p=>p.dataset.testPanel===name);menu.hidden=valid;back.hidden=!valid;for(const p of panels)p.hidden=!valid||p.dataset.testPanel!==name;window.scrollTo(0,0)}
+ const headerBack=$('testHeaderBack');
+ const navigation=createTestNavigation({history,location,listen:(event,fn)=>window.addEventListener(event,fn),views:panels.map(p=>p.dataset.testPanel),render(name){
+  menu.hidden=!!name;back.hidden=!name;for(const p of panels)p.hidden=p.dataset.testPanel!==name;
+  headerBack.setAttribute('aria-label',name?'Retour à l’écran précédent':'Retour au choix des espaces');
+  window.scrollTo(0,0);
+ }});
+ const openView=name=>navigation.open(name);
  for(const b of menu.querySelectorAll('[data-test-view]'))b.onclick=()=>openView(b.dataset.testView);
- back.onclick=()=>openView(null);
+ back.onclick=()=>navigation.back();
+ headerBack.onclick=e=>{if(navigation.back())e.preventDefault()};
  function renderDirectory(){
   const q=$('directorySearch').value.toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const root=$('directoryList');root.replaceChildren();
@@ -69,3 +77,4 @@ async function start(){
  $('publish').onclick=run(async()=>{if(!draft)return;const {services,meetings,days}=draft;st=await rpc('publish',{month:$('month').value,payload:{services,meetings,days}});$('publish').hidden=true;$('review').replaceChildren();draft=null;await refresh();openView('journal');$('status').textContent='Planning publié en test. Aucun envoi réel.'});
 }
 if($('work')&&$('file'))start();
+
