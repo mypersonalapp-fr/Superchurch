@@ -1,11 +1,16 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Superchurch — import test isolé</title><link rel="stylesheet" href="../css/planning-activities.css"></head><body style="margin:0;background:#fff2bd"><main class="sc-activities"><h1>Superchurch — test Excel</h1><p>Lecture locale uniquement. Aucun envoi ni publication.</p><label>Planning Excel <input id="file" type="file" accept=".xlsx"></label><p id="status" role="status"></p><div id="review"></div><div id="root"></div></main><script src="../js/pages/planning-xlsx.js"></script><script type="module">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Superchurch — import test isolé</title><link rel="stylesheet" href="../css/planning-activities.css"><link rel="stylesheet" href="../css/planning-layout-safety.css"></head><body style="margin:0;background:#fff2bd"><main class="sc-activities"><h1>Superchurch — test Excel</h1><p>Lecture locale uniquement. Aucun envoi ni publication.</p><label>Planning Excel <input id="file" type="file" accept=".xlsx"></label><p id="status" role="status"></p><div id="review"></div><div id="root"></div></main><script src="../js/pages/planning-xlsx.js"></script><script type="module">
 import {mountActivities} from '../js/core/planning-activities.js';
 import {normalizeProgramme} from '../js/core/planning-programme.js';
+import {stageDelivery} from '../js/core/planning-delivery.js';
 const $=id=>document.getElementById(id);
 $('file').onchange=async e=>{ $('root').replaceChildren();$('review').replaceChildren();$('status').textContent='Lecture…';try{
 const parsed=await window.readPlanningWorkbook(e.target.files[0]);const result=normalizeProgramme(parsed.programmeRows,parsed.dates);
 $('status').textContent=result.days.length+' dates · '+result.meetings.length+' réunions reconnues · '+result.exceptions.length+' exceptions';
 for(const x of result.exceptions){const p=document.createElement('p');p.textContent=(x.row?.source||'')+' — '+x.reason+' : '+(x.row?.text||'');$('review').append(p)}
+const people=new Map(parsed.people.map(p=>[p.id,p]));
+const assignments=Object.entries(parsed.teams).flatMap(([slot,team])=>team.map(a=>({...a,slot,member_id:a.id,raw_name:people.get(a.id)?.name})));
+const delivery=stageDelivery(assignments,[]);
+const note=document.createElement('p');note.textContent=assignments.length+' affectations conservées. Annuaire non connecté dans cet aperçu isolé : aucune diffusion réelle.';$('review').append(note);
 mountActivities($('root'),result.days,parsed.month);
 }catch(err){$('status').textContent=err.message}};
 </script></body></html>
