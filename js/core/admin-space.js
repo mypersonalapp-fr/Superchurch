@@ -1,3 +1,4 @@
+import {configureTestWorkspaceLink} from './test-workspace-link.js';
 import {renderStatsTab} from './stats-tab.js';
 import {mountSupplies,attachSupplyStats} from './supplies.js';
 // Espace Administration : rubriques courtes (accueil, membres, fiche, ajout, annuaire, responsables, statistiques).
@@ -65,6 +66,7 @@ export function initAdmin({API,KEY,getToken}){
   const grid=h('div',{class:'ad-tiles'},tiles.map(([i,t,s,v,c])=>h('button',{type:'button',class:'ad-tile '+c,onclick:()=>{if(v==='members')filters={q:'',group:'all',status:'all',shown:12};go(v)}},h('span',{class:'ad-ico'},i),h('strong',{},t),h('small',{},s),h('span',{class:'ad-chev'},'›'))));
   grid.append(h('a',{class:'ad-tile t6',href:'planning-atelier.html'},h('span',{class:'ad-ico'},'📅'),h('strong',{},'Planning Studio'),h('small',{},'Importer · Créer · Publier'),h('span',{class:'ad-chev'},'›')));
   grid.append(h('button',{type:'button',class:'ad-tile t2',onclick:()=>go('supplies')},h('span',{class:'ad-ico'},'🛍️'),h('strong',{},'Matériel'),h('small',{},'Demandes, achats, dépenses'),h('span',{class:'ad-chev'},'›')));
+  if(window.SC_ENV?.IS_TEST)grid.append(configureTestWorkspaceLink(h('a',{class:'ad-tile t1',id:'adminTestWorkspaceLink'},h('span',{class:'ad-ico','aria-hidden':'true'},'🧪'),h('strong',{},'Espace test'),h('small',{},'Import et diffusion'),h('span',{class:'ad-chev'},'›'))));
   r.append(grid);
  }
 
@@ -268,4 +270,5 @@ export function initAdmin({API,KEY,getToken}){
  function close(){document.querySelector('.member-space').classList.remove('admin-view');dir=[];root().replaceChildren();view='home';param=null;previous=[]}
  return {open,close};
 }
+
 

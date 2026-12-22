@@ -1,8 +1,9 @@
+import {configureTestWorkspaceLink} from './test-workspace-link.js';
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js';
 import {renderPersonal} from './test-planning-ui.js';
 import {loadMemberPlanning} from './member-planning.js';
-import {initAdmin,renderContactReport} from './admin-space.js';
+import {initAdmin,renderContactReport} from './admin-space.js?v=da-1';
 import './mono-nav.js';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
@@ -107,11 +108,8 @@ $('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getIt
   loadMemberPlanning(request,token).catch(()=>{});
   if(E.IS_TEST){
    $('testActivitiesTile').hidden=false;
-   $('testWorkspaceLink').hidden=!(m.is_admin||m.first_name.toLowerCase()==='afie');
-   if(new URLSearchParams(location.search).get('return')==='directory'){
-    const a=$('testWorkspaceLink');a.href='tests/activities-preview.html?test=1#directory';a.textContent='‹ Retour à l’annuaire de test';
-    a.onclick=e=>{try{const from=new URL(document.referrer);if(from.origin===location.origin&&/\/tests\/activities-preview(?:\.html)?$/.test(from.pathname)){e.preventDefault();history.back();return}}catch{}e.preventDefault();location.replace(a.href)};
-   }
+   const testLink=configureTestWorkspaceLink($('testWorkspaceLink'));
+   testLink.hidden=!(m.is_admin||m.first_name.toLowerCase()==='afie');
    async function loadTestPersonal(){
     const data=await request('/rest/v1/rpc/sc_test_api','POST',{action:'personal',data:{}},token);
     const root=$('testPersonalPlanning');root.hidden=false;renderPersonal(root,data.items||[]);if(data.items?.length){const heading=document.createElement('h3');heading.textContent='Planning importé en test';root.prepend(heading);}
@@ -211,4 +209,5 @@ $('teamSave').onclick=async()=>{
 
 function chooseMode(mode){if(!adminAllowed)return;selectedMode=mode;try{sessionStorage.setItem('sc.mode'+E.NS,mode)}catch{}$('modeChooser').hidden=true;$('modeSwitch').hidden=false;$('home').hidden=false;$('memberArea').hidden=mode==='admin';$('admin').hidden=mode!=='admin';if(mode==='admin'){adminSpace.open();}else{adminSpace.close();}window.scrollTo(0,0)}
 $('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>chooseMode('admin');$('modeSwitch').onclick=()=>{if(!adminAllowed)return;try{sessionStorage.removeItem('sc.mode'+E.NS)}catch{}adminSpace.close();$('admin').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('modeChooser').hidden=false;selectedMode='member';};
+
 

@@ -1,4 +1,4 @@
-import {createTestNavigation} from './test-navigation.js';
+import {createTestNavigation} from './test-navigation.js?v=2';
 import {readSession,saveSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js';
 import {buildTestPayload} from './test-planning-model.js';
@@ -24,7 +24,7 @@ async function start(){
  const openView=name=>navigation.open(name);
  for(const b of menu.querySelectorAll('[data-test-view]'))b.onclick=()=>openView(b.dataset.testView);
  back.onclick=()=>navigation.back();
- headerBack.onclick=e=>{if(navigation.back())e.preventDefault()};
+ headerBack.onclick=e=>{if(navigation.current){e.preventDefault();navigation.back()}};
  function renderDirectory(){
   const q=$('directorySearch').value.toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const root=$('directoryList');root.replaceChildren();
@@ -77,4 +77,5 @@ async function start(){
  $('publish').onclick=run(async()=>{if(!draft)return;const {services,meetings,days}=draft;st=await rpc('publish',{month:$('month').value,payload:{services,meetings,days}});$('publish').hidden=true;$('review').replaceChildren();draft=null;await refresh();openView('journal');$('status').textContent='Planning publié en test. Aucun envoi réel.'});
 }
 if($('work')&&$('file'))start();
+
 

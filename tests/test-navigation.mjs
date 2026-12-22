@@ -14,3 +14,6 @@ test('publication journal returns to import, then to test menu',()=>{const t=set
 test('refresh does not lose current module or previous screen',()=>{const t=setup();t.nav.open('personal');const nav=t.reload();assert.equal(nav.current,'personal');nav.back();assert.equal(t.current,null)});
 test('return from separate studio or directory deep link stays in test',()=>{for(const x of ['personal','directory']){const t=setup('#'+x);assert.equal(t.current,x);t.nav.back();assert.equal(t.current,null)}});
 test('invalid route defaults safely to test dashboard',()=>{const t=setup('#unknown');assert.equal(t.current,null);assert.equal(t.location.hash,'')});
+
+
+test('in-app Back never calls the browser back API, including nested screens',()=>{const t=setup();t.nav.open('import');t.nav.open('journal');t.h.back=()=>{throw Error('Safari leaves document')};assert.equal(t.nav.back(),true);assert.equal(t.current,'import');assert.equal(t.nav.back(),true);assert.equal(t.current,null)});
