@@ -3,14 +3,14 @@ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim
 export function normalizeProgramme(rows, validDates){
  const dates=new Set(validDates), days=new Map(), meetings=new Map(), exceptions=[];
  for(const row of rows){
-  if(!dates.has(row.date)&&!/^\d{4}-\d{2}-\d{2}$/.test(row.date||'')){exceptions.push({row,reason:'Date non reconnue'});continue}
-  const text=String(row.text||'').trim();if(!text)continue;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(row.date||'')||!Number.isFinite(Date.parse(row.date+'T00:00:00Z'))||new Date(row.date+'T00:00:00Z').toISOString().slice(0,10)!==row.date){exceptions.push({row,reason:'Date non reconnue'});continue}
+  const text=String(row.text||'');if(!text.trim())continue;
   if(row.kind==='message'||row.kind==='activity'){
    const day=days.get(row.date)||{date:row.date,message:'',activity:''};
    if(day[row.kind]&&norm(day[row.kind])!==norm(text)){exceptions.push({row,reason:'Contenus multiples à vérifier'});continue}
    day[row.kind]=text;days.set(row.date,day);
   }else if(row.kind==='meeting'){
-   const a=norm(row.audience), audience=a==='PLENIERE'?'all':a==='RESPONSABLES'?'leaders':row.group?'group':null;
+   const a=norm(row.audience), audience=a==='PLENIERE'?'all':a==='RESPONSABLES'?'leaders':a==='GROUPE'&&row.group?'group':null;
    if(!audience){exceptions.push({row,reason:'Destinataires non reconnus'});continue}
    const time=String(row.time||'').trim();if(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){exceptions.push({row,reason:'Horaire non reconnu'});continue}
    const key=JSON.stringify([row.date,time,norm(text),audience,norm(row.group)]);
