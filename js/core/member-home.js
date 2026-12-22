@@ -1,6 +1,6 @@
 import {configureTestWorkspaceLink} from './test-workspace-link.js';
 import {readSession,saveSession,clearSession} from './session-store.js';
-import {mountActivities} from './planning-activities.js?v=split-1';
+import {mountActivities} from './planning-activities.js?v=archives-1';
 import {renderPersonal} from './test-planning-ui.js?v=publication-2';
 import {loadMemberPlanning} from './member-planning.js?v=compact-slots-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=da-1';
