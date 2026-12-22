@@ -152,6 +152,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  $('save').onclick=()=>{if((imported||real)){$('save').disabled=true;saveReal().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{$('save').disabled=false});return}try{localStorage.setItem(window.SC_ENV?.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2',JSON.stringify({month,teams,extra,people,raw,merges,imported}));$('feedback').textContent='Brouillon fictif enregistré sur cet appareil.'}catch{$('feedback').textContent='Stockage local indisponible.'}};
  $('publish').onclick=()=>{if($('publish').disabled)return;if((imported||real)){publishReal();return}notifs=Object.entries(teams).flatMap(([k,a])=>a.filter(x=>x.teacher).map(x=>person(x.id)?.name+' — Enseignement '+fmt(k.split('|')[0])+' · '+labels[+k.split('|')[2]]+' · '+(+k.split('|')[1]?'Après-midi':'Matin')));$('state').textContent='Publié (simulation)';$('feedback').textContent=notifs.length+' notification(s) simulée(s). Aucune publication réelle.'};
  async function publishReal(){
+ if(SC_ENV.IS_TEST){$('feedback').textContent='Pour publier en simulation, ouvre l’Espace test depuis l’accueil.';return;}
  if(window.SC_ENV?.IS_TEST&&!SC_ENV.API.startsWith('https://vetbicbysoguqasxuoff.supabase.co'))throw Error('Base test incorrecte.');
  const b=$('publish');b.disabled=true;
  try{

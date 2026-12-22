@@ -21,4 +21,4 @@ export function saveSession(rt,keep,ns=NS0){
   else{const p=j(localStorage.getItem(PKEY));if(p&&p.exp>Date.now())localStorage.setItem(PKEY,JSON.stringify({refresh_token:rt,exp:p.exp}))}
  }catch{}
 }
-export function clearSession(){try{for(const ns of ['','.test']){sessionStorage.removeItem(K(ns));localStorage.removeItem(P(ns))}}catch{}}
+export function clearSession(){try{for(const ns of [NS0]){sessionStorage.removeItem(K(ns));localStorage.removeItem(P(ns))}}catch{}}

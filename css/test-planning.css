@@ -1,0 +1,16 @@
+.test-workspace{max-width:760px;margin:auto;padding:12px;box-sizing:border-box;color:#48206f}
+.test-workspace *, .test-personal *{min-width:0;box-sizing:border-box;word-break:normal;overflow-wrap:normal;hyphens:none}
+.test-workspace h1{font-size:23px;margin:12px 0}.test-workspace h2{font-size:18px;margin:16px 0 8px}
+.test-workspace .sc-grid,.test-personal .sc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.test-workspace button,.test-workspace select,.test-workspace input:not([type=checkbox]){max-width:100%;font:inherit;white-space:normal;min-height:40px;border:2px solid white;padding:8px 10px;border-radius:15px;background:#fffdf9;color:#48206f}
+.test-workspace button{font-weight:750;box-shadow:0 3px 0 #c6b0dc;cursor:pointer;background:#eadcf6}
+.test-workspace button:disabled{opacity:.55;cursor:default}
+.test-workspace select,.test-workspace input[type=month]{width:100%}
+.sc-test-card{display:grid;gap:6px;border:2px solid white;border-radius:17px;background:#f3e8fa;padding:10px;box-shadow:0 3px 0 #cdbce8;margin:8px 0}
+.sc-test-card p,.sc-test-card h3{margin:0;line-height:1.4;white-space:pre-wrap}.sc-test-card h3{font-size:15px}
+.sc-test-card.meeting{background:#dce7fa}.sc-test-card.service{background:#e5efdc}.sc-test-card.blocked{background:#ffead8}
+.sc-test-card .sc-name{overflow-x:auto;max-width:100%}
+.sc-test-status{padding:10px;background:#fff0bd;border-radius:15px;font-weight:700}
+.test-workspace [hidden],.test-personal [hidden]{display:none!important}.sc-test-list{display:grid;gap:8px}
+@media(max-width:360px){.test-workspace{padding:8px}.test-workspace .sc-grid,.test-personal .sc-grid{gap:7px}.sc-test-card{padding:8px}}
+#testWorkspaceLink[hidden],#testActivitiesTile[hidden],#testPersonalPlanning[hidden]{display:none!important}.sc-test-card p{overflow-x:auto}

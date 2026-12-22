@@ -105,7 +105,7 @@ export function initAdmin({API,KEY,getToken}){
   if(!m.phone&&!m.email)contact.textContent='Aucune coordonnée enregistrée.';
   r.append(contact);
   // Invitation, directement dans la fiche
-  const canInvite=m.active&&!m.is_admin&&m.role!=='Formation'&&(!m.linked||m.account_status==='Activation en attente');
+  const canInvite=!window.SC_ENV?.IS_TEST&&m.active&&!m.is_admin&&m.role!=='Formation'&&(!m.linked||m.account_status==='Activation en attente');
   if(canInvite){
    const box=h('div',{class:'ad-invite'});
    if(!m.email)box.append(h('p',{},'Ajoute une adresse e-mail ci-dessous pour pouvoir envoyer l’invitation.'));
@@ -126,7 +126,7 @@ export function initAdmin({API,KEY,getToken}){
    field('first_name','Prénom','text',nice(m.first_name)),field('last_name','Nom','text',nice(m.last_name)),
    field('phone','Téléphone','tel',m.phone),field('email','E-mail','email',m.email),
    field('group_code','Groupe',null,m.group_code,ALL_GROUPS),field('role','Fonction',null,m.role,ROLES),genderField(f,m.gender));
-  f.first_name.required=true;const mailOk=!m.linked||m.account_status==='Activation en attente';f.email.disabled=!mailOk;f.group_code.disabled=protectedRole;f.role.disabled=protectedRole;
+  f.first_name.required=true;const mailOk=!m.linked||(!window.SC_ENV?.IS_TEST&&m.account_status==='Activation en attente');f.email.disabled=!mailOk;f.group_code.disabled=protectedRole;f.role.disabled=protectedRole;
   const act=h('input',{type:'checkbox'});act.checked=!!m.active;act.disabled=m.is_admin||m.role==='Administrateur';
   form.append(h('label',{class:'ad-check'},act,' Fiche active'));
   if(m.linked&&mailOk)form.append(h('p',{class:'ad-hint'},'Tu peux changer l’adresse tant que le compte n’est pas activé. Pense ensuite à relancer l’invitation.'));

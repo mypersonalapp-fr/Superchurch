@@ -1,4 +1,6 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
+import {mountActivities} from './planning-activities.js';
+import {renderPersonal} from './test-planning-ui.js';
 import {loadMemberPlanning} from './member-planning.js';
 import {initAdmin,renderContactReport} from './admin-space.js';
 import './mono-nav.js';
@@ -66,6 +68,7 @@ async function load(){
      m.phone=ph||null;if(bd)birthIso=bd;$('phone').textContent=m.phone||'Téléphone non renseigné';if(bd)$('birth').textContent='Date de naissance : '+bd.split('-').reverse().join('/');
      let msg='✓ Coordonnées enregistrées.';
      if(em&&em!==(user.email||'').toLowerCase()){
+      if(E.IS_TEST)throw Error('Changement e-mail avec envoi désactivé en test');
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){out.textContent='Adresse e-mail invalide.';return}
       await request('/auth/v1/user?redirect_to='+encodeURIComponent(location.origin+'/auth'),'PUT',{email:em},token);
       msg+=' Un lien de confirmation a été envoyé à '+em+' : clique dessus pour valider le changement.';
@@ -92,7 +95,7 @@ async function load(){
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
 {const pp=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit'}).formatToParts(new Date()),mm=pp.find(x=>x.type==='year').value+'-'+pp.find(x=>x.type==='month').value+'-01';request('/rest/v1/monthly_verses?select=text&month_start=eq.'+mm,'GET',null,token).then(r=>{if(r&&r[0]&&r[0].text){$('verseTxt').textContent=r[0].text;$('verseCard').hidden=false}}).catch(()=>{})}
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
-document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initPush({API,KEY,getToken:()=>token,memberId:m.id});
+document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});if(!E.IS_TEST)initPush({API,KEY,getToken:()=>token,memberId:m.id});else $('pushMsg').textContent='Notifications réelles désactivées en test.';
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
 {const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token}))}}
 {const sctx={API,KEY,getToken:()=>token};
@@ -102,6 +105,18 @@ document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,mem
  supplyBadge(sctx).then(n=>{const t=$('suppliesTile');t.querySelector('.dot-new')?.remove();if(n>0)t.append(Object.assign(document.createElement('span'),{className:'dot-new',textContent:String(n)}))}).catch(()=>{})}
 $('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getItem('sc.mode'+E.NS)}catch{}if(sm==='admin'||sm==='member')chooseMode(sm);else $('modeChooser').hidden=false;}else{$('home').hidden=false;}
   loadMemberPlanning(request,token).catch(()=>{});
+  if(E.IS_TEST){
+   $('testActivitiesTile').hidden=false;
+   $('testWorkspaceLink').hidden=!(m.is_admin||m.first_name.toLowerCase()==='afie');
+   async function loadTestPersonal(){
+    const data=await request('/rest/v1/rpc/sc_test_api','POST',{action:'personal',data:{}},token);
+    const root=$('testPersonalPlanning');root.hidden=false;renderPersonal(root,data.items||[]);if(data.items?.length){const heading=document.createElement('h3');heading.textContent='Planning importé en test';root.prepend(heading);}
+    mountActivities($('testActivities'),data.days||[]);
+   }
+   $('testActivitiesTile').addEventListener('click',()=>loadTestPersonal().catch(()=>{$('testActivities').textContent='Programme de test indisponible.'}));
+   document.querySelectorAll('[data-open=planning]').forEach(x=>x.addEventListener('click',()=>loadTestPersonal().catch(()=>{})));
+   loadTestPersonal().catch(()=>{});
+  }
  }catch{await logout()}
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){$('home').hidden=true;location.reload()}});
