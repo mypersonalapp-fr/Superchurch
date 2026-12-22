@@ -26,15 +26,16 @@ export async function loadMemberPlanning(request,token,member={}){
    selected=k;selectedDate=k;selectedMode=mode;detail.replaceChildren();detail.hidden=false;mine.hidden=true;full.parentElement.hidden=true;
    teamTab.classList.toggle('active',mode==='teams');myTab.classList.toggle('active',mode==='mine');
    teamTab.setAttribute('aria-pressed',String(mode==='teams'));myTab.setAttribute('aria-pressed',String(mode==='mine'));
-   detail.append(tabs,el('h3',parse(k).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),'mp-date'));const legend=el('div',null,'mp-legend');legend.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0';for(const [label,color,bg] of [['📖 Enseignement','#a32232','#fbe3e3'],['🌱 Formation','#28733d','#e1f0d8'],['🔢 Effectifs','#315b9a','#e1eaf8'],['✿ Aide','#713a98','#f1e5fa'],['🤝 Accompagnement','#302b26','#fff9e8'],['👸 Responsable','#48206f','#fff9e8']]){const tile=el('span',label);tile.style.cssText='color:'+color+';background:'+bg+';border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;font-weight:700';legend.append(tile)}detail.append(legend);
+   detail.append(tabs);const legend=el('div',null,'mp-legend');legend.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0';for(const [label,color,bg] of [['📖 Enseignement','#a32232','#fbe3e3'],['🌱 Formation','#28733d','#e1f0d8'],['🔢 Effectifs','#315b9a','#e1eaf8'],['✿ Aide','#713a98','#f1e5fa'],['🤝 Accompagnement','#302b26','#fff9e8'],['👸 Responsable','#48206f','#fff9e8']]){const tile=el('span',label);tile.style.cssText='color:'+color+';background:'+bg+';border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;font-weight:700';legend.append(tile)}detail.append(legend);
    if(mode==='mine'){
     const ab=absM.find(x=>k>=x.date_from&&k<=x.date_to);if(ab)detail.append(el('p','🌴 Tu es déclaré(e) absent(e) ce jour.','day-note'));
     const my=rowsM.filter(x=>x.service_date===k);
     for(const r of my){const c=el('div',null,r.teacher?'svc teach':'svc');const m=el('div',null,'svc-main');m.append(el('strong',slotName(r.slot)+' · '+(r.section||r.group_code)),el('small',(r.teacher?'📖 De service · tu enseignes':'De service')+(r.counter?' · 🔢 Tu fais l’effectif':'')));c.append(m);detail.append(c)}
     if(!my.length&&!ab)detail.append(el('p','Tu n’es pas de service ce dimanche.'));
+    return;
    }
    if(!loaded){detail.append(el('p','Chargement des équipes…'));return}
-   const norm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const group=norm(member.group_code);const day=allRows.filter(x=>x.service_date===k&&(mode!=='mine'||!group||[x.group_code,x.section].some(v=>norm(v)===group)));if(mode==='mine')detail.append(el('h3',group?'Mon équipe · '+member.group_code:'Équipe non renseignée · toutes les équipes','mp-date'));
+   const day=allRows.filter(x=>x.service_date===k);
    if(!day.length){detail.append(el('p','Aucun planning publié pour ce dimanche.'));return}
    const slots=el('div',null,'mp-tabs');for(const [slot,label] of [['morning','☀️ Matin'],['afternoon','🌤️ Après-midi']]){const b=el('button',label);b.type='button';b.classList.toggle('active',selectedSlot===slot);b.setAttribute('aria-pressed',String(selectedSlot===slot));b.onclick=()=>{selectedSlot=slot;showDay(k)};slots.append(b)}detail.append(slots);for(const sl of [selectedSlot]){
     const box=el('section',null,'mp-service');box.append(el('h4',sl==='morning'?'☀️ Service du matin':'🌤️ Service de l’après-midi'));
