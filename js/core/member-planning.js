@@ -26,7 +26,7 @@ export async function loadMemberPlanning(request,token){
    selected=k;selectedDate=k;selectedMode=mode;detail.replaceChildren();detail.hidden=false;mine.hidden=true;full.parentElement.hidden=true;
    teamTab.classList.toggle('active',mode==='teams');myTab.classList.toggle('active',mode==='mine');
    teamTab.setAttribute('aria-pressed',String(mode==='teams'));myTab.setAttribute('aria-pressed',String(mode==='mine'));
-   detail.append(tabs,el('h3',parse(k).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),'mp-date'));
+   detail.append(tabs,el('h3',parse(k).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),'mp-date'));if(window.SC_ENV?.IS_TEST){const legend=el('div',null,'mp-legend');legend.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0';for(const [label,color,bg] of [['📖 Enseignement','#a32232','#fbe3e3'],['🌱 Formation','#28733d','#e1f0d8'],['🔢 Effectifs','#315b9a','#e1eaf8'],['✿ Aide','#713a98','#f1e5fa'],['🤝 Accompagnement','#302b26','#fff9e8']]){const tile=el('span',label);tile.style.cssText='color:'+color+';background:'+bg+';border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;font-weight:700';legend.append(tile)}detail.append(legend);}
    if(mode==='mine'){
     const ab=absM.find(x=>k>=x.date_from&&k<=x.date_to);if(ab)detail.append(el('p','🌴 Tu es déclaré(e) absent(e) ce jour.','day-note'));
     const my=rowsM.filter(x=>x.service_date===k);
@@ -44,7 +44,7 @@ export async function loadMemberPlanning(request,token){
     for(const [sec,ps] of sections){const line=el('div',null,'mp-group');const [icon,color]=groupMeta(sec);const tag=el('strong',icon+' '+sec,'mp-group-tag');tag.style.background=color;const names=el('div',null,'mp-names');ps.forEach((r,i)=>{if(i)names.append(document.createTextNode(', '));names.append(el('span',nice(r.first_name)+(r.role==='Responsable'?' 👸':r.role==='Aide'?' 🟣':'')+(r.teacher?' 📖':'')+((r.attendance===true||r.counts_attendance===true)?' 🔢':''),'person'))});line.append(tag,names);box.append(line)}
     detail.append(box)
    }
-   detail.append(el('p','👸 Responsable · 🟣 Aide · 📖 Enseigne · 🔢 Effectif','mp-legend'));
+   if(!window.SC_ENV?.IS_TEST)detail.append(el('p','👸 Responsable · 🟣 Aide · 📖 Enseigne · 🔢 Effectif','mp-legend'));
   }
   teamTab.onclick=()=>{mode='teams';showDay(selected)};myTab.onclick=()=>{mode='mine';showDay(selected)};
   try{
