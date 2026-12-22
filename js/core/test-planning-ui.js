@@ -2,7 +2,7 @@ import {createTestNavigation} from './test-navigation.js?v=2';
 import {readSession,saveSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js';
 import {buildTestPayload} from './test-planning-model.js';
-import {mountStudioImportReview,renderPersonalCalendar} from './test-calendar.js?v=studio-1';
+import {mountStudioImportReview,renderPersonalCalendar} from './test-calendar.js?v=legend-2';
 const $=id=>document.getElementById(id);
 const E=window.SC_ENV;
 const el=(tag,text,cls)=>Object.assign(document.createElement(tag),{textContent:text||'',...(cls?{className:cls}:{})});
