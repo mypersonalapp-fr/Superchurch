@@ -2,7 +2,7 @@ import {configureTestWorkspaceLink} from './test-workspace-link.js';
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js';
 import {renderPersonal} from './test-planning-ui.js?v=publication-2';
-import {loadMemberPlanning} from './member-planning.js?v=legend-3';
+import {loadMemberPlanning} from './member-planning.js?v=team-visible-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=da-1';
 import {show as showMemberView} from './mono-nav.js?v=space-back-1';
 import {handleSpaceBack} from './space-back.js';
@@ -106,7 +106,7 @@ document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,mem
  try{const allowed=await request('/rest/v1/rpc/contact_report_allowed','POST',{},token);if(allowed===true){$('reportsTile').hidden=false;$('reportsTile').onclick=()=>renderContactReport($('reportsRoot'),{API,KEY,getToken:()=>token})}}catch{}
  supplyBadge(sctx).then(n=>{const t=$('suppliesTile');t.querySelector('.dot-new')?.remove();if(n>0)t.append(Object.assign(document.createElement('span'),{className:'dot-new',textContent:String(n)}))}).catch(()=>{})}
 $('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getItem('sc.mode'+E.NS)}catch{}if(sm==='admin'||sm==='member')chooseMode(sm);else $('modeChooser').hidden=false;}else{$('home').hidden=false;}
-  loadMemberPlanning(request,token).catch(()=>{});
+  loadMemberPlanning(request,token,m).catch(()=>{});
   if(E.IS_TEST){
    $('testActivitiesTile').hidden=false;
    const testLink=configureTestWorkspaceLink($('testWorkspaceLink'));
