@@ -118,3 +118,4 @@ html body main .studio-nav{padding:3px!important;margin:6px 0!important}html bod
 html body{background:none}
 html body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:#fff1b7 url(../assets/fond.webp) center/cover no-repeat}
 html body main{background:transparent}
+@media (orientation:landscape){html body::before{background-size:contain}}

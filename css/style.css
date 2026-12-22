@@ -506,3 +506,6 @@ body {
   body:not(:has(.auth)) { background:none; }
   body:not(:has(.auth))::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:#fff1b7 url(../assets/fond.webp) center/cover no-repeat; }
 }
+@media screen and (orientation:landscape) {
+  body:not(:has(.auth))::before { background-size:contain; }
+}
