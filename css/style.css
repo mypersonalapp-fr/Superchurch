@@ -500,3 +500,9 @@ body {
   .warn { background:#ffeb9d!important; color:#795a0b; }
   .bad { background:#f8c7d0!important; color:#a52c46; }
 }
+
+/* Fond d'écran (éclaboussures de peinture) sur toute l'appli, sauf la page de connexion. */
+@media screen {
+  body:not(:has(.auth)) { background:none; }
+  body:not(:has(.auth))::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:#fff1b7 url(../assets/fond.webp) center/cover no-repeat; }
+}
