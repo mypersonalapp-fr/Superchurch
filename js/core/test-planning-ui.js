@@ -65,6 +65,11 @@ async function start(){
   $('journal').replaceChildren(el('h2','Journal de diffusion simulée'));
   const summary=el('div','','sc-test-card test-publication-summary');$('journal').append(summary);renderPublicationSummary(summary,st);
   renderPublicationSummary($('publishedSummary'),st);
+  let controls=$('importManage');if(!controls){controls=el('div','','sc-test-card');controls.id='importManage';$('review').before(controls);}
+  controls.replaceChildren();controls.append(el('h3','Gestion de l’import'));
+  const cancel=el('button','Annuler le fichier en cours');cancel.type='button';cancel.onclick=()=>{draft=null;$('file').value='';$('review').replaceChildren();$('publish').hidden=true;$('publishResult').hidden=true;renderState();};controls.append(cancel);
+  const withdraw=el('button','Retirer et supprimer le planning publié');withdraw.type='button';withdraw.disabled=!st.batch;withdraw.onclick=run(async()=>{const month=$('month').value;if(!st.batch||!confirm('Supprimer toutes les versions importées de '+month+' et leurs notifications simulées, uniquement en test ?'))return;await rpc('withdraw',{month,batch:st.batch});await refresh();$('status').textContent='Planning importé et notifications simulées supprimés.';});controls.append(withdraw);
+
   const select=el('select');select.setAttribute('aria-label','Moniteur à consulter');select.append(new Option('Choisir une personne',''));
   const view=el('div','','test-personal');$('personal').append(select,view);
   for(const t of st.targets){const d=directory.find(x=>x.id===t.member_id);select.add(new Option(t.label+(d?.reason?' · fiche à vérifier':''),t.identity))}
