@@ -96,7 +96,9 @@
 .ad-counters{padding:6px 2px!important}
 
 /* La page ne doit pas bouger de gauche à droite */
-html,body{overflow-x:hidden!important;max-width:100%!important}
 .test-month{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important}
 .test-month select,.test-month input{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;font-size:14px!important;min-height:36px!important;padding:6px 8px!important}
-.test-workspace{overflow-x:hidden!important;max-width:100%!important}
+.test-workspace{overflow-x:clip!important;max-width:100%!important}
+
+.test-month{overflow:hidden}
+.test-month input[type=month]{-webkit-appearance:none!important;appearance:none!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;text-align:center;background:#fffdf9}
