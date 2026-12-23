@@ -82,3 +82,15 @@
 #importManage button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:96px;width:100%;font-size:13px;line-height:1.3;gap:6px;padding:8px 5px}
 #importManage button:first-of-type::before{content:'↩';font-size:25px;line-height:1}
 #importManage button:last-of-type::before{content:'🗑';font-size:25px;line-height:1}
+
+/* Cases plus petites (Espace test et Administration) */
+.test-menu{gap:8px!important}
+.test-menu button{min-height:72px!important;gap:3px!important;padding:6px 4px!important;font-size:13px!important;border-radius:16px!important}
+.test-menu button span{font-size:22px!important;line-height:1!important}
+.test-menu button strong{font-size:13px!important}
+.ad-tiles{gap:8px!important}
+.ad-tile{min-height:72px!important;padding:9px!important;border-radius:17px!important}
+.ad-tile strong{font-size:14px!important}.ad-tile small{font-size:11px!important}
+.ad-ico{width:30px!important;height:30px!important;font-size:17px!important;border-radius:10px!important}
+.ad-chev{font-size:18px!important}
+.ad-counters{padding:6px 2px!important}
