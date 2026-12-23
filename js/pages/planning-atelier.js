@@ -94,7 +94,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  }
  async function api(path,body,method='POST',extra={}){
  const res=await fetch(SC_ENV.API+''+path,{method,headers:{apikey:SC_ENV.KEY,'Content-Type':'application/json',...extra,...(accessToken?{Authorization:'Bearer '+accessToken}:{})},...(method==='GET'?{}:{body:JSON.stringify(body)})});
- if(!res.ok)throw Error('Requête refusée ('+res.status+').');
+ if(!res.ok){let why='';try{why=(await res.json()).message||''}catch{}throw Error('Requête refusée ('+res.status+')'+(why?' : '+why:'.'))}
  const text=await res.text();return text?JSON.parse(text):null;
  }
  async function listDrafts(){
