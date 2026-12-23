@@ -303,3 +303,6 @@ html.in-view p.private{display:none!important}
 #view-planning .mp-group-tag{font-size:.75rem!important;padding:7px 4px!important}
 #view-planning .mp-names,#view-planning .person{font-size:.82rem!important}
 #view-planning .mp-service strong,#view-planning .mp-service b{font-size:.85rem!important}
+
+/* Pas de carte « À venir » sur l'accueil */
+#nextService{display:none!important}
