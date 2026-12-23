@@ -437,3 +437,11 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 #teamReportsTile strong,#absReceivedTile strong{font:800 13px/1.2 Nunito,sans-serif}
 #teamReportsTile small{font:700 11px/1.2 Nunito,sans-serif;color:#4a2a7a;opacity:.9}
 #teamReportsTile .ad-ico,#absReceivedTile .ad-ico{display:none}
+
+/* Flèches du mois : cases carrées en relief, partout */
+#view-planning .plan-nav button,.plan-nav button,.abs-round,.sp-round,.st-nav{width:48px;height:48px;min-height:0;border:2px solid #fff;border-radius:16px;background:linear-gradient(180deg,#eadcfa,#d0b4f0);box-shadow:0 4px 0 #b196d8,inset 0 2px 0 #ffffffb3;color:#4a2a7a;font:800 26px/1 Nunito,Arial,sans-serif;display:grid;place-items:center;padding:0 0 3px;transition:transform .08s,box-shadow .08s}
+.plan-nav button:active,.abs-round:active,.sp-round:active,.st-nav:active{transform:translateY(3px);box-shadow:0 1px 0 #b196d8}
+.plan-nav button:disabled,.abs-round:disabled,.sp-round:disabled,.st-nav:disabled{opacity:.4}
+#view-planning .plan-nav,.plan-nav{grid-template-columns:48px 1fr 48px;gap:10px;margin:8px 0 12px}
+.plan-nav strong{display:grid;place-items:center;height:48px;border:2px solid #fff;border-radius:16px;background:linear-gradient(180deg,#fff,#f4ecfd);box-shadow:0 4px 0 #d4c3ee;font:700 19px Fredoka,Arial,sans-serif;color:#3e1b68}
+#view-planning .plan-nav{display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px!important;justify-content:stretch!important}#view-planning .plan-nav strong{width:auto!important;justify-self:stretch}
