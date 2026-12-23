@@ -16,11 +16,11 @@ export async function loadMemberPlanning(request,token,member={}){
   const start=iso(month),end=iso(new Date(month.getFullYear(),month.getMonth()+1,1));
   mine.replaceChildren(el('p','Chargement…'));full.replaceChildren();
   let detail=$('dayDetail');if(!detail){detail=el('div',null,'day-detail');detail.id='dayDetail';mine.before(detail)}detail.replaceChildren();detail.hidden=true;let selected=null,allRows=[],rowsM=[],absM=[];
-  let mode=selectedMode,loaded=false,testItems=[],testTeams=[];
+  let mode="teams",loaded=false,testItems=[],testTeams=[];
   const tabs=el('div',null,'mp-tabs');
   const teamTab=el('button','👥 Équipes du jour'),myTab=el('button','👤 Mon service');
   for(const b of [teamTab,myTab])b.type='button';
-  tabs.append(teamTab,myTab);
+  tabs.append(teamTab);tabs.style.gridTemplateColumns="1fr";
   const groupMeta=sec=>{const t=String(sec||'').toUpperCase();return t.includes('BAB')||t.includes('BBZ')?['🍼','#fff0b5']:t.includes('SK1')?['🚀','#dceeff']:t.includes('SK2')?['⭐','#e3f2d3']:t.includes('CHAMP')||t==='CK'?['🏆','#e3f2d3']:['🎯','#f9dced']};
   function showDay(k){
    selected=k;selectedDate=k;selectedMode=mode;detail.replaceChildren();detail.hidden=false;mine.hidden=true;full.parentElement.hidden=true;
