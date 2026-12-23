@@ -61,10 +61,11 @@ export function initAdmin({API,KEY,getToken}){
   const pending=dir.filter(m=>m.account_status==='Activation en attente').length;
   const counters=[['👥','Membres',dir.length,()=>go('members')],['✉️','En attente',pending,()=>{filters={q:'',group:'all',status:'pending',shown:12};go('members')}],['▱','Groupes',new Set(dir.filter(m=>m.active&&GROUPS.some(g=>g[0]===m.group_code&&g[0]!=='Superchurch')).map(m=>m.group_code)).size,()=>go('annuaire')],['⛨','Responsables',dir.filter(m=>m.active&&m.role==='Responsable').length,()=>go('leaders')]];
   r.append(h('div',{class:'ad-counters'},counters.map(([i,l,n,f])=>h('button',{type:'button',class:'ad-counter',onclick:f},h('span',{class:'ad-ico'},i),h('small',{},l),h('strong',{},String(n))))));
+  const IC3={'📊':'statistiques','📑':'rapports','📅':'planning-studio','🛍️':'materiel','🧪':'espace-test'};const ico=i=>IC3[i]?h('img',{src:'assets/icones/'+IC3[i]+'.webp',alt:'',width:'30',height:'30'}):i;
   const tiles=[['👥','Membres','Fiches, modifier, inviter','members','t1'],['➕','Ajouter','Nouveau membre','add','t2'],['📖','Annuaire','Par groupe','annuaire','t3'],['⛨','Responsables','Rôles importants','leaders','t4'],['📊','Statistiques','Comptes et groupes','stats','t5'],['📑','Rapports','Contacts · E-mails · Exports','reports','t6']];
-  const grid=h('div',{class:'ad-tiles'},tiles.map(([i,t,s,v,c])=>h('button',{type:'button',class:'ad-tile '+c,onclick:()=>{if(v==='members')filters={q:'',group:'all',status:'all',shown:12};go(v)}},h('span',{class:'ad-ico'},i),h('strong',{},t),h('small',{},s),h('span',{class:'ad-chev'},'›'))));
-  grid.append(h('a',{class:'ad-tile t6',href:'planning-atelier.html'},h('span',{class:'ad-ico'},'📅'),h('strong',{},'Planning Studio'),h('small',{},'Importer · Créer · Publier'),h('span',{class:'ad-chev'},'›')));
-  grid.append(h('button',{type:'button',class:'ad-tile t2',onclick:()=>go('supplies')},h('span',{class:'ad-ico'},'🛍️'),h('strong',{},'Matériel'),h('small',{},'Demandes, achats, dépenses'),h('span',{class:'ad-chev'},'›')));
+  const grid=h('div',{class:'ad-tiles'},tiles.map(([i,t,s,v,c])=>h('button',{type:'button',class:'ad-tile '+c,onclick:()=>{if(v==='members')filters={q:'',group:'all',status:'all',shown:12};go(v)}},h('span',{class:'ad-ico'},ico(i)),h('strong',{},t),h('small',{},s),h('span',{class:'ad-chev'},'›'))));
+  grid.append(h('a',{class:'ad-tile t6',href:'planning-atelier.html'},h('span',{class:'ad-ico'},ico('📅')),h('strong',{},'Planning Studio'),h('small',{},'Importer · Créer · Publier'),h('span',{class:'ad-chev'},'›')));
+  grid.append(h('button',{type:'button',class:'ad-tile t2',onclick:()=>go('supplies')},h('span',{class:'ad-ico'},ico('🛍️')),h('strong',{},'Matériel'),h('small',{},'Demandes, achats, dépenses'),h('span',{class:'ad-chev'},'›')));
   r.append(grid);
  }
 

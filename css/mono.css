@@ -297,3 +297,8 @@ html.in-view p.private{display:none!important}
 /* Accueil : logo ~200 px, cases descendues jusqu'au niveau de la tache verte (réglé sur le dessin d'Ashley) */
 .member-space:not(.admin-view) header img{width:200px!important;max-width:none!important;margin-bottom:-14px}
 .member-space .mono-tiles{gap:12px 9px!important;margin:15px 0 8px!important}
+
+/* Icônes 3D d'Ashley */
+.ad-ico img{display:block;width:34px;height:34px;object-fit:contain}
+#monoHome .mono-tile .ad-ico img{width:36px;height:36px;margin:-4px 0}
+.mono-bell img,.app-head .mono-bell img{display:block;width:28px;height:28px}
