@@ -306,3 +306,20 @@ html.in-view p.private{display:none!important}
 /* Cloche : juste l'icône, sans fond blanc */
 .mono-bell,.app-head .mono-bell{background:transparent!important;border:0!important;box-shadow:none!important}
 .mono-bell img,.app-head .mono-bell img{width:40px;height:40px}
+
+/* Signaler un manque : bouton en haut à droite du calendrier, cartes d'alerte (couleurs déjà utilisées pour les absences) */
+.gp-host:empty{display:none}
+.gp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0}
+.gp-row .mono-back{margin:0;flex:none}
+.gp-report{margin:0;flex:0 1 auto;min-height:38px;padding:6px 14px;border:2px solid #fff;border-radius:20px;background:linear-gradient(160deg,#fff,#ffc9c4);color:#8f1f18;font:800 14px Nunito,Arial,sans-serif;box-shadow:0 2px 0 #e9a39d;cursor:pointer;line-height:1.15}
+.gp-report[hidden]{display:none!important}
+.gp-report.on{outline:3px solid #8f1f18}
+#view-planning>.gp-row{grid-column:1/-1}
+.gp-card{border:2px solid #fff;border-radius:22px;padding:12px 14px;margin:10px 0;box-shadow:0 4px 12px #734c7318;color:#3A1C5E}
+.gp-card h3{font:600 17px Fredoka,Arial,sans-serif;margin:0 0 4px}.gp-card h4{font:800 14px Nunito,Arial,sans-serif;margin:10px 0 6px}
+.gp-card p{margin:3px 0;font-weight:700;font-size:14px;line-height:1.35}
+.gp-neutral{background:#fffcf8}.gp-red{background:linear-gradient(160deg,#fff,#ffc9c4);color:#8f1f18}.gp-yel{background:linear-gradient(160deg,#fff,#ffe58a);color:#5c4200}.gp-ok{background:linear-gradient(160deg,#fff,#d9efbf);color:#245e51}
+.gp-chip{display:inline-block;margin:6px 0 2px;padding:4px 12px;border-radius:12px;background:#fff;font:800 12px Nunito,Arial,sans-serif}
+.gp-card .tm-grid{margin:8px 0}.gp-card .tm-tile{min-height:60px;color:#3A1C5E}.gp-card .tm-tile.sel{outline:3px solid #6a3fc0}.gp-card .tm-tile.off{opacity:.5}
+.gp-card .ad-btn{margin-top:8px}.gp-card textarea.ad-input{width:100%;box-sizing:border-box;resize:none}
+.gp-sub{margin-top:8px}.gp-cands{max-height:300px;overflow-y:auto}
