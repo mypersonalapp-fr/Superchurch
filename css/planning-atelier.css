@@ -127,4 +127,3 @@ html body::after{bottom:0;height:min(95vw,50vh);background-position:center botto
 html body main .dchip{min-height:88px!important;height:auto!important;overflow:visible!important;justify-content:center!important;gap:2px}
 html body main .dchip small,html body main .dchip b{display:block;line-height:1.15!important;white-space:nowrap}
 
-html::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(../assets/tache.svg) center/auto min(86vh,640px) no-repeat;opacity:.9}

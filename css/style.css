@@ -515,4 +515,3 @@ body {
   body::before { top:-140px; bottom:-140px; height:auto; background-size:contain; background-position:center; mask-image:none; -webkit-mask-image:none; }
 }
 
-html::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(../assets/tache.svg) center/auto min(86vh,640px) no-repeat;opacity:.9}
