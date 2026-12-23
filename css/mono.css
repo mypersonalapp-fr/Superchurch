@@ -319,3 +319,7 @@ html.in-view p.private{display:none!important}
 .ad-ico img{display:block;width:34px;height:34px;object-fit:contain}
 #monoHome .mono-tile .ad-ico img{width:36px;height:36px;margin:-4px 0}
 .mono-bell img,.app-head .mono-bell img{display:block;width:28px;height:28px}
+
+/* Cloche : juste l'icône, sans fond blanc */
+.mono-bell,.app-head .mono-bell{background:transparent!important;border:0!important;box-shadow:none!important}
+.mono-bell img,.app-head .mono-bell img{width:40px;height:40px}
