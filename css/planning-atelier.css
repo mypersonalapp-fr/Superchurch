@@ -123,3 +123,4 @@ html{background:#fdf1b8}html body::before{top:calc(-1 * env(safe-area-inset-top,
 html body::after{bottom:0;height:min(95vw,50vh);background-position:center bottom;mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent);-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent)}
 }
 @media screen and (orientation:landscape){html body::after{display:none}html body::before{top:-140px;bottom:-140px;height:auto;background-size:contain;background-position:center;mask-image:none;-webkit-mask-image:none}}
+.picker-heading #close{display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;line-height:1!important;text-align:center}
