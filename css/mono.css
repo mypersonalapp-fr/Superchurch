@@ -293,3 +293,7 @@ html.in-view p.private{display:none!important}
 /* Accueil : logo plus grand, bloc Bonjour et cases un peu plus bas pour aérer le haut */
 .member-space:not(.admin-view) header img{width:150px!important;max-height:none!important}
 .mono-hero{margin:12px 0 8px!important}
+
+/* Accueil : logo ~200 px, cases descendues jusqu'au niveau de la tache verte (réglé sur le dessin d'Ashley) */
+.member-space:not(.admin-view) header img{width:200px!important;max-width:none!important;margin-bottom:-14px}
+.member-space .mono-tiles{gap:12px 9px!important;margin:15px 0 8px!important}
