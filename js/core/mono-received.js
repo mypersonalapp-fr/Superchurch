@@ -48,7 +48,7 @@ export function initReceived({API,KEY,getToken}){
   }
   root.replaceChildren(bar,list);
  }
- document.querySelector('[data-open=received]').addEventListener('click',load);
+ document.querySelectorAll('[data-open=received]').forEach(b=>b.addEventListener('click',load));
  document.addEventListener('absences:changed',()=>{if(!$('view-received').hidden)load()});
  draw();
 }

@@ -423,3 +423,17 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 #reportsTile{display:none!important}
 #teamReportsTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:78px;margin:14px 0 0;text-align:center}
 #teamReportsTile[hidden]{display:none!important}
+
+/* Absences reçues : rangé dans Absences (plus sur l'accueil) */
+#receivedTile{display:none!important}
+#absReceivedTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:78px;margin:0 0 14px;text-align:center}
+#absReceivedTile[hidden]{display:none!important}
+
+/* Rapports et Absences reçues : même case en relief que les groupes */
+#teamReportsTile,#absReceivedTile{background:linear-gradient(180deg,var(--a),var(--b));border:0;color:#3a1c5e;box-shadow:0 4px 0 var(--e),inset 0 2px 0 #ffffffb3,0 6px 8px #5028781c;border-radius:18px;min-height:62px;padding:8px 6px;gap:3px;cursor:pointer}
+#teamReportsTile{--a:#d3eefd;--b:#9fd3f6;--e:#7db5de}
+#absReceivedTile{--a:#ffdbe9;--b:#f8aacb;--e:#dc88ad}
+#teamReportsTile:active,#absReceivedTile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--e),inset 0 2px 0 #ffffffb3}
+#teamReportsTile strong,#absReceivedTile strong{font:800 13px/1.2 Nunito,sans-serif}
+#teamReportsTile small{font:700 11px/1.2 Nunito,sans-serif;color:#4a2a7a;opacity:.9}
+#teamReportsTile .ad-ico,#absReceivedTile .ad-ico{display:none}
