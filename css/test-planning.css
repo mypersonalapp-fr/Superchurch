@@ -102,3 +102,13 @@
 
 .test-month{overflow:hidden}
 .test-month input[type=month]{-webkit-appearance:none!important;appearance:none!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;text-align:center;background:#fffdf9}
+
+/* Espace test : même présentation que l'accueil moniteur (logo, cases en 3 colonnes, mêmes bords et ombres) */
+.test-header{min-height:0!important;margin:4px auto 0!important}
+.test-header img{width:200px!important;max-width:none!important;max-height:none!important;margin-bottom:-14px}
+.test-home-return{top:50%!important;transform:translateY(-50%)}
+.test-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 9px!important;margin:15px 0 8px!important}
+.test-menu button{min-height:76px!important;border:2px solid #fff!important;border-radius:22px!important;box-shadow:0 3px 8px #734c7322!important;font-family:Fredoka,Nunito,sans-serif!important;color:#352058!important;padding:6px 3px!important}
+.test-menu button strong{font-size:12.5px!important;line-height:1.2!important}
+.test-menu button span{font-size:24px!important}
+.test-menu button:active{transform:none!important}
