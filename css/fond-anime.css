@@ -1,6 +1,7 @@
 /* Fond animé Superchurch (composant commun) : remplace l'ancien fond fixe. */
 html body::before,html body::after{display:none!important}
-html{background:#fdf1b8}
+html{background:#fdf1b8;overscroll-behavior:none}
+body{overscroll-behavior:none}
 .fa{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;view-transition-name:fond}
 .fa-s{position:absolute;left:50%;top:50%;width:max(100%,calc(100dvh*1086/1448));aspect-ratio:1086/1448;transform:translate(-50%,-50%);container-type:inline-size;contain:layout paint}
 .fa-s img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
@@ -24,7 +25,10 @@ html[data-fond=app]{--bs:.62;--by:0%;--bo:.3;--lo:0;--do:.75}
 ::view-transition-group(fond),::view-transition-old(fond),::view-transition-new(fond){animation-duration:.18s}
 main,.mono-view:not([hidden]),#monoHome:not([hidden]),#modeChooser:not([hidden]),#home:not([hidden]),#admin:not([hidden]),#memberArea:not([hidden]),#adView>*,#studioView:not([hidden]),.studio-panel,#notificationItems{animation:fa-in .18s ease both}
 @media(prefers-reduced-motion:reduce){main,.mono-view,#monoHome,#adView>*{animation:none!important}}
-#studioView{background:#fdf1b8!important}
+#studioView{background:transparent!important}
+/* Studio dans la fenêtre intégrée : un seul fond, celui de l'application */
+html.embed,html.embed body{background:transparent!important}
+html.embed .fa{display:none!important}
 
 /* Connexion : le logo est au milieu de la tache bleue, le formulaire sous la tache, posé sur le fond */
 .auth:not(.member-space) header{display:none}

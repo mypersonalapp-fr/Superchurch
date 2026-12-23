@@ -391,3 +391,30 @@ html.in-view .app-head{padding-bottom:4px}
 #view-planning .mp-names .person span{font-size:13px}
 #view-planning .mp-names .person span:empty{display:none}
 #view-planning .mp-group:not(.mp-duo) .mp-names .person:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 3.5px)}
+
+/* ===== Toute l'appli : pas de grand fond blanc, tout en cases sur le fond de l'appli ===== */
+html body .mono-card,html body .ad-card,html body .sp-card,html body .ad-edit,html body .ad-done{background:none;border:0;box-shadow:none;padding:4px 0;border-radius:0}
+html body .mono-card h3,html body .ad-card h3,html body .mono-card label,html body .ad-card label{color:#3e1b68}
+/* listes de personnes : cases, 2 par ligne */
+html body .ad-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+html body .ad-list>.ad-row{grid-template-columns:1fr;justify-items:center;text-align:center;gap:4px;padding:10px 8px;border-radius:18px;box-shadow:0 3px 0 #7850aa30;overflow-wrap:anywhere}
+html body .ad-list>.ad-row .ad-main{display:grid;gap:2px;justify-items:center}
+html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
+/* Rapports : cases + groupes repliables */
+.rp-sub{margin:0 0 12px;text-align:center;font:800 12px Nunito,sans-serif;color:#5d4a86}
+.rp-lab{margin:14px 4px 7px;font:800 13px Nunito,sans-serif;color:#4d2a80}
+.rp-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:6px}
+.rp-t{border:2px solid #fff;border-radius:18px;box-shadow:0 4px 0 var(--e);background:linear-gradient(180deg,var(--a),var(--b));color:#2d1450;text-align:center;padding:9px 4px;font:800 13px/1.2 Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;cursor:pointer}
+.rp-t strong{font:700 26px/1 Fredoka,sans-serif}.rp-t small{font-weight:800;font-size:11px;color:#5d4a86}
+.rp-t.on{box-shadow:0 1px 0 var(--e),inset 0 2px 5px #6e46a050;transform:translateY(3px);outline:3px solid #fff}
+.rp-y{--a:#fff3b8;--b:#fde58a;--e:#e3c565}.rp-g{--a:#e2f6c8;--b:#bfe69a;--e:#98c670}.rp-v{--a:#eadcfa;--b:#d0b4f0;--e:#b196d8}.rp-bl{--a:#d3eefd;--b:#9fd3f6;--e:#7db5de}.rp-p{--a:#ffdbe9;--b:#f8aacb;--e:#dc88ad}.rp-w{--a:#fff;--b:#f4ecfd;--e:#d4c3ee}
+.rp-fold{border:2px solid #fff;border-radius:20px;box-shadow:0 4px 0 var(--e);background:linear-gradient(180deg,var(--a),var(--b));margin-bottom:10px;overflow:hidden}
+.rp-fold.open{background:var(--b)}
+.rp-head{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;font:800 15px Nunito,sans-serif;color:#2d1450;cursor:pointer}
+.rp-meta{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#5d4a86;white-space:nowrap}
+.rp-badge{border-radius:10px;background:#ffffffb8;padding:3px 8px}
+.rp-ar{font-size:13px;transition:transform .2s}.rp-fold.open .rp-ar{transform:rotate(180deg)}
+.rp-body{display:none;padding:0 10px 10px;gap:8px;grid-template-columns:1fr 1fr}.rp-fold.open .rp-body{display:grid}
+.rp-m{border-radius:14px;border:2px solid #fff;background:#fffcf8;box-shadow:0 3px 0 #7850aa30;padding:8px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:50px;overflow-wrap:anywhere}
+.rp-m strong{font:800 13px/1.2 Nunito,sans-serif;color:#2d1450}.rp-m small{font-size:11px;font-weight:700;color:#5d4a86}
+.rp-m.no{background:#ffe3e3}.rp-m.no small{color:#b3261e;font-weight:800}

@@ -1,6 +1,6 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=une-page-1';
-import {initAdmin,renderContactReport} from './admin-space.js';
+import {initAdmin,renderContactReport} from './admin-space.js?v=cases-1';
 import './mono-nav.js';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';

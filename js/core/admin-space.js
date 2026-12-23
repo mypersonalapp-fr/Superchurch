@@ -23,15 +23,27 @@ export function renderContactReport(r,{API,KEY,getToken}){
  r.replaceChildren(h('p',{class:'ad-count'},'Chargement…'));
  const req=()=>fetch(API+'/rest/v1/rpc/contact_report',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},body:'{}'}).then(x=>{if(!x.ok)throw Error('Accès indisponible');return x.json()});
  req().then(data=>{
- r.replaceChildren();let filter='all';
- const sel=h('select',{class:'ad-input'},h('option',{value:'all'},'Tous les groupes'),[...new Set(data.map(m=>m.group_code).filter(Boolean))].map(g=>h('option',{value:g},groupInfo(g)[1])));
- const counts=h('div',{class:'ad-counters',style:'grid-template-columns:repeat(3,1fr)'}),list=h('div',{class:'ad-list'}),msg=h('p',{class:'ad-count',role:'status'}),chips=h('div',{class:'ad-chips'});
- const has=m=>!!String(m.email||'').trim(),base=()=>data.filter(m=>sel.value==='all'||m.group_code===sel.value),rows=()=>base().filter(m=>filter==='all'||(filter==='valid'?has(m):!has(m)));
- function paint(){let b=base();counts.replaceChildren(...[['Membres',b.length],['Renseignés',b.filter(has).length],['Manquants',b.filter(m=>!has(m)).length]].map(([l,n])=>h('div',{class:'ad-counter'},h('small',{},l),h('strong',{},String(n)))));list.replaceChildren(...rows().map(m=>h('div',{class:'ad-row'},avatar(m),h('span',{class:'ad-main'},h('strong',{},fullName(m)),h('small',{},groupInfo(m.group_code)[1]),h('small',{style:'overflow-wrap:anywhere'},m.email||'E-mail manquant')),h('span',{class:'ad-badge '+(has(m)?'on':'off')},has(m)?'✓':'!'))));if(!list.children.length)list.append(h('p',{class:'ad-empty'},'Aucun membre')); }
- for(const [v,t] of [['all','Tous'],['valid','Avec e-mail'],['missing','Sans e-mail']])chips.append(h('button',{type:'button',class:'ad-chip '+(v==='all'?'sel':''),onclick:e=>{filter=v;for(const c of chips.children)c.classList.toggle('sel',c===e.currentTarget);paint()}},t));
- sel.onchange=paint;
- const csv=()=>{const cell=v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'export function initAdmin").replace(/"/g,'""')+'"';const body='\ufeffNom;Prénom;Groupe;E-mail\r\n'+rows().map(m=>[m.last_name,m.first_name,m.group_code,m.email].map(cell).join(';')).join('\r\n');const u=URL.createObjectURL(new Blob([body],{type:'text/csv;charset=utf-8'}));const a=h('a',{href:u,download:'superchurch-contacts.csv'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
- r.append(h('section',{class:'ad-card'},h('h3',{},'✉️ Adresses e-mail'),h('p',{class:'ad-hint'},'Rapport confidentiel · Administrateur et Afie')),counts,h('section',{class:'ad-card'},h('h3',{},'Filtres du rapport'),sel,chips),h('section',{class:'ad-card'},h('h3',{},'Exporter le rapport'),h('button',{class:'ad-btn primary',onclick:csv},'📊 Exporter CSV / Excel'),h('button',{class:'ad-btn',onclick:async()=>{try{await navigator.clipboard.writeText([...new Set(rows().filter(has).map(m=>m.email.trim()))].join('; '));msg.textContent='Adresses copiées.'}catch{msg.textContent='Copie indisponible.'}}},'📋 Copier les adresses e-mail'),h('button',{class:'ad-btn',onclick:()=>window.print()},'📄 Imprimer / PDF'),msg),list);paint();
+ r.replaceChildren();let filter='all';const opened={};
+ const has=m=>!!String(m.email||'').trim(),rows=()=>data.filter(m=>filter==='all'||(filter==='valid'?has(m):!has(m)));
+ const stat=(cls,id,l)=>h('div',{class:'rp-t '+cls},h('strong',{id},'0'),h('small',{},l));
+ const nTot=stat('rp-w','rpN1','Membres'),nOk=stat('rp-g','rpN2','Renseignés'),nNo=stat('rp-p','rpN3','Manquants');
+ const counts=h('div',{class:'rp-row3'},nTot,nOk,nNo),list=h('div',{class:'rp-list'}),msg=h('p',{class:'ad-count',role:'status'}),modes=h('div',{class:'rp-row3'});
+ const colors=['rp-y','rp-bl','rp-v','rp-p','rp-g'];
+ function paint(){
+  const ko=data.filter(m=>!has(m)).length;nTot.firstChild.textContent=String(data.length);nOk.firstChild.textContent=String(data.length-ko);nNo.firstChild.textContent=String(ko);
+  const groups=[...new Set(data.map(m=>m.group_code||'-'))];
+  list.replaceChildren(...groups.map((g,i)=>{
+   const all=data.filter(m=>(m.group_code||'-')===g),ms=rows().filter(m=>(m.group_code||'-')===g);if(!ms.length)return null;
+   const miss=all.filter(m=>!has(m)).length,box=h('div',{class:'rp-fold '+colors[i%colors.length]+(opened[g]?' open':'')});
+   const head=h('button',{type:'button',class:'rp-head',onclick:()=>{opened[g]=!opened[g];box.classList.toggle('open',opened[g])}},h('span',{class:'rp-name'},g==='-'?'Autres':groupInfo(g)[1]),h('span',{class:'rp-meta'},ms.length+' pers.',miss&&filter!=='valid'?h('span',{class:'rp-badge'},'⚠ '+miss):'',h('span',{class:'rp-ar'},'▾')));
+   box.append(head,h('div',{class:'rp-body'},ms.map(m=>h('div',{class:'rp-m'+(has(m)?'':' no')},h('strong',{},fullName(m)),h('small',{},has(m)?m.email:'E-mail manquant')))));return box;
+  }).filter(Boolean));
+  if(!list.children.length)list.append(h('p',{class:'ad-empty'},'Aucune personne'));
+ }
+ for(const [v,t,c] of [['all','Tous','rp-v'],['valid','Avec e-mail','rp-g'],['missing','Sans e-mail','rp-p']])modes.append(h('button',{type:'button',class:'rp-t '+c+(v==='all'?' on':''),onclick:e=>{filter=v;for(const k of modes.children)k.classList.toggle('on',k===e.currentTarget);paint()}},t));
+ const csv=()=>{const cell=v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replace(/"/g,'""')+'"';const body='\ufeffNom;Prénom;Groupe;E-mail\r\n'+rows().map(m=>[m.last_name,m.first_name,m.group_code,m.email].map(cell).join(';')).join('\r\n');const u=URL.createObjectURL(new Blob([body],{type:'text/csv;charset=utf-8'}));const a=h('a',{href:u,download:'superchurch-contacts.csv'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ const exp=h('div',{class:'rp-row3'},h('button',{type:'button',class:'rp-t rp-bl',onclick:csv},'📊',h('small',{},'Excel / CSV')),h('button',{type:'button',class:'rp-t rp-v',onclick:async()=>{try{await navigator.clipboard.writeText([...new Set(rows().filter(has).map(m=>m.email.trim()))].join('; '));msg.textContent='Adresses copiées.'}catch{msg.textContent='Copie indisponible.'}}},'📋',h('small',{},'Copier les e-mails')),h('button',{type:'button',class:'rp-t rp-y',onclick:()=>window.print()},'📄',h('small',{},'Imprimer / PDF')));
+ r.append(h('p',{class:'rp-sub'},'✉️ Adresses e-mail · confidentiel · Administrateur et Afie'),counts,h('p',{class:'rp-lab'},'Voir'),modes,h('p',{class:'rp-lab'},'Exporter'),exp,msg,h('p',{class:'rp-lab'},'Groupes'),list);paint();
  }).catch(()=>r.replaceChildren(h('p',{class:'ad-empty'},'Rapport indisponible ou accès non autorisé.')));
 }
 
