@@ -141,7 +141,7 @@ button.mono-avatar{width:48px;height:48px;font-size:18px;padding:0;border:3px so
 /* Comme une appli : pas de zoom au double toucher */
 html,body,button,a,input,select,textarea,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{-webkit-text-size-adjust:100%}
-input,select,textarea{font-size:16px}
+input,select,textarea{font-size:14px}
 /* Accueil moniteur : occupe tout l'écran, sans grand vide */
 .member-space:has(#monoHome:not([hidden])){min-height:100dvh;display:flex;flex-direction:column}
 .member-space:has(#monoHome:not([hidden])) #home{flex:1;display:flex;flex-direction:column}
@@ -209,7 +209,7 @@ input,select,textarea{font-size:16px}
 
 /* iPhone Safari : pas de zoom automatique sur les champs ni de texte agrandi */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
-input,select,textarea{font-size:16px!important}
+input,select,textarea{font-size:14px!important}
 
 /* Effectif : question Allergie ? + fiche simple */
 .cnt-alq{font:900 15px Nunito,Arial,sans-serif;color:#3A1C5E;margin:2px 2px 0}

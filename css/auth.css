@@ -9,7 +9,7 @@
 .auth label{display:block;font-weight:800;color:#51436d;margin:8px 0 5px}
 .auth .field{display:flex;align-items:center;gap:8px;border:2px solid #ad9cda;background:#fff;border-radius:40px;padding:5px 10px;box-shadow:0 3px 6px #9a72aa20}
 .auth .field:focus-within{outline:2px solid #6638a3}
-.auth .field input{border:0;background:transparent;min-width:0;flex:1;padding:10px 0;font:inherit;font-size:16px;box-shadow:none;outline:none}
+.auth .field input{border:0;background:transparent;min-width:0;flex:1;padding:10px 0;font:inherit;font-size:14px;box-shadow:none;outline:none}
 .auth .field-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:#e8dfff;color:#653099;font-size:20px}
 .auth .eye{border:0;background:transparent;color:#69528f;font-size:19px;padding:7px;cursor:pointer}
 .auth .btn{width:100%;background:linear-gradient(#159cf4,#0862c9);box-shadow:0 4px 0 #075495,0 6px 12px #825b4b30;border:3px solid white;border-radius:40px;font:700 clamp(20px,5.8vw,27px) Fredoka,Arial,sans-serif;padding:13px 10px;margin-top:18px;color:white}
@@ -86,7 +86,7 @@
 .member-space #adminNav button[aria-pressed="true"]{outline:2px solid #9056c8}
 .member-space #adminPanel:not([data-mode="dashboard"]) #adminNav,.member-space #adminPanel:not([data-mode="dashboard"]) .admin-counters{display:none}
 .member-space .admin-quick{background:#fffcf8;border:2px solid white;border-radius:24px;padding:14px;margin:12px 0;box-shadow:0 4px 12px #8b5a7422}
-.member-space .admin-quick input,.member-space #adminPanel form input:not([type=checkbox]),.member-space #adminPanel form select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid #bca3d8;background:#faf6ff;border-radius:16px;padding:10px}
+.member-space .admin-quick input,.member-space #adminPanel form input:not([type=checkbox]),.member-space #adminPanel form select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #bca3d8;background:#faf6ff;border-radius:16px;padding:10px}
 .member-space #adminPanel .field input{width:0;border:0;background:transparent;padding:10px 0}
 .member-space .admin-quick button:not(.admin-secondary){display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e8dfed;padding:12px 6px;font:800 15px Nunito,Arial,sans-serif;color:#352058;overflow-wrap:anywhere}
 .member-space #adminPanel .btn{font-size:17px;padding:10px;margin-top:8px}
