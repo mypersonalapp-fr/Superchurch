@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520">
+<defs>
+<radialGradient id="gy" cx="42%" cy="35%" r="70%"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffe14d"/><stop offset="1" stop-color="#e9a800"/></radialGradient>
+<radialGradient id="gb" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#bfeaff"/><stop offset=".5" stop-color="#43b0f5"/><stop offset="1" stop-color="#1c74c4"/></radialGradient>
+<radialGradient id="gg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e2ffb8"/><stop offset=".5" stop-color="#86d44a"/><stop offset="1" stop-color="#4a9a22"/></radialGradient>
+<radialGradient id="gp" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ecd2ff"/><stop offset=".5" stop-color="#a86ae0"/><stop offset="1" stop-color="#6a2fb0"/></radialGradient>
+<radialGradient id="gk" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffd3e8"/><stop offset=".5" stop-color="#f272ad"/><stop offset="1" stop-color="#c23a82"/></radialGradient>
+</defs>
+<g opacity=".95">
+<path d="M70 120c-30-10-45 20-30 40 10 14 35 12 48 0 14-14 2-34-18-40z" fill="url(#gp)"/>
+<path d="M330 90c-34-12-58 18-40 44 12 18 44 14 58-2 14-18 2-36-18-42z" fill="url(#gb)"/>
+<path d="M350 330c-30-8-52 16-36 38 12 16 40 14 52-2 12-16 2-30-16-36z" fill="url(#gk)"/>
+<path d="M50 400c-34-10-56 22-36 46 14 16 44 12 58-4 14-18 0-34-22-42z" fill="url(#gg)"/>
+<circle cx="120" cy="60" r="11" fill="url(#gb)"/><circle cx="285" cy="40" r="8" fill="url(#gp)"/><circle cx="372" cy="200" r="10" fill="url(#gg)"/><circle cx="28" cy="270" r="9" fill="url(#gk)"/><circle cx="300" cy="470" r="12" fill="url(#gp)"/><circle cx="170" cy="490" r="8" fill="url(#gb)"/><circle cx="360" cy="430" r="9" fill="url(#gy)"/><circle cx="90" cy="215" r="8" fill="url(#gy)"/>
+<path d="M200 130c40-26 104-4 118 44 10 34-6 52 6 80 12 28-8 66-48 76-30 8-44 28-82 30-46 2-98-28-96-76 2-26 18-36 14-64-6-40 34-70 88-90z" fill="url(#gy)"/>
+<ellipse cx="170" cy="200" rx="48" ry="26" fill="#fff" opacity=".55" transform="rotate(-24 170 200)"/>
+<ellipse cx="255" cy="320" rx="22" ry="9" fill="#fff" opacity=".35" transform="rotate(-20 255 320)"/>
+</g></svg>
