@@ -418,3 +418,8 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 .rp-m{border-radius:14px;border:2px solid #fff;background:#fffcf8;box-shadow:0 3px 0 #7850aa30;padding:8px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:50px;overflow-wrap:anywhere}
 .rp-m strong{font:800 13px/1.2 Nunito,sans-serif;color:#2d1450}.rp-m small{font-size:11px;font-weight:700;color:#5d4a86}
 .rp-m.no{background:#ffe3e3}.rp-m.no small{color:#b3261e;font-weight:800}
+
+/* Rapports : rangé dans Équipe (plus sur l'accueil) */
+#reportsTile{display:none!important}
+#teamReportsTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:78px;margin:14px 0 0;text-align:center}
+#teamReportsTile[hidden]{display:none!important}
