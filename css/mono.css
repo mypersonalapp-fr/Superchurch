@@ -290,3 +290,16 @@ html.in-view p.private{display:none!important}
 
 /* Test uniquement : même petite touche de retour que l'accueil test. */
 .app-head .space-back{position:absolute;left:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;padding:0;border:2px solid white;border-radius:14px;background:#fffdf9;box-shadow:0 3px 0 #d9b96b;color:#48206f;font:800 26px/1 Nunito,system-ui,sans-serif;cursor:pointer}.app-head .space-back[hidden]{display:none!important}
+
+/* Planning : écriture plus petite */
+#view-planning h2{font-size:24px!important}
+#view-planning .plan-nav strong{font-size:18px!important}
+#view-planning .plan-nav button{min-height:34px!important;width:38px!important}
+#view-planning .mp-sunday{font-size:13px!important;min-height:50px!important}
+#view-planning .mp-sunday strong,#view-planning .mp-sunday small{font-size:13px!important}
+#view-planning .mp-tabs button{font-size:14px!important;padding:9px 4px!important}
+#view-planning .mp-legend span{font-size:11.5px!important;padding:5px 3px!important}
+#view-planning .mp-service h4{font-size:.92rem!important;padding:8px!important}
+#view-planning .mp-group-tag{font-size:.75rem!important;padding:7px 4px!important}
+#view-planning .mp-names,#view-planning .person{font-size:.82rem!important}
+#view-planning .mp-service strong,#view-planning .mp-service b{font-size:.85rem!important}
