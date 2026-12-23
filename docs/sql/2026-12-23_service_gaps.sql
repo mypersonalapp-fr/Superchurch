@@ -170,3 +170,6 @@ do $$ declare f text; begin
     execute 'revoke all on function '||f||' from public, anon';
     execute 'grant execute on function '||f||' to authenticated';
   end loop; end $$;
+
+-- Ajout : « Pas besoin de remplaçant » (colonnes closed_at, closed_by, close_reason ; fonction close_service_gap).
+-- Appliqué en base par la migration service_gaps_sans_remplacant (service_gaps_open et replace_service_gap mises à jour).

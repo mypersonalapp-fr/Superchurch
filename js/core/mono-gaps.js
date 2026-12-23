@@ -25,7 +25,7 @@ export function initGaps({API,KEY,getToken}){
  reportBtn.append(el('b','Signaler un manque'));row.append(reportBtn);
 
  // État de l'écran (conservé entre deux rafraîchissements)
- const ui={svc:null,mine:null,list:[],reporting:false,pick:null,notice:'',motif:null,comment:'',replaceFor:null,cands:null,candPick:null,candQ:'',repMotif:'',busy:false,error:''};
+ const ui={svc:null,mine:null,list:[],reporting:false,pick:null,notice:'',motif:null,comment:'',replaceFor:null,closeFor:null,closeMotif:'',cands:null,candPick:null,candQ:'',repMotif:'',busy:false,error:''};
 
  reportBtn.onclick=()=>{ui.reporting=!ui.reporting;ui.pick=null;ui.error='';draw()};
 
@@ -76,13 +76,22 @@ export function initGaps({API,KEY,getToken}){
   draw();
  }
  function gapCard(g){
-  const st=g.replacement?'gp-ok':(g.justified?'gp-yel':'gp-red');
+  const done=!!(g.replacement||g.closed);const st=done?'gp-ok':(g.justified?'gp-yel':'gp-red');
   const c=el('div',null,'gp-card '+st);
   c.append(el('h3','Manque en '+g.section+' : '+g.absent),el('p',dayLabel(g.date)+' · signalé par '+g.reported_by+' à '+hhmm(g.reported_at)+'.'));
-  c.append(el('span',g.replacement?g.replacement+' remplace '+g.absent:(g.justified?'Absence signalée':'Absence non justifiée'),'gp-chip'));
+  c.append(el('span',g.replacement?g.replacement+' remplace '+g.absent:(g.closed?'Réglé : pas de remplaçant nécessaire':(g.justified?'Absence signalée':'Absence non justifiée')),'gp-chip'));
+  if(g.closed&&g.close_reason)c.append(el('p','Motif : '+g.close_reason));
   if(g.justified){c.append(el('p','Motif : '+(MOTIFS.find(x=>x[0]===g.reason)?.[1]||g.reason)+(g.comment?' — « '+g.comment+' »':'')))}
-  if(!g.replacement){
-   if(ui.replaceFor!==g.id){const b=el('button','Remplacer '+g.absent,'ad-btn primary');b.type='button';b.onclick=()=>openReplace(g);c.append(b)}
+  if(!done){
+   if(ui.closeFor===g.id){
+    const box=el('div',null,'gp-sub');box.append(el('h4','Pas besoin de remplaçant pour '+g.absent+' ?'));
+    const ta=el('textarea',null,'ad-input');ta.rows=2;ta.maxLength=300;ta.placeholder='Un mot (facultatif)';ta.value=ui.closeMotif;ta.oninput=()=>{ui.closeMotif=ta.value};box.append(ta);
+    const ok=el('button','Confirmer : pas de remplaçant','ad-btn primary');ok.type='button';ok.disabled=ui.busy;
+    ok.onclick=async()=>{ui.busy=true;ui.error='';draw();try{await rpc('close_service_gap',{p_gap:g.id,p_motif:ui.closeMotif});ui.closeFor=null;ui.closeMotif=''}catch{ui.error='Non enregistré. Réessaie.'}ui.busy=false;await load(true)};
+    const no=el('button','Annuler','ad-btn ghost');no.type='button';no.onclick=()=>{ui.closeFor=null;draw()};
+    box.append(ok,no);if(ui.error)box.append(el('p',ui.error,'ad-msg'));c.append(box);
+   }
+   else if(ui.replaceFor!==g.id){const b=el('button','Remplacer '+g.absent,'ad-btn primary');b.type='button';b.onclick=()=>{ui.closeFor=null;openReplace(g)};c.append(b);const n=el('button','Pas besoin de remplaçant','ad-btn');n.type='button';n.onclick=()=>{ui.closeFor=g.id;ui.error='';draw()};c.append(n)}
    else{
     const box=el('div',null,'gp-sub');box.append(el('h4','Qui le remplace ?'));
     const q=el('input',null,'ad-input');q.type='search';q.placeholder='Chercher un prénom';q.value=ui.candQ;q.oninput=()=>{ui.candQ=q.value;drawCands()};box.append(q);
@@ -128,7 +137,7 @@ export function initGaps({API,KEY,getToken}){
   // Accueil : seulement ce qui demande une réponse ou une décision (pas le formulaire de signalement)
   homeHost.replaceChildren();
   const j=justifyCard();if(j&&!ui.mine.justified)homeHost.append(j);
-  for(const g of ui.list.filter(x=>!x.replacement)){
+  for(const g of ui.list.filter(x=>!x.replacement&&!x.closed)){
    const c=el('div',null,'gp-card '+(g.justified?'gp-yel':'gp-red'));
    c.append(el('h3','Manque en '+g.section+' : '+g.absent),el('p',g.justified?'Absence signalée. Un remplaçant est à décider.':'Absence non justifiée. Un remplaçant est à décider.'));
    const b=el('button','Ouvrir dans le calendrier','ad-btn');b.type='button';b.onclick=()=>document.querySelector('.mono-tile[data-open=planning]')?.click();c.append(b);homeHost.append(c);
