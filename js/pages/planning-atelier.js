@@ -143,6 +143,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  let matches=serverDirectory.filter(v=>v.id===m.id);if(!matches.length)matches=serverDirectory.filter(v=>normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last));if(matches.length>1)matches=matches.filter(v=>v.group_code===m.group&&v.role===m.role);
  if(matches.length!==1){assignments.push({training_name:[m.name,m.last].filter(Boolean).join(' '),service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:false,counter:false});continue;}
  if(matches.length!==1)throw Error('Fiche absente ou ambiguë : '+m.name+' '+(m.last||''));
+ const mm=matches[0];if(!['Aide','Formation'].includes(mm.role)&&mm.group_code!==groups[+r]&&!(section==='BABIES/SK1'&&['BBZ','SK1'].includes(mm.group_code)&&groups[+r]==='BBZ'))throw Error('Groupe incompatible : '+m.name+' '+(m.last||'')+' est du groupe '+mm.group_code+' mais placé·e en '+groups[+r]+' ('+section+') le '+fmt(date)+(+p?' après-midi':' matin')+'. Retire cette personne de cette équipe ou corrige son groupe dans l’annuaire.');
  
  assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!+p&&!x.training&&!!x.teacher,counter:!x.training&&!!x.counter});
  }
