@@ -127,7 +127,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  for(const x of a){
  const m=person(x.id); if(!m)throw Error('Membre introuvable.');
  let matches=serverDirectory.filter(v=>v.id===m.id);if(!matches.length)matches=serverDirectory.filter(v=>normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last));if(matches.length>1)matches=matches.filter(v=>v.group_code===m.group&&v.role===m.role);
- if(matches.length!==1&&window.SC_ENV?.IS_TEST){assignments.push({training_name:[m.name,m.last].filter(Boolean).join(' '),service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:false,counter:false});continue;}
+ if(matches.length!==1){assignments.push({training_name:[m.name,m.last].filter(Boolean).join(' '),service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:false,counter:false});continue;}
  if(matches.length!==1)throw Error('Fiche absente ou ambiguë : '+m.name+' '+(m.last||''));
  
  assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!+p&&!x.training&&!!x.teacher,counter:!x.training&&!!x.counter});
@@ -171,7 +171,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  for(const b of [resetBtn,withdrawBtn]){b.type='button';b.className=$('save').className;b.style.cssText='width:100%;min-width:0;white-space:normal;overflow-wrap:normal;padding:10px 6px;font-size:clamp(12px,3.4vw,16px);line-height:1.25;min-height:48px';manage.append(b)}
  resetBtn.textContent='Vider le brouillon actuel';withdrawBtn.textContent='Retirer le planning publié';
  const testManage=window.SC_ENV?.IS_TEST===true&&SC_ENV.API.replace(/\/$/,'')==='https://vetbicbysoguqasxuoff.supabase.co';resetBtn.hidden=!testManage;withdrawBtn.hidden=!testManage;manage.hidden=!testManage;if(!testManage)manage.style.display='none';$('save').parentElement.after(manage);const draftBox=$('savedDrafts').closest('details');if(draftBox){draftBox.open=false;const summary=draftBox.querySelector('summary');if(summary)summary.textContent='Mes brouillons';draftBox.addEventListener('toggle',()=>{if(draftBox.open)listDrafts().catch(e=>{$('feedback').textContent=e.message})});} $('openDraft').textContent='Reprendre';deleteDraft.textContent='Supprimer';
- if(window.SC_ENV?.IS_TEST){
+ {
  const panel=document.createElement('details'), summary=document.createElement('summary'), body=document.createElement('div');
  summary.textContent='Fiches manquantes';panel.append(summary,body);manage.after(panel);
  async function refreshMissing(){
