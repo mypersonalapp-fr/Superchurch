@@ -124,3 +124,5 @@ html body::after{bottom:0;height:min(95vw,50vh);background-position:center botto
 }
 @media screen and (orientation:landscape){html body::after{display:none}html body::before{top:-140px;bottom:-140px;height:auto;background-size:contain;background-position:center;mask-image:none;-webkit-mask-image:none}}
 .picker-heading #close{display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;line-height:1!important;text-align:center}
+html body main .dchip{min-height:88px!important;height:auto!important;overflow:visible!important;justify-content:center!important;gap:2px}
+html body main .dchip small,html body main .dchip b{display:block;line-height:1.15!important;white-space:nowrap}
