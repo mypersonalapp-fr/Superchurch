@@ -1,5 +1,5 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
-import {loadMemberPlanning} from './member-planning.js?v=personal-only-1';
+import {loadMemberPlanning} from './member-planning.js?v=compact-1';
 import {initAdmin,renderContactReport} from './admin-space.js';
 import './mono-nav.js';
 import {initPosts} from './mono-posts.js';
