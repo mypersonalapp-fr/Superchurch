@@ -116,6 +116,10 @@ html body main .studio-nav{padding:3px!important;margin:6px 0!important}html bod
 
 /* Même fond que le reste de l'appli. */
 html body{background:none}
-html body::before{content:'';position:fixed;inset:-140px 0;z-index:-1;pointer-events:none;background:#fff1b7 url(../assets/fond.webp) center/cover no-repeat}
 html body main{background:transparent}
-@media (orientation:landscape){html body::before{background-size:contain}}
+@media screen{
+html body::before,html body::after{content:'';position:fixed;left:0;right:0;z-index:-1;pointer-events:none;background-color:#fff1b7;background-image:url(../assets/fond.webp);background-repeat:no-repeat;background-size:100% auto}
+html{background:#fdf1b8}html body::before{top:-140px;height:calc(min(95vw,50vh) + 140px);background-position:center 140px;mask-image:linear-gradient(to bottom,#000 calc(100% - 90px),transparent);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 90px),transparent)}
+html body::after{bottom:-140px;height:calc(min(95vw,50vh) + 140px);background-position:center calc(100% - 140px);mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent);-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent)}
+}
+@media screen and (orientation:landscape){html body::after{display:none}html body::before{top:-140px;bottom:-140px;height:auto;background-size:contain;background-position:center;mask-image:none;-webkit-mask-image:none}}
