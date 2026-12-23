@@ -306,3 +306,7 @@ html.in-view p.private{display:none!important}
 
 /* Pas de carte « À venir » sur l'accueil */
 #nextService{display:none!important}
+
+/* Accueil : logo plus grand, bloc Bonjour et cases un peu plus bas pour aérer le haut */
+.member-space:not(.admin-view) header img{width:150px!important;max-height:none!important}
+.mono-hero{margin:12px 0 8px!important}
