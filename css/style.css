@@ -503,9 +503,9 @@ body {
 
 /* Fond d'écran (éclaboussures de peinture) sur toute l'appli, sauf la page de connexion. */
 @media screen {
-  body:not(:has(.auth:not(.member-space))) { background:none; }
-  body:not(:has(.auth:not(.member-space)))::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:#fff1b7 url(../assets/fond.webp) center/cover no-repeat; }
+  body { background:none; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:#fff1b7 url(../assets/fond.webp) center/cover no-repeat; }
 }
 @media screen and (orientation:landscape) {
-  body:not(:has(.auth:not(.member-space)))::before { background-size:contain; }
+  body::before { background-size:contain; }
 }
