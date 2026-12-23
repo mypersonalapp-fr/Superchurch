@@ -95,3 +95,12 @@ body:has(.auth:not(.member-space))::before{content:'';position:fixed;inset:0;z-i
 .member-space #adminPanel details summary{cursor:pointer;padding:9px 0;font-weight:800;color:#593080}
 .member-space #adminPanel #adminClose{width:100%;margin-top:16px}
 @media(max-width:350px){.member-space #adminNav button{grid-column:span 3}.member-space #adminNav button[data-mode="stats"]{grid-column:span 6}.member-space .admin-counters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Page de connexion : cases plus basses, bouton 16 px, logo plus large en relief */
+.auth:not(.member-space) header img{width:230px;max-width:none;max-height:none;filter:none}
+.auth:not(.member-space) .field{padding:3px 8px;gap:6px}
+.auth:not(.member-space) .field input{padding:4px 0;min-height:0}
+.auth:not(.member-space) .field-icon{width:28px;height:28px;font-size:15px}
+.auth:not(.member-space) .eye{padding:0;width:28px;height:28px;display:grid;place-items:center;font-size:16px;line-height:1;min-height:0;flex:none}
+.auth:not(.member-space) label{margin:6px 0 3px;font-size:14px}
+.auth:not(.member-space) .btn{font-size:16px;padding:12px 10px}
