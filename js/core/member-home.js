@@ -74,7 +74,7 @@ async function load(){
      out.textContent=msg;f.hidden=true;eb.hidden=false;
     }catch{out.textContent='Non enregistré. Vérifie les informations et réessaie.'}
    }}
-  adminAllowed=m.is_admin===true;$('admin').hidden=true;let position=null;
+  adminAllowed=m.is_admin===true;$('spaceBtn').hidden=!adminAllowed;$('admin').hidden=true;let position=null;
   try {
    const rights=await request('/rest/v1/rpc/my_department_permissions','POST',{},token);position=rights?.position||null;
    const labels=[];
@@ -192,4 +192,5 @@ $('teamSave').onclick=async()=>{
 };
 
 function chooseMode(mode){if(!adminAllowed)return;selectedMode=mode;try{sessionStorage.setItem('sc.mode'+E.NS,mode)}catch{}$('modeChooser').hidden=true;$('modeSwitch').hidden=false;$('home').hidden=false;$('memberArea').hidden=mode==='admin';$('admin').hidden=mode!=='admin';if(mode==='admin'){adminSpace.open();}else{adminSpace.close();}window.scrollTo(0,0)}
+const spMenu=$('spaceMenu'),spBtn=$('spaceBtn'),spShow=v=>{spMenu.hidden=!v;spBtn.setAttribute('aria-expanded',v?'true':'false')};spBtn.onclick=e=>{e.stopPropagation();spShow(spMenu.hidden)};document.addEventListener('click',e=>{if(!spMenu.hidden&&!spMenu.contains(e.target))spShow(false)});$('goAdmin').onclick=()=>{spShow(false);chooseMode('admin')};$('goTest').onclick=()=>{spShow(false);$('chooseTest').click()};
 $('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>chooseMode('admin');$('modeSwitch').onclick=()=>{if(!adminAllowed)return;try{sessionStorage.removeItem('sc.mode'+E.NS)}catch{}adminSpace.close();$('admin').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('modeChooser').hidden=false;selectedMode='member';};
