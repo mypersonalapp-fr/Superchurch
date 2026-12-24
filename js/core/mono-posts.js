@@ -1,3 +1,4 @@
+import {askSheet} from './sheet.js';
 // Messages (diffusion à un groupe) et comptes rendus (publiés par les responsables, reçus par tous).
 // Les droits sont appliqués par Supabase ; l'écran ne fait que proposer les boutons concernés.
 const $=id=>document.getElementById(id);
@@ -60,7 +61,7 @@ function receipt(id){
      const bar=node('div',null,'post-actions');
      const ed=node('button','✏️ Modifier','admin-secondary');ed.type='button';
      const del=node('button','🗑 Supprimer','admin-secondary');del.type='button';
-     del.onclick=async()=>{if(!confirm('Supprimer définitivement « '+r.title+' » ? Les notifications associées seront aussi supprimées.'))return;del.disabled=true;try{await call('/rest/v1/rpc/remove_post','POST',{p_id:r.id});await list(kind,box)}catch(e){del.disabled=false;bar.append(node('p','Non supprimé : '+e.message,'ad-msg'))}};
+     del.onclick=async()=>{if(!await askSheet('Supprimer définitivement « '+r.title+' » ? Les notifications associées seront aussi supprimées.'))return;del.disabled=true;try{await call('/rest/v1/rpc/remove_post','POST',{p_id:r.id});await list(kind,box)}catch(e){del.disabled=false;bar.append(node('p','Non supprimé : '+e.message,'ad-msg'))}};
      ed.onclick=()=>{
       const f=node('form',null,'ad-form mono-form');
       const ti=node('input');ti.className='ad-input';ti.maxLength=120;ti.value=r.title;ti.required=true;ti.setAttribute('aria-label','Titre');

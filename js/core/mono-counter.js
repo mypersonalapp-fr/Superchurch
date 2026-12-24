@@ -1,3 +1,4 @@
+import {askSheet} from './sheet.js';
 // Effectif du dimanche : le moniteur désigné note les enfants (prénom + F/G), le bilan part directement aux responsables et à l'admin.
 const $=id=>document.getElementById(id);
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -111,7 +112,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
     const ch=el('div',null,'cnt-alchips2');for(const a of (f.allergens||[]))ch.append(el('span',a));c.append(ch);
     if(f.instructions)c.append(el('small',f.instructions));
     const d=el('button','Supprimer','cnt-aldel');d.type='button';
-    d.onclick=async()=>{if(!confirm('Supprimer la fiche allergie de '+f.child_name+' ?'))return;d.disabled=true;try{await rpc('delete_child_allergy',{p_id:f.id});fiches.delete(f.section+'|'+f.child_key);draw2()}catch(e){d.disabled=false;c.append(el('small','Non supprimée : '+e.message,'ad-msg'))}};
+    d.onclick=async()=>{if(!await askSheet('Supprimer la fiche allergie de '+f.child_name+' ?'))return;d.disabled=true;try{await rpc('delete_child_allergy',{p_id:f.id});fiches.delete(f.section+'|'+f.child_key);draw2()}catch(e){d.disabled=false;c.append(el('small','Non supprimée : '+e.message,'ad-msg'))}};
     c.append(d);grid.append(c)}
   }
   drawKids();
@@ -122,7 +123,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
   try{
    const r=await fetch(API+'/rest/v1/sunday_reports?select=id,service_date,slot,section,group_code,present_count,girls,boys,kids,status,comment,is_test,corrected_at,correction_reason,corrector:members!corrected_by(first_name)&order=service_date.desc&limit=30',{headers:H()});
    const rows=r.ok?await r.json():[];
-   if(UNLOCKED&&rows.some(x=>x.is_test)){const cl=el('button','🗑 Supprimer tous les essais','ad-btn ghost');cl.type='button';cl.onclick=async()=>{if(!confirm('Supprimer tous les faux bilans et leurs notifications ?'))return;try{await rpc('clear_test_reports');await load()}catch(e){cl.textContent='Refusé : '+e.message}};sec.append(cl)}
+   if(UNLOCKED&&rows.some(x=>x.is_test)){const cl=el('button','🗑 Supprimer tous les essais','ad-btn ghost');cl.type='button';cl.onclick=async()=>{if(!await askSheet('Supprimer tous les faux bilans et leurs notifications ?'))return;try{await rpc('clear_test_reports');await load()}catch(e){cl.textContent='Refusé : '+e.message}};sec.append(cl)}
    if(!rows.length)sec.append(el('p','Aucun bilan pour l’instant.'));
    for(const x of rows){const d=el('div',null,'cnt-rep'+(x.status==='Compliqué'?' hard':''));d.append(el('strong',(x.is_test?'🧪 Essai · ':'')+dfmt(x.service_date)+' · '+x.section),el('div',x.present_count+' présents · '+x.girls+' F · '+x.boys+' G · '+x.status));if(x.comment)d.append(el('div','« '+x.comment+' »'));
     if(x.corrected_at)d.append(el('div','✏️ Corrigé'+(x.corrector&&x.corrector.first_name?' par '+x.corrector.first_name.charAt(0).toUpperCase()+x.corrector.first_name.slice(1).toLowerCase():'')+' le '+new Date(x.corrected_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'})+(x.correction_reason?' · '+x.correction_reason:''),'ad-note'));

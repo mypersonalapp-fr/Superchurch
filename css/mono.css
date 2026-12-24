@@ -462,3 +462,7 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 .av-mon{background:linear-gradient(180deg,#eadcfa,#d0b4f0);box-shadow:0 3px 0 #b196d8}
 .av-opt:disabled{opacity:.45}
 .av-wrap.av-admin{position:relative;height:30px}.av-wrap.av-admin .av-dot{position:absolute;left:0;top:0;right:auto;bottom:auto;width:30px;height:30px}.av-wrap.av-admin .av-menu{top:36px}
+
+/* Effet d'enfoncement au toucher, partout */
+.mono-tile,.ad-tile,.sp-tile,.mono-back,.ad-btn,.ad-chip,.ad-more,#adBack,.sp-small,.sp-btn,.abs-round,.sp-round,.st-nav,.av-dot,.av-opt,.rp-fold,.cat-tile,button.t{transition:transform .08s ease,box-shadow .08s ease}
+.mono-tile:active,.ad-tile:active,button.sp-tile:active,.mono-back:active,.ad-btn:active,.ad-chip:active,.ad-more:active,#adBack:active,.sp-small:active,.sp-btn:active,.rp-fold>summary:active{transform:translateY(3px) scale(.97)}

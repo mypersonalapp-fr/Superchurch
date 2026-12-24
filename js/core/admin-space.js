@@ -1,6 +1,7 @@
 import {renderStatsTab} from './stats-tab.js';
 import {PRINT_CSS,printHead} from './print-style.js';
 import {mountSupplies,attachSupplyStats} from './supplies.js';
+import {askSheet} from './sheet.js';
 // Espace Administration : rubriques courtes (accueil, membres, fiche, ajout, annuaire, responsables, statistiques).
 // Les droits sont contrôlés par Supabase ; cette page ne fait qu'afficher et appeler les fonctions serveur.
 const GROUPS=[['BBZ','BabyKidz','#ffe59c'],['SK1','SuperKids 1','#cce5ff'],['SK2/CK','SuperKids 2 / Champions','#d9efbf'],['TTF/TTG','TopTeens','#f8cfe4'],['Superchurch','Direction','#e8d8fb']];
@@ -182,7 +183,7 @@ export function initAdmin({API,KEY,getToken}){
    const dmsg=h('p',{class:'ad-msg',role:'status'});
    const del=h('button',{type:'button',class:'ad-btn ghost'},'🗑 Supprimer cette fiche');
    del.onclick=async()=>{
-    if(!confirm('Supprimer définitivement '+fullName(m)+' ? Cette action est irréversible.'))return;
+    if(!await askSheet('Supprimer définitivement '+fullName(m)+' ? Cette action est irréversible.'))return;
     del.disabled=true;dmsg.textContent='Suppression…';
     try{await call('/rest/v1/rpc/admin_delete_member','POST',{target_id:m.id});await load();go('members')}
     catch(err){dmsg.textContent='Non supprimé : '+err.message;del.disabled=false}
