@@ -126,14 +126,15 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  const d=rows[0], nextPeople=serverDirectory.map(v=>({id:v.id,name:v.first_name,last:v.last_name,group:v.group_code,role:v.role})), nextTeams={},nextMerges={},nextDates=[];
  for(const a of d.assignments){
  const parts=a.section.split('/'),r=parts[0]==='TOPTEENS FILLES'?4:labels.indexOf(parts[0]),p=a.slot==='afternoon'?1:0;
- if(r<0||!nextPeople.some(m=>m.id===a.member_id))throw Error('Une fiche du brouillon est inactive ou introuvable.');
+ if(a.training_name&&!a.member_id){const tid='tr:'+String(a.training_name).toLowerCase();if(!nextPeople.some(m=>m.id===tid))nextPeople.push({id:tid,name:a.training_name,last:'',group:a.group_code,role:'Formation'});a.member_id=tid}
+ if(r<0||!nextPeople.some(m=>m.id===a.member_id))throw Error('Une fiche du brouillon est inactive ou introuvable : '+(a.section||'')+' · '+a.service_date);
  const k=key(a.service_date,p,r);
  if(parts.length>1)nextMerges[k]=parts.length;
  (nextTeams[k]??=[]).push({id:a.member_id,teacher:a.teacher,counter:!!a.counter,training:nextPeople.find(m=>m.id===a.member_id)?.role==='Formation'});nextDates.push(a.service_date);
  }
  people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=d.assignments.some(a=>a.section==='TOPTEENS'&&a.slot==='morning');month=d.month_start.slice(0,7);day='';$('month').value=month;currentDraftId=d.id;archiveFile=null;$('verse').textContent='';$('importPanel').hidden=true;composerChosen=true;showComposer(true);render();savedClean=true;$('state').textContent='Brouillon serveur';$('feedback').textContent='Brouillon chargé. Enregistrer crée une nouvelle version ; aucune publication.';
  }
- function draftAction(button,fn){button.disabled=true;fn().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{button.disabled=button.id==='openDraft'&&!$('savedDrafts').value})}
+ function draftAction(button,fn){button.disabled=true;fn().catch(e=>{$('feedback').textContent=e.message;const mm=document.getElementById('mzMsg');if(mm)mm.textContent=e.message}).finally(()=>{button.disabled=button.id==='openDraft'&&!$('savedDrafts').value})}
  $('listDrafts').onclick=()=>draftAction($('listDrafts'),listDrafts);
  $('openDraft').onclick=()=>draftAction($('openDraft'),openDraft);
  const deleteDraft=document.createElement('button');
