@@ -1,0 +1,39 @@
+/* Page de connexion : logo en grosse tache (tache, puis mot, puis gouttes en boucle) — maquette validée 24/12 */
+html[data-fond=login] .fa{display:none!important}
+.auth:not(.member-space){--w:min(100vw,460px);position:relative}
+.cx-col{position:fixed;left:50%;top:0;width:var(--w);height:100dvh;transform:translateX(-50%);z-index:-1;overflow:hidden;pointer-events:none}
+.cx-stage{position:absolute;left:0;top:calc(var(--w)*-.1);width:100%;aspect-ratio:1086/1448;pointer-events:none;z-index:0}
+.cx-stage img,.cx-col img{position:absolute;height:auto;user-select:none;-webkit-user-drag:none}
+.cx-cl{opacity:0}
+.cx-nu{animation:cxnin .9s ease .15s forwards,cxfl 5s ease-in-out 1s infinite}
+.cx-te{animation:cxtin .8s cubic-bezier(.2,.9,.3,1.2) 1.3s forwards,cxfl 5s ease-in-out 1s infinite}
+@keyframes cxnin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes cxtin{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes cxfl{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.cx-dr{opacity:0;transform:scale(.2);animation:cxdp 5.4s ease-in-out infinite}
+@keyframes cxdp{0%{opacity:0;transform:scale(.2)}10%{opacity:1;transform:scale(1.08)}16%{transform:scale(1)}62%{opacity:1;transform:scale(1)}76%{opacity:0;transform:scale(.3)}100%{opacity:0;transform:scale(.3)}}
+.cx-co{opacity:0}
+.cx-co.tl{left:0;top:0;animation:cxtl 8s ease-in-out 2.6s infinite}
+.cx-co.tr{right:0;top:0;animation:cxtr 8s ease-in-out 3.9s infinite}
+.cx-co.bl{left:0;bottom:0;animation:cxbl 8s ease-in-out 5.2s infinite}
+.cx-co.br{right:0;bottom:0;animation:cxbr 8s ease-in-out 6.5s infinite}
+@keyframes cxtl{0%{opacity:0;transform:translate(-60%,-60%) scale(.6)}14%,68%{opacity:1;transform:none}84%,100%{opacity:0;transform:translate(-60%,-60%) scale(.6)}}
+@keyframes cxtr{0%{opacity:0;transform:translate(60%,-60%) scale(.6)}14%,68%{opacity:1;transform:none}84%,100%{opacity:0;transform:translate(60%,-60%) scale(.6)}}
+@keyframes cxbl{0%{opacity:0;transform:translate(-60%,60%) scale(.6)}14%,68%{opacity:1;transform:none}84%,100%{opacity:0;transform:translate(-60%,60%) scale(.6)}}
+@keyframes cxbr{0%{opacity:0;transform:translate(60%,60%) scale(.6)}14%,68%{opacity:1;transform:none}84%,100%{opacity:0;transform:translate(60%,60%) scale(.6)}}
+@media(prefers-reduced-motion:reduce){.cx-nu,.cx-te{animation:none;opacity:1}.cx-dr,.cx-co{animation:none}.cx-dr{opacity:1;transform:none}}
+/* texte et formulaire sous le logo, en cases */
+.auth:not(.member-space) .welcome{position:relative;z-index:1;background:none;border-radius:0;padding:0 8px;margin:0;min-height:calc(var(--w)*.93)}
+.auth:not(.member-space) .welcome h1{margin:0}
+.auth:not(.member-space):has(#login:not([hidden])) .welcome h1{display:none}
+.auth:not(.member-space):has(#login:not([hidden])) .welcome{display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px}
+.auth:not(.member-space) .welcome .intro{font:800 15px Nunito,Arial,sans-serif;color:#4a2a7a;margin:0}
+.auth:not(.member-space):not(:has(#login:not([hidden]))) .welcome{padding-top:calc(var(--w)*.9);min-height:0}
+.auth:not(.member-space) .card{position:relative;z-index:1}
+.auth:not(.member-space) label{font:800 13px Nunito,Arial,sans-serif;color:#6a54a0;margin:6px 0 4px 4px}
+.auth:not(.member-space) .field{border:2px solid #fff;border-radius:18px;padding:3px 10px;background:linear-gradient(180deg,#fff,#f4ecfd);box-shadow:0 3px 0 #d4c3ee;margin-bottom:10px}
+.auth:not(.member-space) .field input{font-size:16px;font-weight:700;color:#2e1356}
+.auth:not(.member-space) .field-icon{background:none;width:28px;height:28px;font-size:18px;opacity:.75}
+.auth:not(.member-space) .btn{border:2px solid #fff;border-radius:18px;background:linear-gradient(180deg,#5aa7f2,#2f7fe0);box-shadow:0 4px 0 #1f5fb0;font:800 17px Nunito,Arial,sans-serif;padding:14px 10px;margin-top:10px}
+.auth:not(.member-space) .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1f5fb0}
+.auth:not(.member-space) .links button{color:#6a54a0;font:800 14px Nunito,Arial,sans-serif}
