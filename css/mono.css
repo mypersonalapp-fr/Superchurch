@@ -492,8 +492,6 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 
 /* Mon profil : cadres et petites cases pour notifications et autorisations */
 .pf-panel{border:2px solid #fff;border-radius:20px;padding:10px;margin-bottom:10px;background:linear-gradient(145deg,#fff,#efe6fb);box-shadow:0 4px 0 #d4c3ee}
-#pushBox.pf-panel{background:linear-gradient(180deg,#d3eefd,#9fd3f6);box-shadow:0 4px 0 #7db5de}
-#pfPerm.pf-panel{background:linear-gradient(180deg,#e2f6c8,#bfe69a);box-shadow:0 4px 0 #98c670}
 .pf-panel>h3{display:none}
 #pushBox #pushMsg,#pfPerm #permissionStatus{margin:0 0 8px;font:800 14px/1.3 Nunito,sans-serif;color:#2e1356}
 #pushBox #pushBtn{display:block;width:100%;margin:0;border-radius:16px;padding:12px 8px}
