@@ -528,3 +528,6 @@ html.studio-open main{visibility:hidden!important}
 /* decalage-bas : tout l'espace descend de 1,5 px */
 main.member-space{padding-top:calc(max(12px,env(safe-area-inset-top)) + 1.5px)}
 main.member-space.admin-view{padding-top:13.5px}
+
+/* decalage-bas-2 : tout ce qui est sous le logo (Bonjour, dimanches, cases) descend d'un cran de plus (1,5 px) */
+#memberArea{position:relative;top:1.5px}
