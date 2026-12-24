@@ -480,3 +480,12 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 .pf-foot{display:contents}
 #home:has(#view-profile:not([hidden])) .pf-foot{display:flex;gap:10px;align-items:stretch;margin:8px 0}
 #home:has(#view-profile:not([hidden])) .pf-foot #logout,#home:has(#view-profile:not([hidden])) .pf-foot #modeSwitch:not([hidden]){display:block!important;flex:1 1 0;min-width:0;width:auto!important;margin:0!important;padding-left:6px;padding-right:6px}
+
+/* Mon profil : coordonnées en petites cases */
+#pfA{padding:10px}
+.pf-mini{border:2px solid #fff;border-radius:14px;padding:8px 10px;margin:0 0 8px;background:linear-gradient(180deg,#fff,#f4ecfd);box-shadow:0 3px 0 #d4c3ee;font:800 15px/1.25 Nunito,sans-serif;color:#2e1356;overflow-wrap:anywhere;min-width:0}
+.pf-mini:before{content:attr(data-l);display:block;font:800 12px Nunito,sans-serif;color:#6a54a0;margin-bottom:1px}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#profEditBtn.pf-edit{display:block;width:100%;margin:0;border:2px solid #fff;border-radius:16px;padding:10px 8px;font:800 15px Nunito,sans-serif;color:#42166b;background:linear-gradient(180deg,#fff,#efe6fb);box-shadow:0 4px 0 #d4c3ee}
+#profEditBtn.pf-edit[hidden]{display:none}
+#home:has(#view-profile:not([hidden])) .pf-foot #modeSwitch:not([hidden]){order:-1;background:linear-gradient(180deg,#fff,#efe6fb)!important;color:#42166b!important;box-shadow:0 4px 0 #d4c3ee!important;border-color:#fff!important}
