@@ -1,3 +1,4 @@
+import {askSheet} from './sheet.js';
 // Planning publié et notifications du moniteur connecté (lecture seule, droits vérifiés par Supabase).
 const $=id=>document.getElementById(id);
 const DAYS=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
@@ -108,6 +109,13 @@ async function loadNotifications(request,token){
   nc.textContent=unread.length?unread.length+' nouvelle'+(unread.length>1?'s':''):'Aucune nouvelle';
   if(unread.length){const b=el('span',String(unread.length),'dot-new');tile.append(b)}
   mark.hidden=!unread.length;
+  const clr=$('clearNotifs');clr.hidden=!rows.length;
+  clr.onclick=async()=>{
+   if(!await askSheet('Effacer toutes tes notifications ?','Oui, tout effacer'))return;
+   clr.disabled=true;
+   try{await request('/rest/v1/notifications?id=not.is.null','DELETE',null,token);await loadNotifications(request,token)}catch{list.prepend(el('p','Effacement impossible pour le moment.'))}
+   clr.disabled=false;
+  };
   mark.onclick=async()=>{
    mark.disabled=true;
    try{await request('/rest/v1/notifications?read_at=is.null','PATCH',{read_at:new Date().toISOString()},token);await loadNotifications(request,token)}catch{}
