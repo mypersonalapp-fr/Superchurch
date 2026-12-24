@@ -255,7 +255,14 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
   else if(act==='resume'){const d=draftOf(sel);if(!d)return;await listDrafts();$('savedDrafts').value=d.id;$('openDraft').click()}
   else if(act==='withdraw'){const m=toM(sel);if(!await scAsk('Retirer le planning publié de '+lab(sel,true)+(SC_ENV.IS_TEST?' (base de test)':'')+' ? Les moniteurs ne le verront plus dans leur calendrier. Tes brouillons restent disponibles.'))return;
    try{await connectPlanning();const n=await api('/rest/v1/rpc/withdraw_planning_month',{p_month:m+'-01'});pub[m]=false;msg('Planning de '+lab(sel,true)+' retiré ('+n+' affectation(s)). Les brouillons restent disponibles.');draw()}catch(er){msg('Retrait impossible : '+er.message)}}});
- setInterval(()=>{if(toK(month)!==sel){sel=toK(month);load()}},700);
+ const fresh=()=>{for(const m of Object.keys(pub))delete pub[m];return load()};
+ let wasVis=true,busy=false,last=Date.now();
+ setInterval(()=>{if(toK(month)!==sel){sel=toK(month);load();return}
+  const vis=!!box.offsetParent&&window.innerWidth>0;
+  if(vis&&(!wasVis||Date.now()-last>6000)&&!busy){busy=true;last=Date.now();fresh().finally(()=>{busy=false})}
+  wasVis=vis},700);
+ for(const id of ['save','publish','deleteDraft'])$(id)?.addEventListener('click',()=>{setTimeout(fresh,2500);setTimeout(fresh,7000)});
+ window.addEventListener('focus',()=>fresh());
  load()}
 
  {
