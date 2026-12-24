@@ -494,3 +494,12 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 #permissionList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #permissionList li{border:2px solid #fff;border-radius:14px;padding:8px 10px;background:linear-gradient(180deg,#fff,#f4ecfd);box-shadow:0 3px 0 #d4c3ee;font:800 14px/1.3 Nunito,sans-serif;color:#2e1356;overflow-wrap:break-word}
 #permissionList li b{display:block;font:800 12px Nunito,sans-serif;color:#6a54a0;margin-bottom:1px}
+
+/* Mon profil : plus d'air entre les éléments */
+.pf-tabs{margin-bottom:16px;gap:10px}
+.pf-panel{padding:14px!important;margin-bottom:16px!important;background:linear-gradient(145deg,#fff,#efe6fb)!important;border:2px solid #fff!important;border-radius:20px!important;box-shadow:0 4px 0 #d4c3ee!important}
+#pushBox #pushMsg,#pfPerm #permissionStatus{margin:0 0 12px!important;padding:0 2px}
+#permissionList{gap:12px!important}
+#permissionList li{padding:10px 12px!important}
+.pf-mini{margin:0 0 12px!important}.pf-two{gap:12px!important}.pf-two .pf-mini{margin-bottom:12px!important}
+#home:has(#view-profile:not([hidden])) .pf-foot{margin-top:4px;gap:12px}
