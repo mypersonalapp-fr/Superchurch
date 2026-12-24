@@ -445,3 +445,7 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 #view-planning .plan-nav,.plan-nav{grid-template-columns:48px 1fr 48px;gap:10px;margin:8px 0 12px}
 .plan-nav strong{display:grid;place-items:center;height:48px;border:2px solid #fff;border-radius:16px;background:linear-gradient(180deg,#fff,#f4ecfd);box-shadow:0 4px 0 #d4c3ee;font:700 19px Fredoka,Arial,sans-serif;color:#3e1b68}
 #view-planning .plan-nav{display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px!important;justify-content:stretch!important}#view-planning .plan-nav strong{width:auto!important;justify-self:stretch}
+
+/* Choisis ton espace : cases plus longues, moins de vide */
+.mode-grid button{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px 6px;font-size:15px}
+.mode-grid button span{font-size:46px;line-height:1}

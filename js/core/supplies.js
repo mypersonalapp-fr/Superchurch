@@ -345,7 +345,9 @@ function tabs(){
    c.append(inp,b);v.append(c);
   });
   if(wait.length){v.append(el('p','En attente de réponse','sp-sub'));const gw=el('div',null,'sp-grid');wait.forEach(r=>{
-   const t=el('div',null,'sp-tile c1');t.append(el('span','⏳','sp-e'),el('strong','Pour le '+fr(r.needed_on).slice(0,5)),el('small',r.items.map(i=>i.name+' ×'+i.qty).join(', ')),el('small',(r.status==='pending'?'Andrea doit valider':'Afie doit contrôler')+' · reste '+hoursLeft(r)+' h'));if(r.note)t.append(el('small','💬 '+r.note));gw.append(t)});v.append(gw)}
+   const t=el('div',null,'sp-tile c1');t.append(el('span','⏳','sp-e'),el('strong','Pour le '+fr(r.needed_on).slice(0,5)),el('small',r.items.map(i=>i.name+' ×'+i.qty).join(', ')),el('small',(r.status==='pending'?'Andrea doit valider':'Afie doit contrôler')+' · reste '+hoursLeft(r)+' h'));if(r.note)t.append(el('small','💬 '+r.note));
+    if(r.status==='pending'){const k='del'+r.id,x=el('button',S.conf===k?'Oui, supprimer':'🗑️ Supprimer ma commande','sp-small');x.type='button';x.disabled=S.busy;x.onclick=()=>{if(S.conf!==k){S.conf=k;draw();return}S.conf='';act(()=>rpc('supply_cancel',{p_id:r.id}),loadMy)};t.append(x)}
+    gw.append(t)});v.append(gw)}
   if(run.length){v.append(el('p','Achats en cours','sp-sub'));const gr=el('div',null,'sp-grid');run.forEach(r=>{
    const t=el('div',null,'sp-tile c4');t.append(el('span','🧾','sp-e'),el('strong',eur(r.amount)),el('small',r.items.map(i=>i.name+' ×'+i.qty).join(', ')),el('small','Facture le '+fr(r.invoice_due).slice(0,5)+(r.reopened?' · rouvert':'')),el('small','Dernier délai '+fr(r.grace_until).slice(0,5)));gr.append(t)});v.append(gr)}
   if(done.length){const d=el('details',null,'sp-fold');d.append(el('summary','Terminés ('+done.length+')'));
@@ -356,6 +358,7 @@ function tabs(){
  }
 
  // ----- À valider : une case par demande, on l'ouvre pour répondre -----
+  function resetBtn(){if(S.role!=='admin')return null;const rk='reset',rb=el('button',S.conf===rk?'Oui, tout effacer maintenant':'⚠️ Remettre à zéro toutes les commandes','sp-tile sp-w sp-btn-tile sp-link');rb.type='button';rb.disabled=S.busy;rb.onclick=()=>{if(S.conf!==rk){S.conf=rk;draw();return}S.conf='';act(()=>rpc('supply_reset_all'),async()=>{S.my=null;S.openReq=null;await loadQueue()})};return rb}
  function caseTile(emoji,lines,cls,fn){const t=el('button',null,'sp-tile sp-btn-tile '+cls);t.type='button';t.append(el('span',emoji,'sp-e'));lines.forEach((x,i)=>t.append(el(i===0?'strong':'small',x)));t.onclick=fn;return t}
  function backBtn(text,fn){const b=el('button','← '+text,'sp-small');b.type='button';b.onclick=fn;return b}
  function viewCheck(){
@@ -366,7 +369,7 @@ function tabs(){
   const r=S.openReq?list.find(x=>x.id===S.openReq):null;
   if(S.openReq&&!r)S.openReq=null;
   if(!r){
-   if(!list.length){const z=el('div',null,'sp-tile c5 sp-w');z.append(el('span','✅','sp-e'),el('strong','Rien à traiter'),el('small','Toutes les demandes sont à jour'));v.append(z);return v}
+   if(!list.length){const z=el('div',null,'sp-tile c5 sp-w');z.append(el('span','✅','sp-e'),el('strong','Rien à traiter'),el('small','Toutes les demandes sont à jour'));v.append(z);{const rbx=resetBtn();if(rbx)v.append(rbx)}return v}
    const np=S.queue.requests.filter(x=>x.status==='pending').length,nc=S.queue.requests.filter(x=>x.status==='to_control').length;
    const sm=el('div',null,'sp-grid sp-rc');
    const s1=el('div',null,'sp-tile sp-big2 c1');s1.append(el('span','👩','sp-e'),el('b',String(np)),el('strong','à valider'));
@@ -380,6 +383,7 @@ function tabs(){
    const due=(S.fold&&S.fold.requests||[]).filter(x=>x.status==='bought'),tot=due.reduce((x,r)=>x+Number(r.amount),0),t0=(S.fold&&S.fold.today)||today();
    const mo=el('div',null,'sp-tile sp-big2 c3 sp-w sp-sep');mo.append(el('span','💶','sp-e'),el('b',eur(tot)),el('small','à rembourser dimanche '+fr(nextSunday(t0)).slice(0,5)));v.append(mo);
    const fb=el('button','🗂️ Voir les dossiers','sp-tile c5 sp-w sp-btn-tile sp-link');fb.type='button';fb.onclick=()=>setTab('fold');v.append(fb);
+   const rbx=resetBtn();if(rbx)v.append(rbx);
    return v;
   }
   const after=async()=>{S.openReq=null;await loadQueue()};

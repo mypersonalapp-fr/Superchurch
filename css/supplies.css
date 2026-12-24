@@ -113,3 +113,12 @@
 .sp-sq .sp-e{font-size:30px}
 .sp-sq strong{font-size:11.5px;line-height:1.1;margin-top:4px;word-break:normal;overflow-wrap:normal;hyphens:none}
 .sp-sq small{font-size:10px}
+
+/* Matériel : cases plus petites */
+.sp-tile.sp-big2{padding:8px 6px;border-radius:18px}.sp-big2 .sp-e{font-size:24px}.sp-big2 b{font-size:22px}.sp-big2 strong{font-size:13px}.sp-big2 small{font-size:11px}
+.sp-btn-tile.sp-big2{padding:8px 6px}.sp-btn-tile.sp-big2 b{font-size:18px}.sp-btn-tile.sp-big2 strong{font-size:14px}
+.sp-gap{gap:8px}.sp-gap .sp-tile{padding:8px 6px}.sp-gap .sp-e{font-size:22px}.sp-emo{font-size:18px}
+.sp-tile.sp-sq{aspect-ratio:auto;min-height:84px;padding:6px 3px}.sp-sq .sp-e{font-size:24px}.sp-sq strong{font-size:11px;margin-top:2px}
+.sp-grid.sp-cats{gap:7px;margin:0 0 8px}
+.sp-link{padding:10px 12px;font-size:14px;margin-top:8px}.sp-btn-tile{min-height:0}
+.sp-sent .sp-tile{padding:10px 8px}.sp-sent .sp-e{font-size:26px}.sp-sent{gap:10px;margin-top:12px}
