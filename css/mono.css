@@ -467,3 +467,16 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 .mono-tile,.ad-tile,.sp-tile,.mono-back,.ad-btn,.ad-chip,.ad-more,#adBack,.sp-small,.sp-btn,.abs-round,.sp-round,.st-nav,.av-dot,.av-opt,.rp-fold,.cat-tile,button.t{transition:transform .08s ease,box-shadow .08s ease}
 .mono-tile:active,.ad-tile:active,button.sp-tile:active,.mono-back:active,.ad-btn:active,.ad-chip:active,.ad-more:active,#adBack:active,.sp-small:active,.sp-btn:active,.rp-fold>summary:active{transform:translateY(3px) scale(.97)}
 .av-off{background:#fffcf8;border-color:#d4c3ee;box-shadow:0 3px 0 #d4c3ee}.av-off[hidden]{display:none!important}
+
+/* Mon profil : trois cases qui ouvrent chacune leur contenu */
+.pf-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.pf-t{border:2px solid #fff;border-radius:16px;min-height:74px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 13px/1.15 Nunito,sans-serif;color:#42166b;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.pf-t span{font-size:24px}
+.pf-t.y{background:linear-gradient(180deg,#fff3b8,#fde58a);box-shadow:0 4px 0 #e3c565}
+.pf-t.b{background:linear-gradient(180deg,#d3eefd,#9fd3f6);box-shadow:0 4px 0 #7db5de}
+.pf-t.g{background:linear-gradient(180deg,#e2f6c8,#bfe69a);box-shadow:0 4px 0 #98c670}
+.pf-t.on{outline:3px solid #fff}
+.pf-panel{display:none}.pf-panel.on{display:block}
+.pf-foot{display:contents}
+#home:has(#view-profile:not([hidden])) .pf-foot{display:flex;gap:10px;align-items:stretch;margin:8px 0}
+#home:has(#view-profile:not([hidden])) .pf-foot #logout,#home:has(#view-profile:not([hidden])) .pf-foot #modeSwitch:not([hidden]){display:block!important;flex:1 1 0;min-width:0;width:auto!important;margin:0!important;padding-left:6px;padding-right:6px}
