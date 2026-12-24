@@ -143,7 +143,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  deleteDraft.onclick=async()=>{const id=$('savedDrafts').value;if(!id||!await scAsk('Supprimer définitivement ce brouillon enregistré ? Le planning publié ne sera pas modifié.'))return;deleteDraft.disabled=true;try{await connectPlanning();const deleted=await api('/rest/v1/planning_imports?id=eq.'+encodeURIComponent(id)+'&status=eq.draft',null,'DELETE',{Prefer:'return=representation'});if(!Array.isArray(deleted)||deleted.length!==1)throw Error('Aucun brouillon supprimé : vérifie tes autorisations.');if(currentDraftId===id){teams={};raw={};merges={};extra=[];imported=false;archiveFile=null;currentDraftId=null;savedClean=false;day='';localStorage.removeItem(SC_ENV.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2');dirty();render()}await listDrafts();$('feedback').textContent='Brouillon supprimé. '+$('savedDrafts').options.length+' restant(s).'}catch(e){$('feedback').textContent=e.message}finally{deleteDraft.disabled=!$('savedDrafts').value}};
 
  const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
- let skippedNote='';
+ let skippedNote='';const toNextMonth=m=>{const[y,mm]=m.split('-').map(Number);return (mm===12?(y+1)+'-01':y+'-'+String(mm+1).padStart(2,'0'))+'-01'};
  async function saveReal(){
  if(!imported&&!real)throw Error('Connecte-toi depuis Mon espace pour enregistrer.');
  if(conflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie les cellules et les doublons (la même personne deux fois le même jour).');
@@ -161,9 +161,12 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  }
  }
  const OKG=['BBZ','SK1','SK2/CK','TTF/TTG'],OKS=['BABIES','SK1','SK2','CHAMPIONS','TOPTEENS','TOPTEENS FILLES','TOPTEENS GARÇONS','BABIES/SK1','SK2/CHAMPIONS'];
- const outDates=[...new Set(assignments.filter(a=>!String(a.service_date).startsWith(month)).map(a=>a.service_date))];
- if(outDates.length){const keep=assignments.map(a=>String(a.service_date).startsWith(month));const na=assignments.filter((a,i)=>keep[i]),nm=meta.filter((a,i)=>keep[i]);assignments=na;meta.length=0;meta.push(...nm)}
- skippedNote=outDates.length?' '+outDates.map(fmt).join(', ')+' : hors du mois, non enregistré (à mettre dans le planning de son mois).':'';
+ const mAdd=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+ const lo=mAdd(month+'-01',-15),hi=mAdd(toNextMonth(month),14);
+ const inRange=d=>String(d)>=lo&&String(d)<=hi;
+ const outDates=[...new Set(assignments.filter(a=>!inRange(a.service_date)).map(a=>a.service_date))];
+ if(outDates.length){const keep=assignments.map(a=>inRange(a.service_date));const na=assignments.filter((a,i)=>keep[i]),nm=meta.filter((a,i)=>keep[i]);assignments=na;meta.length=0;meta.push(...nm)}
+ skippedNote=outDates.length?' '+outDates.map(fmt).join(', ')+' : trop loin du mois, non enregistré.':'';
  const wrong=assignments.map((a,i)=>({a,n:meta[i]})).filter(({a})=>!OKG.includes(a.group_code)||!OKS.includes(a.section));
  if(wrong.length)throw Error('Case refusée par le serveur ('+wrong.length+') : '+wrong.slice(0,4).map(({a,n})=>n+' · '+fmt(a.service_date)+(String(a.service_date).startsWith(month)?'':' (hors du mois)')+' · '+a.section+' · '+a.group_code).join(' ; '));
  if(!assignments.length)throw Error('Aucune affectation à enregistrer.');
