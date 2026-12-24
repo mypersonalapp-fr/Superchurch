@@ -513,3 +513,14 @@ html.studio-open main{visibility:hidden!important}
 /* Se déconnecter / Changer d'espace : seulement sur Mon profil et sur le tableau de bord de l'administration */
 .member-space:not(.admin-view) #home:not(:has(#view-profile:not([hidden]))) .pf-foot{display:none!important}
 .member-space.admin-view:has(#adBack:not([hidden])) .pf-foot{display:none!important}
+
+/* Autorisations : petites cases à toucher, détail aéré en étiquettes à plat */
+#permissionList{display:block!important}
+.pp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pp-t{aspect-ratio:1/1;border:2px solid #fff;border-radius:16px;background:linear-gradient(180deg,#fff,#f4ecfd);box-shadow:0 3px 0 #d4c3ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;font:800 12.5px/1.15 Nunito,sans-serif;color:#2e1356;text-align:center;cursor:pointer}
+.pp-t span{font-size:26px}.pp-t.on{outline:3px solid #7a2a9a}
+.pp-det{margin-top:16px;border:2px solid #fff;border-radius:18px;padding:16px 12px 18px;background:linear-gradient(180deg,#fff,#f4ecfd);box-shadow:0 3px 0 #d4c3ee;text-align:center}
+.pp-l{font:800 13px Nunito,sans-serif;color:#6a54a0;margin:0 0 14px}
+.pp-c{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.pp-c i{font-style:normal;border-radius:12px;padding:8px 14px;background:#eadcfa66;font:800 15px Nunito,sans-serif;color:#2e1356;cursor:default}
+#pfPerm #permissionStatus{text-align:center;margin:2px 0 14px!important}
