@@ -530,3 +530,10 @@ main.member-space.admin-view{padding-top:13.5px}
 
 /* accueil-studio-bas : le bouton Accueil du Planning Studio est à la hauteur de la cloche */
 #studioView .mono-back{position:relative;top:54px}
+
+/* cases-14 : titres des cases à 14 px, icônes plus grandes, aucun mot coupé */
+.mono-tile strong,#monoHome .mono-tile strong{font-size:14px;overflow-wrap:normal;word-break:normal;hyphens:none}
+.mono-tile small{overflow-wrap:normal;word-break:normal;hyphens:none}
+.mono-tile .ad-ico img,#monoHome .mono-tile .ad-ico img{width:46px;height:46px;margin:-2px 0}
+#monoHome .mono-tiles{grid-auto-rows:minmax(112px,auto);max-height:none}
+#monoHome .mono-tile{min-height:112px}
