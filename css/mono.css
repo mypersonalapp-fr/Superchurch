@@ -462,3 +462,4 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 .av-mon{background:linear-gradient(180deg,#eadcfa,#d0b4f0);box-shadow:0 3px 0 #b196d8}
 .av-opt:disabled{opacity:.45}
 .av-wrap.av-admin{position:relative;height:30px}.av-wrap.av-admin .av-dot{position:absolute;left:0;top:0;right:auto;bottom:auto;width:30px;height:30px}.av-wrap.av-admin .av-menu{top:36px}
+.av-off{background:#fffcf8;border-color:#d4c3ee;box-shadow:0 3px 0 #d4c3ee}.av-off[hidden]{display:none!important}
