@@ -197,16 +197,18 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  for(const b of [resetBtn,withdrawBtn]){b.type='button';b.className=$('save').className;b.style.cssText='width:100%;min-width:0;white-space:normal;overflow-wrap:normal;padding:10px 6px;font-size:clamp(12px,3.4vw,16px);line-height:1.25;min-height:48px';manage.append(b)}
  resetBtn.textContent='Vider le brouillon actuel';withdrawBtn.textContent='Retirer le planning publié';
  const testManage=window.SC_ENV?.IS_TEST===true&&SC_ENV.API.replace(/\/$/,'')==='https://vetbicbysoguqasxuoff.supabase.co';resetBtn.hidden=!testManage;withdrawBtn.hidden=!testManage;manage.hidden=!testManage;if(!testManage)manage.style.display='none';$('save').parentElement.after(manage);const draftBox=$('savedDrafts').closest('details');if(draftBox){draftBox.open=false;const summary=draftBox.querySelector('summary');if(summary)summary.textContent='Mes brouillons';draftBox.addEventListener('toggle',()=>{if(draftBox.open)listDrafts().catch(e=>{$('feedback').textContent=e.message})});} $('openDraft').textContent='Reprendre';deleteDraft.textContent='Supprimer';
- /* retrait-officiel : bloc visible dès l'accueil du Studio, pour tout le monde */
- {const wd=document.createElement('section');wd.id='withdrawBox';wd.style.cssText='margin:16px 6px;padding:16px 14px;border:2px solid #fff;border-radius:22px;background:linear-gradient(180deg,#fff,#efe6fb);box-shadow:0 4px 0 #d4c3ee;text-align:center;font:800 16px Nunito,Arial,sans-serif;color:#3b1f6e';
- const t=document.createElement('p');t.style.cssText='margin:0 0 12px';t.textContent='Retirer un planning publié';
- const mi=document.createElement('input');mi.type='month';mi.id='wdMonth';mi.value=month;mi.style.cssText='display:block;margin:0 auto 12px;width:100%;max-width:260px;box-sizing:border-box;border:2px solid #fff;border-radius:18px;padding:11px 12px;background:linear-gradient(180deg,#fff,#f4ecfd);box-shadow:0 3px 0 #d4c3ee;font:700 16px Nunito,Arial,sans-serif;color:#2e1356;text-align:center';
- const wb=document.createElement('button');wb.type='button';wb.id='wdBtn';wb.textContent='Retirer le planning publié';wb.style.cssText='display:block;width:100%;box-sizing:border-box;margin:0;border:2px solid #fff;border-radius:18px;padding:14px 8px;font:800 16px Nunito,Arial,sans-serif;color:#4a1d3a;background:linear-gradient(180deg,#ffdbe9,#f8aacb);box-shadow:0 4px 0 #dc88ad;cursor:pointer;min-height:0';
- const o=document.createElement('p');o.id='wdOut';o.setAttribute('role','status');o.style.cssText='margin:12px 0 0;font-weight:700;font-size:14px';
+ /* retrait-officiel : repliable, même allure que « Mes brouillons » */
+ {const wd=document.createElement('details');wd.id='withdrawBox';wd.className='panel draft';
+ const sm=document.createElement('summary');sm.textContent='Retirer un planning publié';
+ const bx=document.createElement('div');bx.className='studio-menu';
+ const lb=document.createElement('label');lb.htmlFor='wdMonth';lb.textContent='Choisir le mois';
+ const mi=document.createElement('input');mi.type='month';mi.id='wdMonth';mi.value=month;mi.style.cssText='width:100%;max-width:230px;border:0;border-radius:18px;padding:11px 12px;background:#f1eafc;font:inherit;font-weight:700;color:#42136b;box-sizing:border-box';
+ const wb=document.createElement('button');wb.type='button';wb.id='wdBtn';wb.textContent='Retirer';wb.style.cssText='width:100%;border:2px solid #fff;border-radius:18px;padding:13px 8px;background:linear-gradient(180deg,#fff,#f4ecfd);box-shadow:0 4px 0 #d4c3ee;font:800 16px Nunito,Arial,sans-serif;color:#42136b;cursor:pointer;min-height:0;margin:0';
+ const o=document.createElement('p');o.id='wdOut';o.setAttribute('role','status');o.style.cssText='margin:0;font-size:14px;font-weight:700;text-align:center';
  wb.onclick=async()=>{const v=mi.value;if(!/^\d{4}-\d{2}$/.test(v)){o.textContent='Choisis un mois.';return}
   if(!await scAsk('Retirer le planning publié du mois '+v+(SC_ENV.IS_TEST?' (base de test)':'')+' ? Les moniteurs ne le verront plus dans leur calendrier. Tes brouillons restent disponibles.'))return;
-  wb.disabled=true;o.textContent='Retrait en cours…';try{await connectPlanning();const n=await api('/rest/v1/rpc/withdraw_planning_month',{p_month:v+'-01'});o.textContent=n+' affectation(s) retirée(s) du mois '+v+'. Les brouillons restent disponibles.'}catch(e){o.textContent='Retrait impossible : '+e.message}finally{wb.disabled=false}};
- wd.append(t,mi,wb,o);const anchor=$('savedDrafts')&&$('savedDrafts').closest('details');(anchor||$('importPanel')).after(wd)}
+  wb.disabled=true;o.textContent='Retrait en cours…';try{await connectPlanning();const n=await api('/rest/v1/rpc/withdraw_planning_month',{p_month:v+'-01'});o.textContent=n+' affectation(s) retirée(s) du mois '+v+'.'}catch(e){o.textContent='Retrait impossible : '+e.message}finally{wb.disabled=false}};
+ bx.append(lb,mi,wb,o);wd.append(sm,bx);const anchor=$('savedDrafts')&&$('savedDrafts').closest('details');(anchor||$('importPanel')).after(wd)}
 
  {
  const panel=document.createElement('details'), summary=document.createElement('summary'), body=document.createElement('div');
