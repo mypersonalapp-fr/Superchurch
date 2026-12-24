@@ -10,6 +10,7 @@ import {initGaps} from './mono-gaps.js?v=manque-2';
 import {initCounter} from './mono-counter.js';
 import {renderStatsTab} from './stats-tab.js';
 import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js';
+import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
 // Planning Studio dans un écran superposé : on ouvre et on ferme sans recharger la page.
@@ -190,7 +191,7 @@ $('teamSave').onclick=async()=>{
  const m=editRows.find(x=>x.id===$('teamMember').value);if(!m)return;
  const new_group=$('teamGroup').value,new_role=$('teamRole').value;
  if(new_group===m.group_code&&new_role===m.role){$('teamEditStatus').textContent='Aucun changement.';return}
- if(!confirm('Enregistrer la nouvelle affectation de ' +niceName(m.first_name)+' ?'))return;
+ if(!await askSheet('Enregistrer la nouvelle affectation de ' +niceName(m.first_name)+' ?','Oui, enregistrer'))return;
  $('teamSave').disabled=true;
  try{await request('/rest/v1/rpc/change_team_assignment','POST',{target_id:m.id,new_group,new_role},token);$('teamEditStatus').textContent='Modification enregistrée.';await loadTeam()}
  catch{$('teamEditStatus').textContent='Modification refusée ou connexion expirée.'}

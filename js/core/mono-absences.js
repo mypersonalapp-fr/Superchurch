@@ -1,3 +1,4 @@
+import {askSheet} from './sheet.js';
 // Absences : déclaration immédiate (type + période), statut calculé, historique repliable.
 // Le statut (annoncée / injustifiée) et les notifications sont décidés par Supabase, jamais par l'écran.
 const $=id=>document.getElementById(id);
@@ -78,7 +79,7 @@ export function initAbsences({API,KEY,getToken,memberId}){
    row.append(top,el('small','Déclarée le '+dec+' · '+lead));
    if(!r.cancelled_at&&r.date_from>=today){
     const c=el('button','Supprimer ma demande','abs-cancel');c.type='button';
-    c.onclick=async()=>{if(!confirm('Supprimer cette demande d\'absence ?'))return;c.disabled=true;try{await call('/rest/v1/rpc/cancel_absence','POST',{p_id:r.id});flash='Demande supprimée.';document.dispatchEvent(new Event('absences:changed'));await reload()}catch(e){flash='Non supprimée : '+e.message;draw()}};
+    c.onclick=async()=>{if(!await askSheet('Supprimer cette demande d\'absence ?'))return;c.disabled=true;try{await call('/rest/v1/rpc/cancel_absence','POST',{p_id:r.id});flash='Demande supprimée.';document.dispatchEvent(new Event('absences:changed'));await reload()}catch(e){flash='Non supprimée : '+e.message;draw()}};
     row.append(c);
    }
    box.append(row);
