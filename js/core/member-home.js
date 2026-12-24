@@ -88,7 +88,7 @@ async function load(){
    if(m.is_admin)labels.push('Administrateur : effectifs, statistiques, planning, absences reçues');
    else{if(m.can_view_stats)labels.push('Effectifs et statistiques');if(m.can_plan)labels.push('Planning Studio')}
    if(m.can_export&&!rights?.statistics)labels.push('Export des données');
-   $('permissionList').replaceChildren(...labels.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+   $('permissionList').replaceChildren(...labels.map(x=>{const li=document.createElement('li'),k=x.indexOf(' : ');if(k>0){const b=document.createElement('b');b.textContent=x.slice(0,k);li.append(b,document.createTextNode(x.slice(k+3)))}else li.textContent=x;return li}));
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
 {const pp=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit'}).formatToParts(new Date()),mm=pp.find(x=>x.type==='year').value+'-'+pp.find(x=>x.type==='month').value+'-01';request('/rest/v1/monthly_verses?select=text&month_start=eq.'+mm,'GET',null,token).then(r=>{if(r&&r[0]&&r[0].text){$('verseTxt').textContent=r[0].text;$('verseCard').hidden=false}}).catch(()=>{})}
