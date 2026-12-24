@@ -37,3 +37,6 @@ html[data-fond=login] .fa{display:none!important}
 .auth:not(.member-space) .btn{border:2px solid #fff;border-radius:18px;background:linear-gradient(180deg,#5aa7f2,#2f7fe0);box-shadow:0 4px 0 #1f5fb0;font:800 17px Nunito,Arial,sans-serif;padding:14px 10px;margin-top:10px}
 .auth:not(.member-space) .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1f5fb0}
 .auth:not(.member-space) .links button{color:#6a54a0;font:800 14px Nunito,Arial,sans-serif}
+
+/* déjà connecté : pas d'animation, seulement le fond le temps de la vérification */
+html.sc-retour .cx-col,html.sc-retour .cx-stage,html.sc-retour main.auth{visibility:hidden}

@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id);
 let token=null;
 const SESSION_KEY='superchurch.auth.tab.v1'+E.NS;
 function rememberSession(result,keep){saveSession(result.refresh_token,keep)}
-const message=t=>{$('message').textContent=t};
+const message=t=>{document.documentElement.classList.remove('sc-retour');$('message').textContent=t};
 const show=mode=>{for(const id of ['login','activate','reset','verified'])$(id).hidden=id!==mode;$('heading').textContent=mode==='activate'?'Créer mon espace':mode==='reset'?'Mot de passe oublié ?':'Bienvenue !';message('')};
 async function request(path,method='GET',body,access){
  const r=await fetch(URL_API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},...(body?{body:JSON.stringify(body)}:{})});
