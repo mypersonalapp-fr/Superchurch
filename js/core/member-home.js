@@ -55,8 +55,8 @@ async function load(){
   const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
   $('fullName').textContent=[m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ');
   $('email').textContent=user.email||'';
-  $('phone').textContent=m.phone||'Téléphone non renseigné';
-  $('birth').textContent='Date de naissance : '+personal[0].birth_date.split('-').reverse().join('/');
+  $('phone').textContent=m.phone||'Non renseigné';
+  $('birth').textContent=''+personal[0].birth_date.split('-').reverse().join('/');
   {const f=$('profForm'),eb=$('profEditBtn'),out=$('pfOut');let birthIso=personal[0].birth_date;
    eb.onclick=()=>{$('pfPhone').value=m.phone||'';$('pfBirth').value=birthIso;$('pfEmail').value=user.email||'';out.textContent='';f.hidden=false;eb.hidden=true};
    $('pfCancel').onclick=()=>{f.hidden=true;eb.hidden=false};
@@ -64,7 +64,7 @@ async function load(){
     try{
      const ph=$('pfPhone').value.trim(),bd=$('pfBirth').value||null,em=$('pfEmail').value.trim().toLowerCase();
      await request('/rest/v1/rpc/update_my_profile','POST',{p_phone:ph,p_birth:bd},token);
-     m.phone=ph||null;if(bd)birthIso=bd;$('phone').textContent=m.phone||'Téléphone non renseigné';if(bd)$('birth').textContent='Date de naissance : '+bd.split('-').reverse().join('/');
+     m.phone=ph||null;if(bd)birthIso=bd;$('phone').textContent=m.phone||'Non renseigné';if(bd)$('birth').textContent=''+bd.split('-').reverse().join('/');
      let msg='✓ Coordonnées enregistrées.';
      if(em&&em!==(user.email||'').toLowerCase()){
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){out.textContent='Adresse e-mail invalide.';return}

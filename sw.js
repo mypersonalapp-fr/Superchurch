@@ -1,13 +1,13 @@
 // Service worker Superchurch : rend l'appli installable et garde l'écran de base si le réseau coupe.
 // Aucune donnée privée n'est mise en cache : seules les pages et ressources statiques du site le sont.
-const CACHE='superchurch-shell-v95-main';
+const CACHE='superchurch-shell-v101-main';
 const SHELL=['auth.html','espace.html','css/style.css','css/auth.css','css/admin.css','css/mono.css','css/supplies.css','css/fond-anime.css','js/core/fond-anime.js','assets/logo.svg','assets/fond/plate.webp','assets/fond/blob.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET'||u.origin!==location.origin)return;
- e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c))}return res}).catch(()=>caches.match(r).then(m=>m||caches.match('auth.html'))));
+ e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c))}return res}).catch(()=>caches.match(r).then(m=>m||caches.match('auth.html'))));
 });
 self.addEventListener('push',e=>{
  let d={};try{d=e.data?e.data.json():{}}catch{}
