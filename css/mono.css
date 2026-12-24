@@ -537,3 +537,7 @@ main.member-space.admin-view{padding-top:13.5px}
 .mono-tile .ad-ico img,#monoHome .mono-tile .ad-ico img{width:46px;height:46px;margin:-2px 0}
 #monoHome .mono-tiles{grid-auto-rows:minmax(112px,auto);max-height:none}
 #monoHome .mono-tile{min-height:112px}
+
+/* Effet d'enfoncement au toucher, partout */
+.mono-tile,.ad-tile,.sp-tile,.mono-back,.ad-btn,.ad-chip,.ad-more,#adBack,.sp-small,.sp-btn,.abs-round,.sp-round,.st-nav,.av-dot,.av-opt,.rp-fold,.cat-tile,button.t{transition:transform .08s ease,box-shadow .08s ease}
+.mono-tile:active,.ad-tile:active,button.sp-tile:active,.mono-back:active,.ad-btn:active,.ad-chip:active,.ad-more:active,#adBack:active,.sp-small:active,.sp-btn:active,.rp-fold>summary:active{transform:translateY(3px) scale(.97)}
