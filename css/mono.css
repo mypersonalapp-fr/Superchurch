@@ -531,3 +531,6 @@ main.member-space.admin-view{padding-top:13.5px}
 
 /* decalage-bas-2 : tout ce qui est sous le logo (Bonjour, dimanches, cases) descend d'un cran de plus (1,5 px) */
 #memberArea{position:relative;top:1.5px}
+
+/* accueil-studio-bas : le bouton Accueil du Planning Studio est à la hauteur de la cloche */
+#studioView .mono-back{position:relative;top:54px}
