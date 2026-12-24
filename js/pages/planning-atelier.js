@@ -93,7 +93,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  let composerChosen=false;const showComposer=v=>{$('composer').hidden=!v};const syncComposer=()=>{if(!composerChosen)showComposer(Object.values(teams).some(a=>a&&a.length))};window.addEventListener('pageshow',syncComposer);
  $('manual').onclick=()=>{composerChosen=true;$('importPanel').hidden=true;showComposer(true)};$('importButton').onclick=()=>{composerChosen=true;$('importPanel').hidden=false;showComposer(false)};
  $('file').addEventListener('change',()=>{$('preview').textContent=$('file').files[0]?'Fichier sélectionné : '+$('file').files[0].name+' — clique sur Lire le fichier.':'Aucun fichier sélectionné.'});
- $('readFile').onclick=async()=>{let b=$('readFile');b.disabled=true;$('preview').textContent='Lecture locale…';try{candidateFile=$('file').files[0];if(!candidateFile)throw Error('Sélectionne un fichier Excel .xlsx.');if(typeof window.readPlanningWorkbook!=='function')throw Error('Lecteur Excel non chargé. Actualise la page.');let timer;try{pending=await Promise.race([window.readPlanningWorkbook(candidateFile),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Lecture trop longue. Vérifie que le fichier est téléchargé sur ton téléphone puis réessaie.')),20000)})])}finally{clearTimeout(timer)};$('preview').innerHTML='<p>'+pending.people.filter(p=>p.role!=='Formation').length+' membres · '+pending.dates.length+' dates · '+Object.keys(pending.raw).length+' cellules remplies. Les correspondances et couleurs doivent être vérifiées.</p><button id="applyImport">'+((currentDraftId||Object.keys(raw).length||Object.values(teams).some(a=>a.length))?'Remplacer le brouillon par cet import':'Importer le planning')+'</button>';$('applyImport').onclick=()=>{people=pending.people;teams=pending.teams;autoCounters();raw=pending.raw;merges=pending.merges;extra=pending.dates;month=pending.month;imported=true;archiveFile=candidateFile;candidateFile=null;currentDraftId=null;$('month').value=month;$('verse').textContent=pending.verse;setVerse(pending.verse);pending=null;$('preview').textContent='Import chargé. Le fichier est gardé en sauvegarde privée jusqu’à la publication, puis supprimé.';$('importPanel').hidden=true;showComposer(true);dirty();render()}}catch(e){$('preview').textContent='Import impossible : '+e.message}finally{b.disabled=false}};
+ $('readFile').onclick=async()=>{let b=$('readFile');b.disabled=true;$('preview').textContent='Lecture locale…';try{candidateFile=$('file').files[0];if(!candidateFile)throw Error('Sélectionne un fichier Excel .xlsx.');if(typeof window.readPlanningWorkbook!=='function')throw Error('Lecteur Excel non chargé. Actualise la page.');let timer;try{pending=await Promise.race([window.readPlanningWorkbook(candidateFile),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Lecture trop longue. Vérifie que le fichier est téléchargé sur ton téléphone puis réessaie.')),20000)})])}finally{clearTimeout(timer)};$('preview').innerHTML='<p>'+pending.people.filter(p=>p.role!=='Formation').length+' membres · '+pending.dates.length+' dates · '+Object.keys(pending.raw).length+' cellules remplies. Les correspondances et couleurs doivent être vérifiées.</p><button id="applyImport">'+((currentDraftId||Object.keys(raw).length||Object.values(teams).some(a=>a.length))?'Remplacer le brouillon par cet import':'Importer le planning')+'</button>';$('applyImport').onclick=()=>{people=pending.people;teams=pending.teams;autoCounters();raw=pending.raw;merges=pending.merges;extra=pending.dates;month=pending.month;imported=true;document.dispatchEvent(new CustomEvent('sc-import-ok',{detail:pending.month}));archiveFile=candidateFile;candidateFile=null;currentDraftId=null;$('month').value=month;$('verse').textContent=pending.verse;setVerse(pending.verse);pending=null;$('preview').textContent='Import chargé. Le fichier est gardé en sauvegarde privée jusqu’à la publication, puis supprimé.';$('importPanel').hidden=true;showComposer(true);dirty();render()}}catch(e){$('preview').textContent='Import impossible : '+e.message}finally{b.disabled=false}};
  async function connectPlanning(){
  let saved=JSON.parse(sessionStorage.getItem('superchurch.auth.tab.v1'+SC_ENV.NS)||'null');if(!saved?.refresh_token){try{const q=JSON.parse(localStorage.getItem('superchurch.auth.keep.v1'+SC_ENV.NS)||'null');if(q?.refresh_token&&q.exp>Date.now())saved={refresh_token:q.refresh_token}}catch{}}
  if(!saved?.refresh_token)throw Error('Connecte-toi depuis Mon espace.');
@@ -215,6 +215,8 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  #moisBox .mz-mo .mz-t{padding:6px 2px}
  #moisBox .mz-mo .mz-t.sel{transform:translateY(-1px);padding:9px 2px}
  #moisBox .mz-mo .mz-t.sel b{font-size:14.5px}
+ #moisBox .mz-bar{display:block;height:8px;margin:5px 10px 2px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 2px #d4c3ee}
+ #moisBox .mz-bar i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(180deg,#bfe69a,#98c670)}
  #moisBox .mz-today{display:block;margin:-10px auto 18px;width:max-content;padding:8px 18px}
  #moisBox .mz-today b{font-size:13px}
  #moisBox .mz-cur{text-align:center;font-size:17px;font-weight:800;margin:0 0 14px}
@@ -234,14 +236,20 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  document.querySelector('.studio-top').before(box);
  const msg=t=>{$('mzMsg').textContent=t||''};
  const draftOf=k=>drafts.find(d=>d.month_start.slice(0,7)===toM(k));
- const status=k=>pub[toM(k)]?'publié':draftOf(k)?'brouillon':'vide';
+ const FK='sc-import-ok'+(window.SC_ENV&&SC_ENV.NS||''),impNow=new Set();
+ const impStored=()=>{try{return JSON.parse(localStorage.getItem(FK)||'{}')}catch{return{}}};
+ const impSet=m=>{impNow.add(m);try{const o=impStored();o[m]=1;localStorage.setItem(FK,JSON.stringify(o))}catch{}};
+ const isImp=m=>impNow.has(m)||(!!impStored()[m]&&!!draftOf(m2k(m)));
+ const m2k=m=>toK(m);
+ document.addEventListener('sc-import-ok',e=>{impSet(e.detail);if(ready)draw()});
+ const status=k=>pub[toM(k)]?'publié':isImp(toM(k))?'importé':draftOf(k)?'brouillon':'vide';
  async function load(){try{await connectPlanning();drafts=await api('/rest/v1/planning_imports?select=id,month_start,created_at&status=eq.draft&order=created_at.desc&limit=100',null,'GET');
   for(const d of[-1,0,1]){const k=sel+d,m=toM(k);if(!(m in pub)){const r=await api('/rest/v1/rpc/planning_month',{p_month:m+'-01'});pub[m]=Array.isArray(r)&&r.length>0}}ready=true}catch(e){msg('Statuts indisponibles : '+e.message)}draw()}
  function draw(){const mo=$('mzMo');mo.replaceChildren();
-  for(const d of[-1,0,1]){const k=sel+d,st=ready?status(k):'';const e=document.createElement('div');e.className='mz-t '+(d?'ne':'vo sel');e.dataset.k=k;e.innerHTML='<b>'+lab(k)+'</b><small>'+(st==='publié'?'✔ publié':st==='brouillon'?'✎ brouillon':st==='vide'?'vide':'…')+'</small>';mo.append(e)}
+  for(const d of[-1,0,1]){const k=sel+d,st=ready?status(k):'';const e=document.createElement('div');e.className='mz-t '+(d?'ne':'vo sel');e.dataset.k=k;e.innerHTML='<b>'+lab(k)+'</b>'+(st==='importé'?'<span class="mz-bar"><i></i></span><small>✔ 100 %</small>':'<small>'+(st==='publié'?'✔ publié':st==='brouillon'?'✎ brouillon':st==='vide'?'vide':'…')+'</small>');mo.append(e)}
   $('mzToday').hidden=toM(sel)===nowM;$('mzCur').textContent=lab(sel,true).replace(/^./,c=>c.toUpperCase());
   const st=ready?status(sel):'';
-  $('mzCa').innerHTML='<div class="mz-t vo" data-a="manual"><span class="mz-ic">📅</span><b>Saisie directe</b></div><div class="mz-t gr" data-a="import"><span class="mz-ic">📗</span><b>Importer Excel</b></div><div class="mz-t vi'+(st==='brouillon'?'':' off')+'" data-a="resume"><span class="mz-ic">📁</span><b>Reprendre le brouillon</b></div><div class="mz-t pk'+(st==='publié'?'':' off')+'" data-a="withdraw"><span class="mz-ic">🗓️</span><b>Retirer le planning</b></div>'}
+  $('mzCa').innerHTML='<div class="mz-t vo" data-a="manual"><span class="mz-ic">📅</span><b>Saisie directe</b></div><div class="mz-t gr" data-a="import"><span class="mz-ic">📗</span><b>Importer Excel</b></div><div class="mz-t vi'+(draftOf(sel)?'':' off')+'" data-a="resume"><span class="mz-ic">📁</span><b>Reprendre le brouillon</b></div><div class="mz-t pk'+(st==='publié'?'':' off')+'" data-a="withdraw"><span class="mz-ic">🗓️</span><b>Retirer le planning</b></div>'}
  function setMonth(k){const m=toM(k);if(m===month)return true;if(imported||Object.values(teams).some(a=>a.length)){msg('Terminez le brouillon actuel avant de changer de mois.');return false}
   const s=$('month');if(![...s.options].some(o=>o.value===m)){const o=document.createElement('option');o.value=m;o.textContent=lab(k,true);s.append(o)}
   s.value=m;month=m;extra=[];setVerse('');loadVerse();render();return true}
@@ -251,11 +259,11 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
   const a=e.target.closest('[data-a]');if(!a)return;const act=a.dataset.a;msg('');
   if(!setMonth(sel))return;
   if(act==='manual')$('manual').click();
-  else if(act==='import')$('importButton').click();
+  else if(act==='import'){if(isImp(toM(sel))){msg('Le fichier de '+lab(sel,true)+' est déjà importé (100 %).');return}$('importButton').click()}
   else if(act==='resume'){const d=draftOf(sel);if(!d)return;await listDrafts();$('savedDrafts').value=d.id;$('openDraft').click()}
   else if(act==='withdraw'){const m=toM(sel);if(!await scAsk('Retirer le planning publié de '+lab(sel,true)+(SC_ENV.IS_TEST?' (base de test)':'')+' ? Les moniteurs ne le verront plus dans leur calendrier. Tes brouillons restent disponibles.'))return;
    try{await connectPlanning();const n=await api('/rest/v1/rpc/withdraw_planning_month',{p_month:m+'-01'});pub[m]=false;msg('Planning de '+lab(sel,true)+' retiré ('+n+' affectation(s)). Les brouillons restent disponibles.');draw()}catch(er){msg('Retrait impossible : '+er.message)}}});
- const fresh=()=>{for(const m of Object.keys(pub))delete pub[m];return load()};
+ const fresh=()=>{for(const m of Object.keys(pub))delete pub[m];return load().then(()=>{for(const m of Object.keys(pub))if(pub[m]){impNow.delete(m);try{const o=impStored();delete o[m];localStorage.setItem(FK,JSON.stringify(o))}catch{}}})};
  let wasVis=true,busy=false,last=Date.now();
  setInterval(()=>{if(toK(month)!==sel){sel=toK(month);load();return}
   const vis=!!box.offsetParent&&window.innerWidth>0;
