@@ -145,7 +145,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
  async function saveReal(){
  if(!imported&&!real)throw Error('Connecte-toi depuis Mon espace pour enregistrer.');
- if(conflicts().length||ruleConflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie les cellules, les doublons et la règle de service (pas matin + après-midi, ni deux dimanches de suite).');
+ if(conflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie les cellules et les doublons (la même personne deux fois le même jour).');
  await connectPlanning();
  let assignments=[];
  for(const [k,a] of Object.entries(teams)){
@@ -181,7 +181,8 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  if(window.SC_ENV?.IS_TEST&&!SC_ENV.API.startsWith('https://vetbicbysoguqasxuoff.supabase.co'))throw Error('Base test incorrecte.');
  const b=$('publish');b.disabled=true;
  try{
-  if(!currentDraftId||!savedClean)throw Error('Enregistre d’abord le brouillon, puis publie.');
+  if(!currentDraftId||!savedClean){$('feedback').textContent='Enregistrement du brouillon…';await saveReal()}
+  if(!currentDraftId||!savedClean)throw Error('Le brouillon n’a pas pu être enregistré. Réessaie.');
   if(!await scAsk(SC_ENV.IS_TEST?'Publier dans la base TEST uniquement ?':'Publier ce planning ? Chaque moniteur sera notifié et le verra dans son calendrier.'))return;
   await connectPlanning();
   const already=await api('/rest/v1/rpc/planning_month',{p_month:month+'-01'});
