@@ -88,7 +88,13 @@ async function load(){
    if(m.is_admin)labels.push('Administrateur : effectifs, statistiques, planning, absences reçues');
    else{if(m.can_view_stats)labels.push('Effectifs et statistiques');if(m.can_plan)labels.push('Planning Studio')}
    if(m.can_export&&!rights?.statistics)labels.push('Export des données');
-   $('permissionList').replaceChildren(...labels.map(x=>{const li=document.createElement('li'),k=x.indexOf(' : ');if(k>0){const b=document.createElement('b');b.textContent=x.slice(0,k);li.append(b,document.createTextNode(x.slice(k+3)))}else li.textContent=x;return li}));
+   {const box=$('permissionList'),grid=document.createElement('div'),det=document.createElement('div');grid.className='pp-grid';det.className='pp-det';
+   const ico=t=>/publication/i.test(t)?'📣':/admin/i.test(t)?'🛡️':/valid/i.test(t)?'✅':/planning/i.test(t)?'📅':/export/i.test(t)?'📤':/stat|effectif/i.test(t)?'📊':'🔑';
+   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+   const items=labels.map(x=>{const k=x.indexOf(' : ');let t=x,v=[x];if(k>0){t=x.slice(0,k);v=x.slice(k+3).split(', ')}else if(x==='Statistiques et exports'){t='Statistiques';v=['Statistiques','Exports']}return {t,v:v.map(cap)}});
+   const show=i=>{[...grid.children].forEach((b,j)=>b.classList.toggle('on',j===i));const it=items[i],p=document.createElement('p'),c=document.createElement('div');p.className='pp-l';p.textContent=it.t;c.className='pp-c';it.v.forEach(s=>{const e=document.createElement('i');e.textContent=s;c.append(e)});det.replaceChildren(p,c)};
+   items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.className='pp-t';const s=document.createElement('span');s.textContent=ico(it.t);b.append(s,document.createTextNode(it.t));b.onclick=()=>show(i);grid.append(b)});
+   box.replaceChildren(...(items.length?[grid,det]:[]));if(items.length)show(0)}
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
 {const pp=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit'}).formatToParts(new Date()),mm=pp.find(x=>x.type==='year').value+'-'+pp.find(x=>x.type==='month').value+'-01';request('/rest/v1/monthly_verses?select=text&month_start=eq.'+mm,'GET',null,token).then(r=>{if(r&&r[0]&&r[0].text){$('verseTxt').textContent=r[0].text;$('verseCard').hidden=false}}).catch(()=>{})}
