@@ -352,7 +352,9 @@ function tabs(){
    const t=el('div',null,'sp-tile c4');t.append(el('span','🧾','sp-e'),el('strong',eur(r.amount)),el('small',r.items.map(i=>i.name+' ×'+i.qty).join(', ')),el('small','Facture le '+fr(r.invoice_due).slice(0,5)+(r.reopened?' · rouvert':'')),el('small','Dernier délai '+fr(r.grace_until).slice(0,5)));gr.append(t)});v.append(gr)}
   if(done.length){const d=el('details',null,'sp-fold');d.append(el('summary','Terminés ('+done.length+')'));
    const g=el('div',null,'sp-grid');done.forEach(r=>{const c=r.status==='reimbursed'?'c5':r.status==='refused'?'c2':'lk';
-    const t=el('div',null,'sp-tile '+c);t.append(el('span',r.status==='reimbursed'?'🎉':r.status==='refused'?'🚫':'🔒','sp-e'),el('strong',r.items.map(i=>i.name).join(', ')),el('small',(r.status==='reimbursed'?'Remboursé · '+eur(r.amount):r.status==='refused'?'Refusée':'Fermé · '+eur(r.amount))));g.append(t)});
+    const t=el('div',null,'sp-tile '+c);t.append(el('span',r.status==='reimbursed'?'🎉':r.status==='refused'?'🚫':'🔒','sp-e'),el('strong',r.items.map(i=>i.name).join(', ')),el('small',(r.status==='reimbursed'?'Remboursé · '+eur(r.amount):r.status==='refused'?'Refusée':'Fermé · '+eur(r.amount))));
+    if(r.status==='refused'){const k='del'+r.id,x=el('button',S.conf===k?'Oui, supprimer':'🗑️ Supprimer','sp-small');x.type='button';x.disabled=S.busy;x.onclick=()=>{if(S.conf!==k){S.conf=k;draw();return}S.conf='';act(()=>rpc('supply_cancel',{p_id:r.id}),loadMy)};t.append(x)}
+    g.append(t)});
    d.append(g);v.append(d)}
   return v;
  }
