@@ -524,3 +524,7 @@ html.studio-open main{visibility:hidden!important}
 .pp-c{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .pp-c i{font-style:normal;border-radius:12px;padding:8px 14px;background:#eadcfa66;font:800 15px Nunito,sans-serif;color:#2e1356;cursor:default}
 #pfPerm #permissionStatus{text-align:center;margin:2px 0 14px!important}
+
+/* decalage-bas : tout l'espace descend de 1,5 px */
+main.member-space{padding-top:calc(max(12px,env(safe-area-inset-top)) + 1.5px)}
+main.member-space.admin-view{padding-top:13.5px}
