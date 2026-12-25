@@ -28,6 +28,14 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
   const nt=$('counterNote');if(nt)nt.textContent=open?'À remplir aujourd’hui':canRead?'Bilans et fiches allergie':'🔒 Réservé à la personne de service';
   draw();
  }
+ /* Plus de page d'accueil intermédiaire : on arrive directement sur le formulaire d'effectif */
+ tile.addEventListener('click',()=>setTimeout(()=>{
+  cur=null;alView=false;
+  const d=duties.find(x=>!x.submitted&&x.service_date<=today()&&x.can_edit!==false);
+  if(d)openForm(d);
+  else if(UNLOCKED&&isAdm)openForm({demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'});
+  else draw();
+ },0));
  function draw(){
   root.replaceChildren();
   if(cur){form();return}
@@ -55,7 +63,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
   const c=el('div',null,'cf-wrap');
   c.append(el('div',cur.demo?'🧪 ESSAI · '+dfmt(cur.service_date):dfmt(cur.service_date)+' · '+(cur.slot==='afternoon'?'après-midi':'matin')+' · '+cur.section,'cf-intro'));
   if(cur.demo){const sel=el('select',null,'cf-input');sel.setAttribute('aria-label','Équipe de l’essai');for(const [v,l] of [['BABIES','BabyKidz'],['SK1','SuperKids 1'],['SK2','SuperKids 2'],['CHAMPIONS','Champions'],['TOPTEENS','TopTeens']]){const o=el('option',l);o.value=v;sel.append(o)}sel.value=cur.section;sel.onchange=()=>{cur.section=sel.value;openForm(cur)};c.append(sel)}
-  const back=el('button','‹ Mes effectifs','cf-back');back.type='button';back.onclick=()=>{cur=null;K=null;why='';draw()};
+  const back=el('button','‹ Accueil','cf-back');back.type='button';back.onclick=()=>{cur=null;K=null;why='';const bk=document.querySelector('#view-counter .mono-back');if(bk)bk.click();else draw()};
   if(K===null){c.append(el('p','Chargement de la liste…','cf-note'),back);root.append(c);return}
   const nP=K.filter(k=>k.p===true).length,nT=K.filter(k=>k.p===undefined).length;
   const cn=el('div',null,'cf-cnt');const t1=el('div',null,'cf-c cf-v'),t2=el('div',null,'cf-c '+(nT?'cf-y':'cf-g'));
