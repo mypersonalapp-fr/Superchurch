@@ -580,7 +580,7 @@ main.member-space.admin-view{padding-top:13.5px}
 .member-space:has(#modeChooser:not([hidden])) .private{text-align:center;margin:0 auto;font-size:13px}
 
 /* Choisis ton espace : le groupe (cases + verset) est centré dans la hauteur de l'écran */
-#modeChooser:not([hidden]){flex:0 0 auto!important;margin:auto 0 0!important;align-content:start}
+#modeChooser:not([hidden]){flex:0 0 auto!important;margin:24px 0 16px!important;align-content:start}
 .member-space:has(#modeChooser:not([hidden])) .private{margin:14px auto auto!important}
 #modeChooser .mode-grid>#chooseTest{background:linear-gradient(145deg,#fff,#fff0bd);color:#78551f;box-shadow:0 4px 0 #d9b96b}
 #testExitLink{display:block;text-align:center;margin:10px auto;font-size:13px;font-weight:800;color:#78551f}
