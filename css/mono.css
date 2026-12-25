@@ -714,3 +714,74 @@ main.member-space.admin-view{padding-top:13.5px}
 #cntRoot .eff-late-action.cnt-primary{background:linear-gradient(180deg,#9952cb,#73309b);color:white;box-shadow:0 3px 0 #542176;border:2px solid white}
 #cntRoot .eff-late-reason label{font-weight:800;font-size:12px}
 #cntRoot .eff-late-reason textarea{min-height:44px;max-height:90px}
+
+
+/* SC-EFF-006 · menu court, services à la demande */
+#cntRoot .eff-start-grid{margin:8px 0 18px;gap:12px}
+#cntRoot .eff-start-grid:has(> :only-child){grid-template-columns:1fr}
+#cntRoot .eff-start{min-height:110px;padding:12px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px}
+#cntRoot .eff-start strong{font-size:15px;line-height:1.25}
+#cntRoot .eff-start small{font-size:12px;line-height:1.3}
+#cntRoot .eff-service-note{background:#fff7d9;border:1px solid #fff;border-radius:14px;padding:10px;font-size:12px;color:#684e6e;text-align:center}
+#cntRoot .eff-service-date{margin:16px 0}
+#cntRoot .eff-date-title{text-align:center;font-size:19px;margin:12px 0 7px}
+#cntRoot .eff-service-slot{margin:10px 0}
+#cntRoot .eff-service-slot h4{font-size:16px;margin:10px 0 5px}
+#cntRoot .eff-service-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin:0;padding:10px 8px;min-height:70px;gap:4px;box-sizing:border-box;width:100%;white-space:normal;line-height:1.3}
+#cntRoot .eff-service-choice.eff-violet{background:#eadcf8}
+#cntRoot .eff-service-choice.eff-green{background:#deefd6}
+#cntRoot .eff-service-choice.eff-service-future{background:#fff8df;color:#66506d;opacity:.82}
+#cntRoot .eff-service-choice strong{font-size:13px;overflow-wrap:normal;word-break:normal}
+#cntRoot .eff-service-choice small{font-size:11px;font-weight:700}
+
+
+/* SC-EFF-007: composantes opaques, une seule navigation, états distincts */
+#view-counter:has(#cntRoot .eff-module-back) > .mono-back,
+#admin:has(#cntRoot .eff-module-back) #adBack{display:none!important}
+#cntRoot .eff-module-back{display:block;width:auto!important;max-width:max-content;min-height:44px;margin:4px 0 10px!important;padding:6px 14px!important;background:#f0e2ff;color:#63379a;font:800 14px Nunito,Arial,sans-serif;border:2px solid #fff;border-radius:20px;box-shadow:0 2px 0 #cbb0e9;text-align:left;align-self:start}
+#cntRoot .eff-late-detail,#cntRoot .eff-late-history,#cntRoot .eff-late-reason,#cntRoot .eff-late-day{background:#fffcf8;border:2px solid white;border-radius:22px;box-shadow:0 3px 0 #d9c8e8;box-sizing:border-box}
+#cntRoot .eff-late-detail{padding:14px;gap:12px;margin:12px 0}
+#cntRoot .eff-late-info strong{font:800 14px Nunito,sans-serif}
+#cntRoot .eff-late-day{padding:12px;margin:10px 0;gap:8px;display:grid;grid-template-columns:1fr}
+#cntRoot .eff-late-day strong{font-size:15px;text-align:left}
+#cntRoot .eff-late-day .eff-late-day-count{font-size:12px;text-align:left;color:#654185}
+#cntRoot .eff-late-day-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#cntRoot .eff-late-day-slots span{background:#f1e7fc;padding:8px;border-radius:12px;text-align:center;font-size:12px;font-weight:800;line-height:1.3}
+#cntRoot .eff-late-day-slots span:last-child{background:#e2eef9;color:#3b5176}
+#cntRoot .eff-late-kpi{font-size:26px;line-height:1.2;color:#3a1c5e;font-weight:900}
+#cntRoot .eff-late-reason{padding:12px;margin:10px 0}
+#cntRoot .eff-late-action{margin:5px 0}
+#cntRoot .eff-late-history{padding:14px;margin:12px 0}
+#cntRoot .eff-preview-notice,#cntRoot .eff-regularize-notice{margin:8px 0 12px;padding:10px 12px;border:2px solid white;border-radius:16px;background:#ffe5cb;color:#683c19;font-size:12px;font-weight:800;text-align:center}
+#cntRoot .eff-preview-start{width:100%;margin:12px 0;min-height:44px;background:#eadcf8;color:#49266b;border:2px solid white;border-radius:18px;font:800 14px Nunito,sans-serif;padding:10px}
+#cntRoot .eff-preview-done{background:#e0f0d7;border:2px solid white;border-radius:22px;padding:18px;text-align:center;box-shadow:0 3px 0 #b6d2a7}
+#cntRoot .eff-page-title{margin:8px 0 12px}
+#cntRoot .eff-late-date{margin:0 0 12px}
+#cntRoot .eff-segment button[aria-pressed=true]{background:#8542aa;color:#fff;opacity:1}
+#cntRoot .eff-late-head h3{font-size:23px}
+
+#cntRoot .eff-action-dialog{width:min(360px,calc(100% - 32px));max-width:100%;box-sizing:border-box;border:2px solid white;border-radius:22px;background:#fffcf8;color:#3e1b68;padding:18px;box-shadow:0 12px 50px #39204c55;font:700 14px Nunito,sans-serif}
+#cntRoot .eff-action-dialog::backdrop{background:#31164c70}
+#cntRoot .eff-action-dialog h3{margin:0 0 8px;font:600 23px Fredoka,sans-serif;text-align:center}
+#cntRoot .eff-action-dialog p{font-size:13px;margin:8px 0;line-height:1.4}
+#cntRoot .eff-action-dialog label{display:block;font-size:12px;margin:12px 0}
+#cntRoot .eff-action-dialog textarea{display:block;width:100%;font-size:16px;box-sizing:border-box;min-height:70px;margin-top:6px;resize:vertical}
+#cntRoot .eff-action-dialog .cnt-primary{background:linear-gradient(180deg,#9952cb,#73309b);color:white}
+
+#cntRoot .eff-tile strong.eff-late-kpi{font:600 26px/1.05 Fredoka,Nunito,sans-serif}
+#cntRoot:has(.eff-late-detail),#cntRoot:has(.eff-late-day){gap:8px}
+#cntRoot .eff-late-history p.ad-note{margin-top:8px}
+#cntRoot .eff-late-warning:has(strong:first-child){line-height:1.35}
+
+#cntRoot .eff-late-warning.eff-late-ok{background:#e2f0d7;color:#2e6535}
+
+#cntRoot .eff-page-title,#cntRoot .eff-late-date,#cntRoot .eff-date-title,#cntRoot .eff-late-slot h3,#cntRoot .eff-service-slot h4{background:rgba(255,249,221,.94);border-radius:14px;padding:7px 10px}
+#cntRoot .eff-page-title{margin:0 0 4px;line-height:1.15}
+#cntRoot .eff-late-date{margin:0 0 4px}
+#cntRoot .eff-late-slot h3,#cntRoot .eff-service-slot h4{width:max-content;max-width:100%}
+
+#view-counter > .mono-back{min-height:44px;margin:4px 0 10px;padding:6px 14px}
+#cntRoot .eff-service-choice.eff-service-future{background:#fff7e2;opacity:1;color:#776785}
+#cntRoot .eff-service-choice.eff-service-future:disabled{opacity:1;filter:none;background:#fff7e2;color:#776785}
+#cntRoot .eff-late-slot .eff-dashboard-grid:has(> :only-child)>*{grid-column:1/-1;justify-self:center;width:min(100%,240px)}
+#cntRoot .cnt-alnone{background:#fffcf8;border:2px solid #fff;border-radius:20px;padding:14px;box-shadow:0 3px 0 #d9c8e8;}
