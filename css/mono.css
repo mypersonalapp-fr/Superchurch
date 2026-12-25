@@ -555,7 +555,7 @@ main.member-space.admin-view{padding-top:13.5px}
 .cf-col{border-radius:20px;padding:8px;min-width:0}.cf-col h4{margin:0 0 6px;font-size:14px;text-align:center}
 .cf-kid{background:#fff;border-radius:16px;padding:7px;margin:0 0 6px;text-align:center}.cf-kid>b{display:block;font-size:14px;margin-bottom:5px;overflow-wrap:normal;word-break:normal}
 .cf-pa{display:grid;grid-template-columns:1fr 1fr;gap:5px}.cf-pa button{border:0;border-radius:12px;padding:8px 2px;min-height:36px;font:800 12px Nunito,Arial,sans-serif;color:#3a1c5e;background:#f1ebf8;cursor:pointer}
-.cf-pa .p.on{background:linear-gradient(145deg,#e2f6c8,#bfe69a);box-shadow:0 0 0 2px #98c670}.cf-pa .a.on{background:#e4dfe9;color:#8a809a;box-shadow:0 0 0 2px #c9bfd6;text-decoration:line-through}
+.cf-pa .p.on{background:linear-gradient(145deg,#e2f6c8,#bfe69a);box-shadow:0 0 0 2px #98c670}.cf-pa .a.on{background:linear-gradient(145deg,#ffd6d6,#f59a9a);color:#7a1f1f;box-shadow:0 0 0 2px #e07070}
 .cf-kid.todo{box-shadow:0 0 0 2px #fde58a}.cf-kid.abs{opacity:.75}
 .cf-rm{display:block;margin:5px auto 0;border:0;background:none;font:700 11px Nunito,Arial,sans-serif;color:#a8456b;cursor:pointer;text-decoration:underline;min-height:24px}
 .cf-add{border-radius:20px;background:#fff;box-shadow:0 2px 6px #734c7322}.cf-add summary{list-style:none;cursor:pointer;text-align:center;padding:11px}.cf-add summary::-webkit-details-marker{display:none}.cf-add>div{padding:0 10px 10px;display:flex;flex-direction:column;gap:8px}
