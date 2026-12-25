@@ -323,3 +323,20 @@ html.in-view p.private{display:none!important}
 /* Cloche : juste l'icône, sans fond blanc */
 .mono-bell,.app-head .mono-bell{background:transparent!important;border:0!important;box-shadow:none!important}
 .mono-bell img,.app-head .mono-bell img{width:40px;height:40px}
+
+/* SC-EFF-001: compact, accessible cards; no horizontal clipping on narrow phones. */
+.cnt-wrap, .cnt-wrap * {box-sizing:border-box;min-width:0}
+.cnt-wrap h2 {font:600 26px Fredoka,Nunito,sans-serif;margin:8px 0}
+.cnt-context {font:700 13px Nunito,sans-serif;text-align:center;margin:2px 0;color:#3a1c5e}
+.cnt-wrap .ad-btn {white-space:normal;overflow-wrap:normal;word-break:normal;min-height:44px;font-size:13px}
+.cnt-wrap input,.cnt-wrap select,.cnt-wrap textarea {max-width:100%;font-size:16px;min-height:44px}
+.cnt-cols {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.cnt-kid {display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;font-size:13px}
+.cnt-kid span {overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+.cnt-kid button {width:100%;height:auto;min-height:44px;font-size:12px;white-space:normal;background:#fff;border-radius:10px;padding:4px}
+.cnt-kid button.is-present {background:#d5eed7;color:#195c29}
+.cnt-kid button.is-absent {background:#f9d9d9;color:#80242a}
+.cnt-kid small {color:#624e76;font-size:12px}
+.cnt-alf,.cnt-alchips {max-width:100%;flex-wrap:wrap}
+.cnt-btns button,.cnt-new {min-height:44px}
+@media(max-width:360px){.cnt-cols{grid-template-columns:minmax(0,1fr)}}
