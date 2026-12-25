@@ -568,3 +568,18 @@ main.member-space.admin-view{padding-top:13.5px}
 .cf-com textarea{width:100%;box-sizing:border-box;border:2px solid #d9c2f2;border-radius:20px;padding:10px 14px;font:800 14px Nunito,Arial,sans-serif;color:#3a1c5e;background:#fff}.cf-com small{display:block;text-align:right;color:#6b5190}
 .cf-send{width:100%;border:0;border-radius:22px;padding:13px;min-height:46px;font:800 15px Nunito,Arial,sans-serif;color:#fff;background:linear-gradient(180deg,#5aa7f2,#2f7fe0);box-shadow:0 3px 0 #1f5fb0;cursor:pointer}.cf-send:disabled{opacity:.45;box-shadow:none}
 .cf-back{width:100%;border:0;border-radius:20px;padding:10px;min-height:42px;font:800 14px Nunito,Arial,sans-serif;background:#fff;color:#3a1c5e;box-shadow:0 2px 6px #734c7322;cursor:pointer}
+
+/* Choisis ton espace : trois cases l'une sous l'autre, tout centré (modèle 1) */
+#modeChooser:not([hidden]){align-content:center;justify-items:center;text-align:center}
+#modeChooser .mode-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%;max-width:420px;margin:0 auto}
+#modeChooser .mode-grid button{min-height:104px!important;width:100%;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 8px;text-align:center}
+#modeChooser .mode-grid button span{font-size:30px!important;line-height:1;margin:0 0 4px!important}
+#modeChooser .mode-grid button b{font-size:15px;font-weight:800}
+#modeChooser .mode-grid button small{font-size:12px;font-weight:700;opacity:.75}
+.member-space:has(#modeChooser:not([hidden])) .private{text-align:center;margin:0 auto;font-size:13px}
+
+/* Choisis ton espace : le groupe (cases + verset) est centré dans la hauteur de l'écran */
+#modeChooser:not([hidden]){flex:0 0 auto!important;margin:auto 0 0!important;align-content:start}
+.member-space:has(#modeChooser:not([hidden])) .private{margin:14px auto auto!important}
+#modeChooser .mode-grid>#chooseTest{background:linear-gradient(145deg,#fff,#fff0bd);color:#78551f;box-shadow:0 4px 0 #d9b96b}
+#testExitLink{display:block;text-align:center;margin:10px auto;font-size:13px;font-weight:800;color:#78551f}
