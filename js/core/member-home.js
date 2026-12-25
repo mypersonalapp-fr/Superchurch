@@ -20,8 +20,8 @@ const studio={box:null,frame:null,
   const f=document.createElement('iframe');f.title='Planning Studio';f.setAttribute('loading','eager');
   b.append(bk,f);document.body.append(b);this.box=b;this.frame=f},
  load(){this.make();if(!this.frame.getAttribute('src'))this.frame.setAttribute('src','planning-atelier.html?embed=1')},
- open(){this.load();this.box.hidden=false;document.documentElement.classList.add('studio-open');window.scrollTo(0,0)},
- close(){if(!this.box)return;this.box.hidden=true;document.documentElement.classList.remove('studio-open')}};
+ open(){this.load();this.box.hidden=false;document.documentElement.classList.add('studio-open');window.scrollTo(0,0);this.frame?.contentWindow?.postMessage({type:'sc-planning-refresh-verse'},location.origin)},
+ close(){if(!this.box)return;this.box.hidden=true;document.documentElement.classList.remove('studio-open');refreshHomeVerse()}};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="planning-atelier"]');if(a){e.preventDefault();studio.open()}},true);
 window.addEventListener('load',()=>setTimeout(()=>{if(adminAllowed||(document.getElementById('studioTile')&&!document.getElementById('studioTile').hidden))studio.load()},2500));
 const API=E.API;
@@ -29,6 +29,15 @@ const KEY=E.KEY;
 const STORE='superchurch.auth.tab.v1'+E.NS;
 const $=id=>document.getElementById(id);
 let token=null;let adminAllowed=false;let selectedMode="member";
+let verseRequest=0;
+async function refreshHomeVerse(){
+ const id=++verseRequest,card=$('verseCard'),txt=$('verseTxt'),access=token;if(!card||!txt)return;
+ card.hidden=true;txt.textContent='';if(!access)return;
+ try{const value=await request('/rest/v1/rpc/current_published_verse','POST',{},access);if(id!==verseRequest||token!==access)return;if(typeof value==='string'&&value.trim()){txt.textContent=value;card.hidden=false}}catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHomeVerse()});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===studio.frame?.contentWindow&&e.data?.type==='sc-planning-verse-changed')refreshHomeVerse()});
+
 const adminSpace=initAdmin({API,KEY,getToken:()=>token});
 const niceName=v=>String(v??'').toLocaleLowerCase('fr-FR').replace(/(^|[\s\-’'])(\p{L})/gu,(_,sep,c)=>sep+c.toLocaleUpperCase('fr-FR'));
 async function request(path,method='GET',body,access){
@@ -98,7 +107,7 @@ async function load(){
    box.replaceChildren(...(items.length?[grid,det]:[]));if(items.length)show(0)}
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
-{const pp=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit'}).formatToParts(new Date()),mm=pp.find(x=>x.type==='year').value+'-'+pp.find(x=>x.type==='month').value+'-01';request('/rest/v1/monthly_verses?select=text&month_start=eq.'+mm,'GET',null,token).then(r=>{if(r&&r[0]&&r[0].text){$('verseTxt').textContent=r[0].text;$('verseCard').hidden=false}}).catch(()=>{})}
+refreshHomeVerse();
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
