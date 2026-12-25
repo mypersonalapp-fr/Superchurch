@@ -46,7 +46,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
   }
   if(UNLOCKED&&isAdm){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
   root.append(mine);
-  if(canDelete)alerts();
+  if(canDelete){alerts();const b=el('button','Registre des enfants','ad-btn');b.type='button';b.onclick=()=>adminRegistry();root.append(b)}
   if(canRead)reports();
  }
  function form(){
@@ -135,6 +135,13 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
   drawKids();
  }
  function draw2(){const y=window.scrollY;draw();window.scrollTo(0,y)}
+ async function adminRegistry(){
+ root.replaceChildren();const back=el('button','‹ Effectifs','ad-btn ghost');back.onclick=draw;root.append(back,el('h2','Registre des enfants'));
+ const filter=el('select',null,'ad-input');for(const [v,l] of [['','Tous les groupes'],...Object.entries(GN)]){const o=el('option',l);o.value=v;filter.append(o)}const q=el('input',null,'ad-input');q.type='search';q.placeholder='Rechercher un enfant';const list=el('div');root.append(filter,q,list);let rows=[];let seq=0;
+ function render(){list.replaceChildren();const term=norm(q.value);for(const x of rows.filter(x=>norm(x.first_name+' '+(x.last_name||'')).includes(term))){const card=el('section',null,'mono-card');card.append(el('strong',x.first_name+' '+(x.last_name||'')),el('p',(x.age==null?'Âge inconnu':x.age+' ans')+' · '+(GN[x.group_code]||x.group_code)),el('p',x.attendance_count+' présences · Dernière : '+(x.last_attendance||'inconnue')),el('small','Première visite : '+(x.first_visit_date||'inconnue')));list.append(card)}if(!list.children.length)list.append(el('p','Aucun enfant trouvé.'))}
+ async function refresh(){const id=++seq;list.replaceChildren(el('p','Chargement…'));try{const data=await rpc('effectif_admin_registry',{p_group:filter.value||null});if(id!==seq)return;rows=data;render()}catch(e){if(id===seq)list.replaceChildren(el('p',e.message,'ad-msg'))}}
+ filter.onchange=refresh;q.oninput=render;await refresh();
+ }
  async function reports(){
     const sec=el('section',null,'mono-card');sec.append(el('h3','Bilans reçus'));root.append(sec);
   try{
