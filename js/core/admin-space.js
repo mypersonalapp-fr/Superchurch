@@ -1,4 +1,4 @@
-import {renderStatsTab} from './stats-tab.js';
+import {renderStatsTab} from './stats-tab.js?v=sc-eff-admin-stats-2';
 import {PRINT_CSS,printHead} from './print-style.js';
 import {mountSupplies,attachSupplyStats} from './supplies.js';
 import {askSheet} from './sheet.js';
@@ -283,7 +283,7 @@ export function initAdmin({API,KEY,getToken}){
   bars.append(h('p',{class:'ad-hint'},'Barre foncée : comptes actifs sur le total du groupe.'));
   r.append(bars);
  }
- function renderStats(r){const rep=h('section',{class:'ad-card'});r.append(rep);renderStatsTab(rep,{API,KEY,getToken,comptes:renderComptes});attachSupplyStats(rep,{API,KEY,getToken})}
+ function renderStats(r){const rep=h('section',{class:'ad-card'});r.append(rep);renderStatsTab(rep,{API,KEY,getToken,comptes:renderComptes,canExport:true});attachSupplyStats(rep,{API,KEY,getToken})}
  function renderSupplies(r){const box=h('div',{class:'sp-box'});r.append(box);mountSupplies(box,{API,KEY,getToken})}
 
 

@@ -173,6 +173,7 @@ input,select,textarea{font-size:14px}
 .home-cal{padding:8px 10px;gap:4px;margin-bottom:8px}
 .hc-head{font-size:14px;line-height:1}
 .hc-strip{display:flex;gap:6px}
+.hc-strip.has-exceptional{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px}
 .hc-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:5px 2px;border-radius:12px;background:#faf6ff;color:#42166b;line-height:1.15}
 .hc-day small{font:800 9px Nunito,Arial,sans-serif;text-transform:uppercase;color:#6b5382}
 .hc-day b{font:600 20px Fredoka,Arial,sans-serif}
@@ -583,3 +584,22 @@ main.member-space.admin-view{padding-top:13.5px}
 .member-space:has(#modeChooser:not([hidden])) .private{margin:14px auto auto!important}
 #modeChooser .mode-grid>#chooseTest{background:linear-gradient(145deg,#fff,#fff0bd);color:#78551f;box-shadow:0 4px 0 #d9b96b}
 #testExitLink{display:block;text-align:center;margin:10px auto;font-size:13px;font-weight:800;color:#78551f}
+
+/* SC-EFF-001: compact, accessible cards; no horizontal clipping on narrow phones. */
+.cnt-wrap, .cnt-wrap * {box-sizing:border-box;min-width:0}
+.cnt-wrap h2 {font:600 26px Fredoka,Nunito,sans-serif;margin:8px 0}
+.cnt-context {font:700 13px Nunito,sans-serif;text-align:center;margin:2px 0;color:#3a1c5e}
+.cnt-wrap .ad-btn {white-space:normal;overflow-wrap:normal;word-break:normal;min-height:44px;font-size:13px}
+.cnt-wrap input,.cnt-wrap select,.cnt-wrap textarea {max-width:100%;font-size:16px;min-height:44px}
+.cnt-cols {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.cnt-kid {display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;font-size:13px}
+.cnt-kid span {overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+.cnt-kid button {width:100%;height:auto;min-height:44px;font-size:12px;white-space:normal;background:#fff;border-radius:10px;padding:4px}
+.cnt-kid button.is-present {background:#d5eed7;color:#195c29}
+.cnt-kid button.is-absent {background:#f9d9d9;color:#80242a}
+.cnt-kid small {color:#624e76;font-size:12px}
+.cnt-alf,.cnt-alchips {max-width:100%;flex-wrap:wrap}
+.cnt-btns button,.cnt-new {min-height:44px}
+@media(max-width:360px){.cnt-cols{grid-template-columns:minmax(0,1fr)}}
+.cnt-wrap button.cnt-primary{background:linear-gradient(180deg,#8C48B8,#6B298E);color:white;border-color:#703596;box-shadow:0 3px 0 #51206C}
+.cnt-wrap button[aria-pressed=true]:disabled{opacity:1;color:#3a1c5e;background:#eadcf9}
