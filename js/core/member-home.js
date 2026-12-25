@@ -10,7 +10,7 @@ import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js';
 import {initPush} from './mono-push.js';
-import {initCounter} from './mono-counter.js?v=sc-eff-review-1';
+import {initCounter} from './mono-counter.js?v=sc-eff-managers-1';
 import {renderStatsTab} from './stats-tab.js?v=sc-eff-admin-stats-2';
 import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js';
 // Accueil réel isolé des données de démonstration.

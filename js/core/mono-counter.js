@@ -21,7 +21,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  async function loadFiches(){try{const r=await fetch(API+'/rest/v1/child_allergies?select=id,child_id,section,child_key,child_name,allergens,details,instructions&limit=500',{headers:H()});if(r.ok){fiches=new Map((await r.json()).map(x=>[x.child_id?'id|'+x.child_id:x.section+'|'+x.child_key,x]));if(cur&&counterScreen!=='add'&&!busy)draw2();else{const n=root.querySelector('[data-eff-allergy-count]');if(n)n.textContent=String(fiches.size)}}}catch{}}
  const drafts=new Map();const dutyKey=d=>[d.service_date,d.slot,d.section].join('|');const saveDraft=()=>{if(cur&&!cur.corr&&!cur.demo)drafts.set(dutyKey(cur),{girls:[...girls],boys:[...boys],profiles:new Map(profiles),marks:new Map(marks),isNew:new Set(isNew),nm,last,birth,age,nw,al,alSel:new Set(alSel),alTxt,alDetails,st,cm,registryReady,msg,counterScreen,sexChoice})};
  let marks=new Map(), registryReady=false; const count=(arr,sx)=>arr.filter(n=>marks.get(nkey(sx,n))===true).length; const pending=()=>[...girls.map(n=>nkey('F',n)),...boys.map(n=>nkey('G',n))].filter(k=>marks.get(k)==null).length;
- let canSelectGroup=false, isAdm=isAdmin===true, counterScreen='home', profiles=new Map(), last='', birth='', age='', selectedSection='', search='', uncertain=null, generation=null, effectifView='home', sexChoice='', adminCreateDraft=null;
+ const configuredCanRead=canRead; let canSelectGroup=false, isAdm=isAdmin===true, canManage=isAdm, counterScreen='home', profiles=new Map(), last='', birth='', age='', selectedSection='', search='', uncertain=null, generation=null, effectifView='home', sexChoice='', adminCreateDraft=null;
 
  let lateRows=null,lateFilter='missing',lateDate=null,lateSelected=null,lateBusy=false,lateError='';
  const lateKey=d=>dutyKey(d);
@@ -31,7 +31,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  const stamp=d=>d?new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}):'';
  const button=(label,cls,fn)=>{const b=el('button',label,cls);b.type='button';b.onclick=fn;return b};
  function updateLateAlert(){
-  if(!isAdm)return;
+  if(!canManage)return;
   const n=lateCount(),note=$('counterNote');const summary=root.querySelector('[data-eff-late-summary]');if(summary)summary.textContent=lateRows===null?'Actualiser le suivi':n+' effectif'+(n>1?'s':'')+' manquant'+(n>1?'s':'');
   tile.querySelector('.eff-late-badge')?.remove();
   if(n){tile.append(el('span',String(n),'dot-new eff-late-badge'));if(note){note.dataset.late='1';note.textContent=n+' effectif'+(n>1?'s':'')+' en retard';}}else if(note?.dataset.late){delete note.dataset.late;note.textContent=duties.some(d=>!d.submitted&&d.can_edit!==false&&d.service_date<=today())?'À remplir aujourd’hui':'Bilans et fiches allergie';}
@@ -42,7 +42,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   });alert.id='effLateNotification';const card=$('notifCard');if(card)area.insertBefore(alert,card);else area.append(alert);}
  }
  async function refreshLate(){
-  if(!isAdm)return;
+  if(!canManage)return;
   try{const rows=await rpc('effectif_late_list');lateRows=Array.isArray(rows)?rows:null;lateError=''}catch{lateRows=null;lateError='Impossible de charger les effectifs manquants.'}
   updateLateAlert();
  }
@@ -77,7 +77,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
    const warning=el('div',null,'eff-late-warning'+(d.submitted?' eff-late-ok':''));warning.append(el('strong',d.submitted?'✓ Effectif transmis':'⚠️ Effectif non transmis'),el('small',d.submitted?'Transmis le '+stamp(d.submitted_at):'Ne signifie pas zéro enfant présent.'));box.append(warning);root.append(box);
    if(!d.submitted){
     const active=d.monitors.some(m=>m.active);
-    for(const [action,label,cls] of [['remind','🔔 Relancer le moniteur','eff-late-remind'],['reopen','🔓 Rouvrir ce service · 24 h','eff-late-reopen'],['admin_entry','Régulariser en tant qu’admin','cnt-primary']]){
+    for(const [action,label,cls] of [['remind','🔔 Relancer le moniteur','eff-late-remind'],['reopen','🔓 Rouvrir ce service · 24 h','eff-late-reopen'],['admin_entry',isAdm?'Régulariser en tant qu’admin':'Régulariser l’effectif','cnt-primary']]){
      const b=button(label,'ad-btn eff-late-action '+cls,async()=>{
       if(lateBusy)return;const value=await requestLateReason(d,action);if(!value||lateBusy)return;
       lateBusy=true;b.disabled=true;try{const result=await rpc('effectif_late_action',{p_date:d.service_date,p_slot:d.slot,p_section:d.section,p_action:action,p_reason:value});await refreshLate();
@@ -103,7 +103,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  const ageAt=(b,d)=>{if(!b)return age===''?null:Number(age);const [y,m,a]=b.split('-').map(Number),[Y,M,A]=d.split('-').map(Number);return Y-y-(M<m||M===m&&A<a?1:0)};
  const restore=ks=>{ks=ks.map(k=>({...k,n:identity(k.n,k.child_id||crypto.randomUUID())}));marks=new Map(ks.map(k=>[nkey(k.s,k.n),k.present===undefined?true:k.present]));profiles=new Map(ks.map(k=>[nkey(k.s,k.n),{...(k.child_id?{child_id:k.child_id}:{}),group_code:k.group_code,home_section:k.home_section,last_name:k.last_name??null,birth_date:k.birth_date??null,declared_age:k.declared_age??null}]));last='';birth='';age='';return ks};
  let loading=null;function load(){if(loading)return loading;loading=loadData().finally(()=>{loading=null});return loading;}
- async function loadData(){const oldGeneration=generation;try{generation=await rpc('effectif_generation');if(oldGeneration!==null&&generation!==oldGeneration){drafts.clear();uncertain=null;cur=null;adminCreateDraft=null;}}catch{generation=null;}canSelectGroup=false;try{canSelectGroup=(await rpc('effectif_can_select_group'))===true}catch{}loadFiches();
+ async function loadData(){const oldGeneration=generation;try{generation=await rpc('effectif_generation');if(oldGeneration!==null&&generation!==oldGeneration){drafts.clear();uncertain=null;cur=null;adminCreateDraft=null;}}catch{generation=null;}canSelectGroup=false;try{canSelectGroup=(await rpc('effectif_can_select_group'))===true}catch{}const wasManager=canManage;canManage=isAdm;try{canManage=(await rpc('effectif_can_manage'))===true}catch{}canRead=configuredCanRead||canManage;if(wasManager&&!canManage){lateRows=null;tile.querySelector('.eff-late-badge')?.remove();document.querySelector('.eff-late-bell')?.remove();$('effLateNotification')?.remove();}loadFiches();
   try{duties=await rpc('effectif_duties')}catch{duties=[];msg='Impossible de charger les services autorisés. Réessaie après actualisation.'}
   if(generation===null){duties=[];msg='Actualisation nécessaire avant toute saisie.'} const open=duties.some(d=>d.service_date<=today()&&d.can_edit!==false);const outstanding=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
   /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead||canSelectGroup);tile.classList.toggle('locked',tile.disabled);
@@ -135,7 +135,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   const outerTitle=root.parentElement?.querySelector(':scope > h2');if(outerTitle){outerTitle.hidden=!!cur||effectifView!=='home';outerTitle.textContent='Effectif'}
   if(cur){form();return}
   if(effectifView==='previewDone'){root.append(moduleBack(()=>openEffectifView('services')),el('h2','Démonstration terminée','eff-page-title'));const result=el('div',null,'eff-preview-done');result.append(el('h3','✓ Transmission simulée'),el('p',previewResult.present+' présents · '+previewResult.absent+' absents'),el('p','Aucun enfant, bilan ou notification enregistré.'));root.append(result,button('Revenir aux effectifs','ad-btn ghost',goEffectifHome));return}if(effectifView==='services'){serviceScreen();return}
-  if(effectifView==='late'&&isAdm){lateScreen();return}if(effectifView!=='home'){if(effectifView==='allergies'&&isAdm){alScreen();return}if(effectifView==='registry'&&isAdm){adminRegistry();return}if(effectifView==='createChild'&&isAdm){adminCreateChild();return}if(effectifView==='statistics'&&isAdm){adminStats();return}if(effectifView==='history'&&isAdm){adminHistory();return}if(effectifView==='reports'&&canRead){reports(false);return}if(effectifView==='export'&&isAdm){reports(true);return}effectifView='home';draw();return}
+  if(effectifView==='late'&&canManage){lateScreen();return}if(effectifView!=='home'){if(effectifView==='allergies'&&isAdm){alScreen();return}if(effectifView==='registry'&&isAdm){adminRegistry();return}if(effectifView==='createChild'&&isAdm){adminCreateChild();return}if(effectifView==='statistics'&&isAdm){adminStats();return}if(effectifView==='history'&&isAdm){adminHistory();return}if(effectifView==='reports'&&canRead){reports(false);return}if(effectifView==='export'&&isAdm){reports(true);return}effectifView='home';draw();return}
 
   const menu=el('div',null,'eff-dashboard-grid eff-start-grid');
   const start=button(null,'eff-tile eff-violet eff-start',()=>{selectedSection='';if(!canSelectGroup&&ready.length===1){effectifView='services';openDuty(ready[0]);window.scrollTo(0,0)}else openEffectifView('services')});
@@ -144,21 +144,21 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   const pendingCount=ready.filter(d=>!d.submitted).length;
   start.append(el('span','📋','eff-icon'),el('strong','Saisir un effectif'),el('small',pendingCount?pendingCount+' service'+(pendingCount>1?'s':'')+' à remplir':ready.length?'Service disponible':nextDate?'Prochain service : '+dfmt(nextDate):'Aucun service ouvert'));
   menu.append(start);
-  if(isAdm){const late=button(null,'eff-tile eff-orange eff-start',openLate);late.append(el('span','🔔','eff-icon'),el('strong','Effectifs en retard'),el('small',lateRows===null?'Actualiser le suivi':lateCount()+' effectif'+(lateCount()>1?'s':'')+' manquant'+(lateCount()>1?'s':'')));late.querySelector('small').dataset.effLateSummary='';menu.append(late);}
+  if(canManage){const late=button(null,'eff-tile eff-orange eff-start',openLate);late.append(el('span','🔔','eff-icon'),el('strong','Effectifs en retard'),el('small',lateRows===null?'Actualiser le suivi':lateCount()+' effectif'+(lateCount()>1?'s':'')+' manquant'+(lateCount()>1?'s':'')));late.querySelector('small').dataset.effLateSummary='';menu.append(late);}
   root.append(menu);
-  if(isAdm||canRead){const dashboard=el('div',null,'eff-dashboard-grid');root.append(el('h3',isAdm?'Administration Effectif':'Consultation des bilans','eff-section-title'),dashboard);const card=(icon,title,sub,cls,view)=>{const b=el('button',null,'eff-tile '+cls);b.type='button';b.append(el('span',icon,'eff-icon'),el('strong',title),el('small',sub));b.onclick=()=>openEffectifView(view);dashboard.append(b);return b};if(isAdm){card('👥','Registre des enfants','Fiches individuelles','eff-violet','registry');const allergies=card('🛡️','Fiches allergies','Informations confidentielles','eff-pink','allergies');const n=el('b',String(fiches.size),'eff-tile-count');n.dataset.effAllergyCount='';allergies.insertBefore(n,allergies.querySelector('strong'));}if(canRead)card('📋','Bilans reçus','Services transmis','eff-blue','reports');if(isAdm){card('📊','Statistiques','Présences et enfants uniques','eff-green','statistics');card('📁','Historique','Corrections des bilans','eff-orange','history');card('📗','Export Excel','Classique ou médical','eff-green','export')}}
+  if(isAdm||canRead){const dashboard=el('div',null,'eff-dashboard-grid');root.append(el('h3',isAdm?'Administration Effectif':canManage?'Gestion Effectif':'Consultation des bilans','eff-section-title'),dashboard);const card=(icon,title,sub,cls,view)=>{const b=el('button',null,'eff-tile '+cls);b.type='button';b.append(el('span',icon,'eff-icon'),el('strong',title),el('small',sub));b.onclick=()=>openEffectifView(view);dashboard.append(b);return b};if(isAdm){card('👥','Registre des enfants','Fiches individuelles','eff-violet','registry');const allergies=card('🛡️','Fiches allergies','Informations confidentielles','eff-pink','allergies');const n=el('b',String(fiches.size),'eff-tile-count');n.dataset.effAllergyCount='';allergies.insertBefore(n,allergies.querySelector('strong'));}if(canRead)card('📋','Bilans reçus','Services transmis','eff-blue','reports');if(isAdm){card('📊','Statistiques','Présences et enfants uniques','eff-green','statistics');card('📁','Historique','Corrections des bilans','eff-orange','history');card('📗','Export Excel','Classique ou médical','eff-green','export')}}
  }
 
  let previewResult=null;
  function startPreview(){
- if(!isAdm||busy||uncertain)return;
+ if(!canManage||busy||uncertain)return;
  effectifView='services';cur={preview:true,demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1',generation:null};search='';counterScreen='home';registryReady=true;al=null;alSel=new Set();alTxt=alDetails=nm=last=birth=age=why=cm=msg=sexChoice='';nw=false;st='RAS';isNew=new Set();const ks=restore([{n:'Exemple A',s:'F',declared_age:6,group_code:'SK1',present:null},{n:'Exemple B',s:'G',declared_age:7,group_code:'SK1',present:null}]);girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);draw();window.scrollTo(0,0);
  }
  function serviceScreen(){
   subpage('Saisir un effectif');
-  if(isAdm){const test=button('🧪 Essayer la saisie · sans enregistrement','eff-preview-start',startPreview);root.append(test);}
+  if(canManage){const test=button('🧪 Essayer la saisie · sans enregistrement','eff-preview-start',startPreview);root.append(test);}
   const eligible=duties.filter(d=>(d.service_date<=today()&&d.can_edit!==false&&!d.read_only)||d.service_date>today());
-  if(!eligible.length){root.append(el('p',isAdm?'Aucun service ouvert ou à venir dans le planning.':'Aucun effectif ne t’est attribué actuellement.','eff-empty'));return;}
+  if(!eligible.length){root.append(el('p',canManage?'Aucun service ouvert ou à venir dans le planning.':'Aucun effectif ne t’est attribué actuellement.','eff-empty'));return;}
   if(canSelectGroup){const select=el('select',null,'ad-input');select.setAttribute('aria-label','Sélectionner un groupe');for(const [v,l] of [['','Tous les groupes'],...Object.entries(SECTIONS).filter(([v])=>eligible.some(d=>d.section===v))]){const o=el('option',l);o.value=v;select.append(o)}if(!Array.from(select.options).some(o=>o.value===selectedSection))selectedSection='';select.value=selectedSection;select.onchange=()=>{selectedSection=select.value;draw()};root.append(select);}
   const scoped=eligible.filter(d=>!canSelectGroup||!selectedSection||d.section===selectedSection);
   const next=scoped.filter(d=>d.service_date>today()).map(d=>d.service_date).sort()[0];
@@ -241,7 +241,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   for(const [label,value,cls,icon] of [['Enfants présents',count(girls,'F')+count(boys,'G'),'eff-violet','👥'],['Nouveaux enfants',[...girls.map(n=>nkey('F',n)),...boys.map(n=>nkey('G',n))].filter(k=>isNew.has(k)&&marks.get(k)===true).length,'eff-green','👋'],['Filles',count(girls,'F'),'eff-pink','👧'],['Garçons',count(boys,'G'),'eff-blue','👦']]){const card=el('div',null,'eff-tile eff-kpi '+cls);card.append(el('span',icon,'eff-icon'),el('strong',String(value),'eff-kpi-value'),el('span',label,'eff-kpi-label'));grid.append(card)}
   const reportNodes=[s,...Array.from(c.children).filter(x=>x.classList.contains('cnt-com')),send];
   const intro=c.firstChild;
-  c.replaceChildren(back,title);if(cur.preview)c.append(el('p','Démonstration · aucune donnée enregistrée','eff-preview-notice'));else if(cur.regularizing)c.append(el('p','Régularisation administrative · effectif en retard','eff-regularize-notice'));
+  c.replaceChildren(back,title);if(cur.preview)c.append(el('p','Démonstration · aucune donnée enregistrée','eff-preview-notice'));else if(cur.regularizing)c.append(el('p',(isAdm?'Régularisation administrative':'Régularisation')+' · effectif en retard','eff-regularize-notice'));
   if(uncertain){back.disabled=true;c.replaceChildren(back,title,el('p','Transmission non confirmée. Réessaie exactement la même opération : aucun doublon ne sera créé.','ad-msg'),send);send.disabled=busy;root.append(c);return}
   if(counterScreen==='home'){const slot=el('p',cur.slot==='afternoon'?'🌤️ Après-midi':'☀️ Matin');slot.style.textAlign='center';const tabs=el('div',null,'eff-segment');for(const [v,label] of [['morning','Matin'],['afternoon','Après-midi']]){const b=el('button',label,'ad-btn'+(cur.slot===v?'':' ghost'));b.type='button';b.setAttribute('aria-pressed',String(cur.slot===v));const target=duties.find(d=>d.service_date===cur.service_date&&d.slot===v&&d.section===cur.section&&d.can_edit!==false);b.disabled=busy||cur.corr||cur.demo||cur.slot===v||!target;b.onclick=async()=>{saveDraft();cur=null;draw();await openDuty(target)};tabs.append(b)}c.append(el('p',(SECTIONS[cur.section]||cur.section)+' · '+dfmt(cur.service_date),'cnt-context'),tabs,grid,el('p',cur.submitted?'✓ Bilan transmis':'Bilan non transmis','cnt-context'),...(cur.corr?[]:[nav('+ Ajouter un enfant','add')]));const actions=el('div',null,'eff-dashboard-grid');for(const [target,icon,label,subtitle] of [['call','📋','Faire l’appel',pending()+' à cocher'],['report','📝','Bilan du service',cur.submitted?'Transmis':'À transmettre']]){const b=el('button',null,'eff-tile eff-action');b.type='button';b.append(el('span',icon,'eff-icon'),el('strong',label),el('small',subtitle));b.onclick=()=>{counterScreen=target;draw();window.scrollTo(0,0)};actions.append(b)}c.append(actions);if(!cur.submitted&&!cur.corr&&!cur.demo&&!cur.read_only&&cur.can_edit!==false){const restart=el('button','Recommencer cet effectif','ad-btn ghost');restart.type='button';restart.style.cssText='color:#922b36;min-height:44px;margin-top:8px';restart.disabled=busy||!registryReady;restart.onclick=restartCurrentDraft;c.append(restart)}}
   else if(counterScreen==='add'){c.append(add)}
@@ -348,6 +348,6 @@ async function adminRegistry(){
  }
  tile.addEventListener('click',()=>{enterEffectif();load()});
  load();
- if(isAdm){const ping=()=>{if(!document.hidden&&getToken())refreshLate().then(()=>{if(effectifView==='late'&&!lateSelected&&!cur&&!lateBusy)draw()})};document.addEventListener('visibilitychange',ping);setInterval(ping,300000);}
+ {const ping=()=>{if(canManage&&!document.hidden&&getToken())refreshLate().then(()=>{if(effectifView==='late'&&!lateSelected&&!cur&&!lateBusy)draw()})};document.addEventListener('visibilitychange',ping);setInterval(ping,300000);}
  return {open:async()=>{enterEffectif();await load()}};
 }
