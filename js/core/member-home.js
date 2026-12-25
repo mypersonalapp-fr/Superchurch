@@ -1,13 +1,13 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=exceptional-dates-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=cases-2';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-eff-reset-1';
 import './mono-nav.js';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=sc-eff-002';
+import {initCounter} from './mono-counter.js?v=sc-eff-reset-1';
 import {renderStatsTab} from './stats-tab.js?v=sc-eff-admin-stats-2';
 import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js';
 import {askSheet} from './sheet.js';
