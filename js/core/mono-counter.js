@@ -26,9 +26,9 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  const restore=ks=>{ks=ks.map(k=>({...k,n:identity(k.n,k.child_id||crypto.randomUUID())}));marks=new Map(ks.map(k=>[nkey(k.s,k.n),k.present===undefined?true:k.present]));profiles=new Map(ks.map(k=>[nkey(k.s,k.n),{...(k.child_id?{child_id:k.child_id}:{}),group_code:k.group_code,home_section:k.home_section,last_name:k.last_name??null,birth_date:k.birth_date??null,declared_age:k.declared_age??null}]));last='';birth='';age='';return ks};
  async function load(){canSelectGroup=false;try{canSelectGroup=(await rpc('effectif_can_select_group'))===true}catch{}loadFiches();
   try{duties=await rpc('effectif_duties')}catch{duties=[];msg='Impossible de charger les services autorisés. Réessaie après actualisation.'}
-  const open=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
+  const open=duties.some(d=>d.service_date<=today()&&d.can_edit!==false);const outstanding=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
   /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead||canSelectGroup);tile.classList.toggle('locked',tile.disabled);
-  const nt=$('counterNote');if(nt)nt.textContent=open?'À remplir aujourd’hui':canRead?'Bilans et fiches allergie':'🔒 Réservé à la personne de service';
+  const nt=$('counterNote');if(nt)nt.textContent=open?(outstanding?'À remplir aujourd’hui':'Bilan transmis · modifier'):canRead?'Bilans et fiches allergie':'🔒 Réservé à la personne de service';
   draw();
  }
  function draw(){
@@ -68,6 +68,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  if((cur.section==='TOPTEENS FILLES'&&sx!=='F')||(cur.section==='TOPTEENS GARÇONS'&&sx!=='G')){dup.textContent='Ce service correspond à l’autre groupe Top Teens.';dup.hidden=false;return}
  const original=cur.section==='BABIES/SK1'?(a>=3&&a<=5?'BBZ':a>=6&&a<=7?'SK1':null):cur.group_code;
  if(cur.section==='BABIES/SK1'&&!original){dup.textContent='Impossible de déterminer le groupe d’origine : vérifier l’âge (3 à 7 ans).';dup.hidden=false;return}
+ const band={BBZ:[3,5],SK1:[6,7],'SK2/CK':[8,11],'TTF/TTG':[12,13]}[original];if(band&&(a<band[0]||a>band[1])){dup.textContent='Âge incompatible avec le groupe ('+band[0]+' à '+band[1]+' ans).';dup.hidden=false;return}
  const clientId=crypto.randomUUID(),k=norm(nm),n=identity(cap(nm),clientId);const ex=[...girls,...boys].filter(x=>norm(displayName(x))===k).length;if(ex&&!confirm('Un enfant porte déjà ce prénom. Créer une fiche distincte ?'))return;pend='';const allergyData={allergy_status:al===true?'yes':al===false?'no':'unknown',...(al===true?{allergens:[...alSel],allergy_instructions:alTxt.trim(),allergy_details:alDetails.trim()}: {})};if(al&&!alSel.size){dup.textContent='Sélectionne au moins un allergène.';dup.hidden=false;return}al=null;alSel=new Set();alTxt='';alDetails='';profiles.set(nkey(arr===girls?'F':'G',n),{client_id:clientId,group_code:original,last_name:last.trim()||null,birth_date:birth||null,declared_age:a,...allergyData});last='';birth='';age='';arr.push(n);marks.set(nkey(arr===girls?'F':'G',n),true);if(nw)isNew.add(nkey(arr===girls?'F':'G',n));nw=false;nm='';counterScreen='home';draw2()};return b};
   const tg=el('button',nw?'🆕 Nouvel enfant ✓':'🆕 Nouvel enfant ?','cnt-new');tg.type='button';tg.setAttribute('aria-pressed',String(nw));tg.onclick=()=>{nw=!nw;tg.textContent=nw?'🆕 Nouvel enfant ✓':'🆕 Nouvel enfant ?';tg.setAttribute('aria-pressed',String(nw));tg.classList.toggle('on',nw)};if(nw)tg.classList.add('on');if(cur.section!=='TOPTEENS GARÇONS')bt.append(mk('+ Fille',girls));if(cur.section!=='TOPTEENS FILLES')bt.append(mk('+ Garçon',boys));
   const alw=el('div',null,'cnt-al');alw.append(el('div','Allergie ?','cnt-alq'));const ab=el('div',null,'cnt-btns cnt-yn');
@@ -87,7 +88,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   if(cur.corr){const w=el('div',null,'cnt-com');const t=el('textarea');t.rows=2;t.maxLength=MAXC;t.placeholder='Motif de la correction (obligatoire)…';t.value=why;t.setAttribute('aria-label','Motif de la correction');t.oninput=()=>{why=t.value.slice(0,MAXC);send.disabled=!ok()};w.append(t);c.append(w)}
   const send=el('button',cur.corr?'Enregistrer la correction (corrigé par '+me+')':cur.submitted?'Enregistrer les modifications':'Transmettre le bilan','cnt-send');send.type='button';
   const ok=()=>!busy&&(cur.corr||registryReady)&&pending()===0&&(st==='RAS'||cm.trim().length>0)&&(!cur.corr||why.trim().length>0);send.disabled=!ok();
-  send.onclick=async()=>{if(!ok())return;busy=true;send.disabled=true;
+  send.onclick=async()=>{if(!ok())return;busy=true;for(const control of c.querySelectorAll('button,input,select,textarea'))control.disabled=true;
    try{const mkk=(n,sx)=>{const profile=profiles.get(nkey(sx,n))||{};const o={n:displayName(n),s:sx,present:marks.get(nkey(sx,n)),new:isNew.has(nkey(sx,n))};for(const field of ['child_id','client_id','group_code','home_section','last_name','birth_date','declared_age'])if(profile[field]!=null)o[field]=profile[field];if(!cur.corr&&!profile.child_id){o.allergy_status=profile.allergy_status||'unknown';if(profile.allergens){o.allergens=profile.allergens;o.allergy_instructions=profile.allergy_instructions;o.allergy_details=profile.allergy_details}}return o};const kids=[...girls.map(n=>mkk(n,'F')),...boys.map(n=>mkk(n,'G'))];
     if(cur.corr){if(!uncertain)uncertain={p_id:cur.id,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_reason:why.trim(),p_operation_id:crypto.randomUUID(),p_expected_revision:cur.revision??null};await rpc('effectif_correct_v2',uncertain);uncertain=null;}
     else{if(!uncertain)uncertain={p_date:cur.service_date,p_slot:cur.slot,p_section:cur.section,p_kids:kids,p_status:st==='H'?'Compliqué':'RAS',p_comment:st==='H'?cm.trim():null,p_operation_id:crypto.randomUUID(),p_expected_revision:cur.revision??null};await rpc('effectif_submit_v2',uncertain);uncertain=null;}
@@ -171,5 +172,6 @@ async function adminRegistry(){
     sec.append(d)}
   }catch{sec.append(el('p','Bilans indisponibles.'))}
  }
+ tile.addEventListener('click',()=>{if(canSelectGroup||cur||busy)return;const editable=duties.filter(d=>d.can_edit!==false&&d.service_date<=today());if(editable.length===1){const idx=duties.indexOf(editable[0]);root.querySelectorAll('.cnt-duty')[idx]?.click()}});
  load();
 }
