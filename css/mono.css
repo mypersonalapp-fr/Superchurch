@@ -173,6 +173,7 @@ input,select,textarea{font-size:16px}
 .home-cal{padding:8px 10px;gap:4px;margin-bottom:8px}
 .hc-head{font-size:14px;line-height:1}
 .hc-strip{display:flex;gap:6px}
+.hc-strip.has-exceptional{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px}
 .hc-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:5px 2px;border-radius:12px;background:#faf6ff;color:#42166b;line-height:1.15}
 .hc-day small{font:800 9px Nunito,Arial,sans-serif;text-transform:uppercase;color:#6b5382}
 .hc-day b{font:600 20px Fredoka,Arial,sans-serif}

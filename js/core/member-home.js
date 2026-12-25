@@ -2,7 +2,7 @@ import {configureTestWorkspaceLink} from './test-workspace-link.js';
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js?v=archives-2';
 import {renderPersonal} from './test-planning-ui.js?v=publication-2';
-import {loadMemberPlanning} from './member-planning.js?v=personal-only-1';
+import {loadMemberPlanning} from './member-planning.js?v=exceptional-dates-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=da-1';
 import {show as showMemberView} from './mono-nav.js?v=space-back-1';
 import {handleSpaceBack} from './space-back.js';
