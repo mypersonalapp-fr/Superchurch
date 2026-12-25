@@ -454,3 +454,21 @@ html.in-view p.private{display:none!important}
 #cntRoot .eff-late-action.cnt-primary{background:linear-gradient(180deg,#9952cb,#73309b);color:white;box-shadow:0 3px 0 #542176;border:2px solid white}
 #cntRoot .eff-late-reason label{font-weight:800;font-size:12px}
 #cntRoot .eff-late-reason textarea{min-height:44px;max-height:90px}
+
+/* SC-EFF-006 · menu court, services à la demande */
+#cntRoot .eff-start-grid{margin:8px 0 18px;gap:12px}
+#cntRoot .eff-start-grid:has(> :only-child){grid-template-columns:1fr}
+#cntRoot .eff-start{min-height:110px;padding:12px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px}
+#cntRoot .eff-start strong{font-size:15px;line-height:1.25}
+#cntRoot .eff-start small{font-size:12px;line-height:1.3}
+#cntRoot .eff-service-note{background:#fff7d9;border:1px solid #fff;border-radius:14px;padding:10px;font-size:12px;color:#684e6e;text-align:center}
+#cntRoot .eff-service-date{margin:16px 0}
+#cntRoot .eff-date-title{text-align:center;font-size:19px;margin:12px 0 7px}
+#cntRoot .eff-service-slot{margin:10px 0}
+#cntRoot .eff-service-slot h4{font-size:16px;margin:10px 0 5px}
+#cntRoot .eff-service-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin:0;padding:10px 8px;min-height:70px;gap:4px;box-sizing:border-box;width:100%;white-space:normal;line-height:1.3}
+#cntRoot .eff-service-choice.eff-violet{background:#eadcf8}
+#cntRoot .eff-service-choice.eff-green{background:#deefd6}
+#cntRoot .eff-service-choice.eff-service-future{background:#fff8df;color:#66506d;opacity:.82}
+#cntRoot .eff-service-choice strong{font-size:13px;overflow-wrap:normal;word-break:normal}
+#cntRoot .eff-service-choice small{font-size:11px;font-weight:700}

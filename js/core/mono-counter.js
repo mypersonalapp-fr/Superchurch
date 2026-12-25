@@ -18,7 +18,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  let al=null,alSel=new Set(),alTxt='',alDetails='',alOpen=new Set(),fiches=new Map(),nw=false,isNew=new Set(),why='',duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
  const me=meName||'la direction';
  const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
- async function loadFiches(){try{const r=await fetch(API+'/rest/v1/child_allergies?select=id,child_id,section,child_key,child_name,allergens,details,instructions&limit=500',{headers:H()});if(r.ok){fiches=new Map((await r.json()).map(x=>[x.child_id?'id|'+x.child_id:x.section+'|'+x.child_key,x]));if(cur)draw2();else{const n=root.querySelector('[data-eff-allergy-count]');if(n)n.textContent=String(fiches.size)}}}catch{}}
+ async function loadFiches(){try{const r=await fetch(API+'/rest/v1/child_allergies?select=id,child_id,section,child_key,child_name,allergens,details,instructions&limit=500',{headers:H()});if(r.ok){fiches=new Map((await r.json()).map(x=>[x.child_id?'id|'+x.child_id:x.section+'|'+x.child_key,x]));if(cur&&counterScreen!=='add'&&!busy)draw2();else{const n=root.querySelector('[data-eff-allergy-count]');if(n)n.textContent=String(fiches.size)}}}catch{}}
  const drafts=new Map();const dutyKey=d=>[d.service_date,d.slot,d.section].join('|');const saveDraft=()=>{if(cur&&!cur.corr&&!cur.demo)drafts.set(dutyKey(cur),{girls:[...girls],boys:[...boys],profiles:new Map(profiles),marks:new Map(marks),isNew:new Set(isNew),nm,last,birth,age,nw,al,alSel:new Set(alSel),alTxt,alDetails,st,cm,registryReady,msg,counterScreen,sexChoice})};
  let marks=new Map(), registryReady=false; const count=(arr,sx)=>arr.filter(n=>marks.get(nkey(sx,n))===true).length; const pending=()=>[...girls.map(n=>nkey('F',n)),...boys.map(n=>nkey('G',n))].filter(k=>marks.get(k)==null).length;
  let canSelectGroup=false, isAdm=isAdmin===true, counterScreen='home', profiles=new Map(), last='', birth='', age='', selectedSection='', search='', uncertain=null, generation=null, effectifView='home', sexChoice='', adminCreateDraft=null;
@@ -32,7 +32,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  const button=(label,cls,fn)=>{const b=el('button',label,cls);b.type='button';b.onclick=fn;return b};
  function updateLateAlert(){
   if(!isAdm)return;
-  const n=lateCount(),note=$('counterNote');
+  const n=lateCount(),note=$('counterNote');const summary=root.querySelector('[data-eff-late-summary]');if(summary)summary.textContent=lateRows===null?'Actualiser le suivi':n+' bilan'+(n>1?'s':'')+' manquant'+(n>1?'s':'');
   tile.querySelector('.eff-late-badge')?.remove();
   if(n){tile.append(el('span',String(n),'dot-new eff-late-badge'));if(note){note.dataset.late='1';note.textContent=n+' bilan'+(n>1?'s':'')+' en retard';}}else if(note?.dataset.late){delete note.dataset.late;note.textContent=duties.some(d=>!d.submitted&&d.can_edit!==false&&d.service_date<=today())?'À remplir aujourd’hui':'Bilans et fiches allergie';}
   const bell=document.querySelector('.mono-bell');if(bell){bell.querySelector('.eff-late-bell')?.remove();if(n)bell.append(el('span',String(n),'eff-late-bell'));}
@@ -46,7 +46,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   try{const rows=await rpc('effectif_late_list');lateRows=Array.isArray(rows)?rows:null;lateError=''}catch{lateRows=null;lateError='Impossible de charger les bilans manquants.'}
   updateLateAlert();
  }
- function openLate(){lateDate=null;lateSelected=null;lateFilter='missing';effectifView='late';draw();window.scrollTo(0,0);refreshLate().then(()=>{if(effectifView==='late'&&!cur)draw()})}
+ function openLate(){lateDate=null;lateSelected=null;lateFilter='missing';effectifView='late';draw();window.scrollTo(0,0);refreshLate().then(()=>{if(effectifView==='late'&&!cur&&!lateSelected&&!lateBusy)draw()})}
  function lateBack(){if(lateSelected){lateSelected=null}else if(lateDate){lateDate=null}else{effectifView='home'}draw();window.scrollTo(0,0)}
  function lateScreen(){
   root.replaceChildren(button('‹ Retour','ad-btn ghost eff-back',lateBack));
@@ -90,17 +90,18 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
 
  const ageAt=(b,d)=>{if(!b)return age===''?null:Number(age);const [y,m,a]=b.split('-').map(Number),[Y,M,A]=d.split('-').map(Number);return Y-y-(M<m||M===m&&A<a?1:0)};
  const restore=ks=>{ks=ks.map(k=>({...k,n:identity(k.n,k.child_id||crypto.randomUUID())}));marks=new Map(ks.map(k=>[nkey(k.s,k.n),k.present===undefined?true:k.present]));profiles=new Map(ks.map(k=>[nkey(k.s,k.n),{...(k.child_id?{child_id:k.child_id}:{}),group_code:k.group_code,home_section:k.home_section,last_name:k.last_name??null,birth_date:k.birth_date??null,declared_age:k.declared_age??null}]));last='';birth='';age='';return ks};
- async function load(){const oldGeneration=generation;try{generation=await rpc('effectif_generation');if(oldGeneration!==null&&generation!==oldGeneration){drafts.clear();uncertain=null;cur=null;adminCreateDraft=null;}}catch{generation=null;}canSelectGroup=false;try{canSelectGroup=(await rpc('effectif_can_select_group'))===true}catch{}loadFiches();
+ let loading=null;function load(){if(loading)return loading;loading=loadData().finally(()=>{loading=null});return loading;}
+ async function loadData(){const oldGeneration=generation;try{generation=await rpc('effectif_generation');if(oldGeneration!==null&&generation!==oldGeneration){drafts.clear();uncertain=null;cur=null;adminCreateDraft=null;}}catch{generation=null;}canSelectGroup=false;try{canSelectGroup=(await rpc('effectif_can_select_group'))===true}catch{}loadFiches();
   try{duties=await rpc('effectif_duties')}catch{duties=[];msg='Impossible de charger les services autorisés. Réessaie après actualisation.'}
   if(generation===null){duties=[];msg='Actualisation nécessaire avant toute saisie.'} const open=duties.some(d=>d.service_date<=today()&&d.can_edit!==false);const outstanding=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
   /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead||canSelectGroup);tile.classList.toggle('locked',tile.disabled);
   const nt=$('counterNote');if(nt)nt.textContent=open?(outstanding?'À remplir aujourd’hui':'Bilan transmis · modifier'):canRead?'Bilans et fiches allergie':'🔒 Réservé à la personne de service';
-  await refreshLate();draw();
+  await refreshLate();if(cur||effectifView==='home'||effectifView==='services')draw();
  }
  async function openDuty(d,restartMessage=''){
   if(busy||uncertain)return;
   root.replaceChildren(el('p','Chargement du registre…','ad-msg'));
-  registryReady=false;search='';cur={...d,generation};const draft=drafts.get(dutyKey(d));if(draft){({girls,boys,profiles,marks,isNew,nm,last,birth,age,nw,al,alSel,alTxt,alDetails,st,cm,registryReady,msg,counterScreen,sexChoice=''}=draft);draw();return}al=null;alSel=new Set();alTxt='';alDetails='';alOpen.clear();why='';sexChoice='';counterScreen='home';let ks=Array.isArray(d.kids)?d.kids:[];ks=restore(ks);girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);isNew=new Set(ks.filter(k=>k.new).map(k=>nkey(k.s,k.n)));nw=false;nm='';st=d.status==='Compliqué'?'H':'RAS';cm=d.comment||'';msg='';try{const list=await rpc('effectif_registry',{p_date:d.service_date,p_slot:d.slot,p_section:d.section});for(const raw of list){const k={...raw,n:identity(raw.n,raw.child_id)};const key=nkey(k.s,k.n);if(profiles.has(key)){if(profiles.get(key).child_id!==k.child_id)throw Error('Homonyme ou ancienne fiche à rapprocher manuellement');profiles.set(key,{...profiles.get(key),allergy_status:k.allergy_status,can_mark_first_visit:k.can_mark_first_visit});continue}profiles.set(key,{...k,client_id:undefined});marks.set(key,k.present);(k.s==='F'?girls:boys).push(k.n)}registryReady=true;if(restartMessage)msg=restartMessage}catch(e){msg='Registre indisponible : '+e.message}draw()
+  registryReady=false;search='';cur={...d,generation};const opened=cur;const draft=drafts.get(dutyKey(d));if(draft){({girls,boys,profiles,marks,isNew,nm,last,birth,age,nw,al,alSel,alTxt,alDetails,st,cm,registryReady,msg,counterScreen,sexChoice=''}=draft);draw();return}al=null;alSel=new Set();alTxt='';alDetails='';alOpen.clear();why='';sexChoice='';counterScreen='home';let ks=Array.isArray(d.kids)?d.kids:[];ks=restore(ks);girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);isNew=new Set(ks.filter(k=>k.new).map(k=>nkey(k.s,k.n)));nw=false;nm='';st=d.status==='Compliqué'?'H':'RAS';cm=d.comment||'';msg='';try{const list=await rpc('effectif_registry',{p_date:d.service_date,p_slot:d.slot,p_section:d.section});if(cur!==opened)return;for(const raw of list){const k={...raw,n:identity(raw.n,raw.child_id)};const key=nkey(k.s,k.n);if(profiles.has(key)){if(profiles.get(key).child_id!==k.child_id)throw Error('Homonyme ou ancienne fiche à rapprocher manuellement');profiles.set(key,{...profiles.get(key),allergy_status:k.allergy_status,can_mark_first_visit:k.can_mark_first_visit});continue}profiles.set(key,{...k,client_id:undefined});marks.set(key,k.present);(k.s==='F'?girls:boys).push(k.n)}registryReady=true;if(restartMessage)msg=restartMessage}catch(e){if(cur!==opened)return;msg='Registre indisponible : '+e.message}if(cur===opened)draw()
  }
  async function restartCurrentDraft(){
   if(!cur||cur.submitted||cur.corr||cur.demo||cur.read_only||cur.can_edit===false||busy||uncertain)return;
@@ -121,24 +122,51 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   root.replaceChildren();
   const outerTitle=root.parentElement?.querySelector(':scope > h2');if(outerTitle){outerTitle.hidden=!!cur||effectifView!=='home';outerTitle.textContent='Effectif'}
   if(cur){form();return}
+  if(effectifView==='services'){serviceScreen();return}
   if(effectifView==='late'&&isAdm){lateScreen();return}if(effectifView!=='home'){if(effectifView==='allergies'&&isAdm){alScreen();return}if(effectifView==='registry'&&isAdm){adminRegistry();return}if(effectifView==='createChild'&&isAdm){adminCreateChild();return}if(effectifView==='statistics'&&isAdm){adminStats();return}if(effectifView==='history'&&isAdm){adminHistory();return}if(effectifView==='reports'&&canRead){reports(false);return}if(effectifView==='export'&&isAdm){reports(true);return}effectifView='home';draw();return}
-  const mine=el('section',null,'mono-card eff-service-panel');mine.append(el('h3','Mon effectif'));
-  const open=duties.filter(d=>!d.submitted);
-  if(!duties.length)mine.append(el('p','Aucun service d’effectif ne t’est attribué pour le moment.','eff-empty'));
-  if(canSelectGroup&&duties.length){const select=el('select',null,'ad-input');select.setAttribute('aria-label','Sélectionner un groupe');for(const [v,l] of [['','Tous les groupes'],...Object.entries(SECTIONS).filter(([v])=>duties.some(d=>d.section===v))]){const o=el('option',l);o.value=v;select.append(o)}select.value=selectedSection;select.onchange=()=>{selectedSection=select.value;draw()};mine.append(select)}
-  const visible=duties.filter(d=>(!canSelectGroup||!selectedSection||d.section===selectedSection)&&!(d.service_date<today()&&!d.submitted&&d.can_edit===false));
-  const next=visible.filter(d=>d.service_date>today()).map(d=>d.service_date).sort()[0];const shown=visible.filter(d=>d.service_date<=today()&&d.can_edit!==false||d.service_date===next);
-  for(const d of shown){
-   const b=el('button',null,'cnt-duty');b.type='button';
-   const late=d.service_date>today();
-   b.textContent=dfmt(d.service_date)+' · '+(d.slot==='afternoon'?'après-midi':'matin')+' · '+(SECTIONS[d.section]||d.section)+(d.submitted?(d.can_edit?' ✓ transmis · modifier':' ✓ transmis')+(d.corrected_by_name?' (corrigé par '+d.corrected_by_name+')':''):late?' (à venir)':d.read_only?' · consultation':d.can_edit===false?' · délai dépassé':' → remplir');
-   b.disabled=late||(d.submitted&&!d.can_edit)||(!d.submitted&&d.can_edit===false);b.onclick=()=>openDuty(d);mine.append(b);
-  }
-  if(UNLOCKED&&isAdm){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
-  if(!shown.length&&duties.length)mine.append(el('p','Aucun service ouvert pour ce groupe.','eff-empty'));root.append(mine);
-  if(isAdm){const late=button(null,'eff-late-notification',openLate);late.append(el('strong','🔔 Effectifs en retard'),el('small',lateRows===null?'Suivi indisponible · actualiser':lateCount()+' bilan'+(lateCount()>1?'s':'')+' manquant'+(lateCount()>1?'s':'')));root.append(late);}
+
+  const menu=el('div',null,'eff-dashboard-grid eff-start-grid');
+  const start=button(null,'eff-tile eff-violet eff-start',()=>{selectedSection='';if(!canSelectGroup&&ready.length===1){effectifView='services';openDuty(ready[0]);window.scrollTo(0,0)}else openEffectifView('services')});
+  const ready=duties.filter(d=>d.service_date<=today()&&d.can_edit!==false&&!d.read_only);
+  const nextDate=duties.filter(d=>d.service_date>today()).map(d=>d.service_date).sort()[0];
+  const pendingCount=ready.filter(d=>!d.submitted).length;
+  start.append(el('span','📋','eff-icon'),el('strong','Saisir un effectif'),el('small',pendingCount?pendingCount+' service'+(pendingCount>1?'s':'')+' à remplir':ready.length?'Service disponible':nextDate?'Prochain service : '+dfmt(nextDate):'Aucun service ouvert'));
+  menu.append(start);
+  if(isAdm){const late=button(null,'eff-tile eff-orange eff-start',openLate);late.append(el('span','🔔','eff-icon'),el('strong','Effectifs en retard'),el('small',lateRows===null?'Actualiser le suivi':lateCount()+' bilan'+(lateCount()>1?'s':'')+' manquant'+(lateCount()>1?'s':'')));late.querySelector('small').dataset.effLateSummary='';menu.append(late);}
+  root.append(menu);
   if(isAdm||canRead){const dashboard=el('div',null,'eff-dashboard-grid');root.append(el('h3',isAdm?'Administration Effectif':'Consultation des bilans','eff-section-title'),dashboard);const card=(icon,title,sub,cls,view)=>{const b=el('button',null,'eff-tile '+cls);b.type='button';b.append(el('span',icon,'eff-icon'),el('strong',title),el('small',sub));b.onclick=()=>openEffectifView(view);dashboard.append(b);return b};if(isAdm){card('👥','Registre des enfants','Fiches individuelles','eff-violet','registry');const allergies=card('🛡️','Fiches allergies','Informations confidentielles','eff-pink','allergies');const n=el('b',String(fiches.size),'eff-tile-count');n.dataset.effAllergyCount='';allergies.insertBefore(n,allergies.querySelector('strong'));}if(canRead)card('📋','Bilans reçus','Services transmis','eff-blue','reports');if(isAdm){card('📊','Statistiques','Présences et enfants uniques','eff-green','statistics');card('📁','Historique','Corrections des bilans','eff-orange','history');card('📗','Export Excel','Classique ou médical','eff-green','export')}}
  }
+
+ function serviceScreen(){
+  subpage('Saisir un effectif');
+  const eligible=duties.filter(d=>(d.service_date<=today()&&d.can_edit!==false&&!d.read_only)||d.service_date>today());
+  if(!eligible.length){root.append(el('p',isAdm?'Aucun service ouvert ou à venir dans le planning.':'Aucun effectif ne t’est attribué actuellement.','eff-empty'));return;}
+  if(canSelectGroup){const select=el('select',null,'ad-input');select.setAttribute('aria-label','Sélectionner un groupe');for(const [v,l] of [['','Tous les groupes'],...Object.entries(SECTIONS).filter(([v])=>eligible.some(d=>d.section===v))]){const o=el('option',l);o.value=v;select.append(o)}if(!Array.from(select.options).some(o=>o.value===selectedSection))selectedSection='';select.value=selectedSection;select.onchange=()=>{selectedSection=select.value;draw()};root.append(select);}
+  const scoped=eligible.filter(d=>!canSelectGroup||!selectedSection||d.section===selectedSection);
+  const next=scoped.filter(d=>d.service_date>today()).map(d=>d.service_date).sort()[0];
+  const shown=scoped.filter(d=>d.service_date<=today()||d.service_date===next);
+  if(!shown.some(d=>d.service_date<=today()))root.append(el('p','La saisie ouvre le jour du service programmé.','eff-service-note'));
+  const dates=[...new Set(shown.map(d=>d.service_date))].sort();
+  for(const date of dates){
+   const section=el('section',null,'eff-service-date');section.append(el('h3',cap(dayYear(date)),'eff-date-title'));
+   for(const [slot,label] of [['morning','☀️ Matin'],['afternoon','🌤️ Après-midi']]){
+    const groups=shown.filter(d=>d.service_date===date&&d.slot===slot);if(!groups.length)continue;
+    const block=el('div',null,'eff-service-slot');block.append(el('h4',label));const grid=el('div',null,'eff-dashboard-grid');
+    for(const d of groups){
+     const isFuture=d.service_date>today(), b=button(null,'eff-tile cnt-duty eff-service-choice '+(isFuture?'eff-service-future':d.submitted?'eff-green':'eff-violet'),()=>openDuty(d));
+     b.append(el('strong',SECTIONS[d.section]||d.section),el('small',isFuture?'À venir':d.submitted?'Transmis · modifier':d.service_date<today()?'Saisie ouverte':'À remplir'));
+     b.disabled=isFuture||d.can_edit===false||d.read_only===true;grid.append(b);
+    }block.append(grid);section.append(block);
+   }root.append(section);
+  }
+ }
+ function enterEffectif(){
+  if(cur&&(busy||uncertain))return;
+  if(cur){saveDraft();cur=null;}
+  effectifView='home';alView=false;lateDate=null;lateSelected=null;selectedSection='';draw();
+  window.scrollTo(0,0);
+ }
+
  function openEffectifView(view){effectifView=view;alView=view==='allergies';draw();window.scrollTo(0,0)}
  function goEffectifHome(){effectifView='home';alView=false;draw();window.scrollTo(0,0)}
  function subpage(title){root.replaceChildren();const back=el('button','‹ Effectif','ad-btn ghost eff-back');back.type='button';back.onclick=goEffectifHome;root.append(back,el('h2',title,'eff-page-title'));}
@@ -188,7 +216,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
     const wasDemo=cur.demo,cur0=cur;drafts.delete(dutyKey(cur));cur=null;msg=wasDemo?'Faux bilan envoyé (essai). Regarde Statistiques et les notifications de l’admin et d’Afie.':cur0.corr?'Correction enregistrée, avec la mention « corrigé par '+me+' ».':cur0.submitted?'Bilan modifié, la direction est prévenue.':'Bilan transmis à l’admin et à la direction.';busy=false;await load();root.prepend(el('p',msg,'ad-msg'));
    }catch(e){busy=false;if(e.definitive)uncertain=null;msg=e.message;draw2()}};
   c.append(send);if(msg)c.append(el('p',msg,'ad-msg'));
-  const back=el('button','‹ Mes effectifs','ad-btn ghost');back.type='button';back.onclick=()=>{saveDraft();cur=null;why='';draw()};c.append(back);
+  const back=el('button','‹ Mes effectifs','ad-btn ghost');back.type='button';back.onclick=()=>{saveDraft();cur=null;why='';if(effectifView==='services')effectifView='services';else effectifView='home';draw()};c.append(back);
   const title=el('h2',({home:'Effectif',add:'Ajouter un enfant',call:'Faire l’appel',report:'Bilan du service'})[counterScreen]);title.style.textAlign='center';
   const nav=(label,target)=>{const b=el('button',label,'ad-btn'+(target==='add'?' cnt-primary':'')+(label.startsWith('‹')?' eff-back':''));b.type='button';b.style.minHeight='44px';b.onclick=()=>{counterScreen=target;draw();window.scrollTo(0,0)};return b};
   const grid=el('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0';
@@ -300,8 +328,8 @@ async function adminRegistry(){
     sec.append(d)}
   }catch{(exportOnly?root:sec).append(el('p',exportOnly?'Export indisponible.':'Bilans indisponibles.','ad-msg'))}
  }
- tile.addEventListener('click',()=>{if(canSelectGroup||cur||busy)return;const editable=duties.filter(d=>d.can_edit!==false&&d.service_date<=today());if(editable.length===1){openDuty(editable[0])}});
+ tile.addEventListener('click',()=>{enterEffectif();load()});
  load();
- if(isAdm){const ping=()=>{if(!document.hidden&&getToken())refreshLate().then(()=>{if(effectifView==='late'&&!lateSelected&&!cur)draw()})};document.addEventListener('visibilitychange',ping);setInterval(ping,300000);}
- return {open:async()=>{if(cur&&!busy&&!uncertain){saveDraft();cur=null}if(!cur)effectifView='home';await load()}};
+ if(isAdm){const ping=()=>{if(!document.hidden&&getToken())refreshLate().then(()=>{if(effectifView==='late'&&!lateSelected&&!cur&&!lateBusy)draw()})};document.addEventListener('visibilitychange',ping);setInterval(ping,300000);}
+ return {open:async()=>{enterEffectif();await load()}};
 }
