@@ -21,10 +21,10 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
  async function loadFiches(){try{const r=await fetch(API+'/rest/v1/child_allergies?select=id,child_id,section,child_key,child_name,allergens,instructions&limit=500',{headers:H()});if(r.ok){fiches=new Map((await r.json()).map(x=>[x.child_id?'id|'+x.child_id:x.section+'|'+x.child_key,x]));if(cur)draw2()}}catch{}}
  const drafts=new Map();const dutyKey=d=>[d.service_date,d.slot,d.section].join('|');const saveDraft=()=>{if(cur&&!cur.corr&&!cur.demo)drafts.set(dutyKey(cur),{girls:[...girls],boys:[...boys],profiles:new Map(profiles),marks:new Map(marks),isNew:new Set(isNew),nm,last,birth,age,nw,al,alSel:new Set(alSel),alTxt,st,cm,registryReady,msg,counterScreen})};
  let marks=new Map(), registryReady=false; const count=(arr,sx)=>arr.filter(n=>marks.get(nkey(sx,n))===true).length; const pending=()=>[...girls.map(n=>nkey('F',n)),...boys.map(n=>nkey('G',n))].filter(k=>marks.get(k)==null).length;
- let isAdm=false, counterScreen='home', profiles=new Map(), last='', birth='', age='';
+ let canSelectGroup=false, isAdm=false, counterScreen='home', profiles=new Map(), last='', birth='', age='';
  const ageAt=(b,d)=>{if(!b)return age===''?null:Number(age);const [y,m,a]=b.split('-').map(Number),[Y,M,A]=d.split('-').map(Number);return Y-y-(M<m||M===m&&A<a?1:0)};
  const restore=ks=>{ks=ks.map(k=>({...k,n:identity(k.n,k.child_id||crypto.randomUUID())}));marks=new Map(ks.map(k=>[nkey(k.s,k.n),k.present===undefined?true:k.present]));profiles=new Map(ks.map(k=>[nkey(k.s,k.n),{...(k.child_id?{child_id:k.child_id}:{}),last_name:k.last_name??null,birth_date:k.birth_date??null,declared_age:k.declared_age??null}]));last='';birth='';age='';return ks};
- async function load(){loadFiches();if(!isAdm)try{const r=await fetch(API+'/rest/v1/members?select=is_admin&is_admin=eq.true&limit=1',{headers:H()});if(r.ok){isAdm=(await r.json()).length>0;if(isAdm)draw()}}catch{}
+ async function load(){canSelectGroup=false;try{canSelectGroup=(await rpc('effectif_can_select_group'))===true}catch{}loadFiches();if(!isAdm)try{const r=await fetch(API+'/rest/v1/members?select=is_admin&is_admin=eq.true&limit=1',{headers:H()});if(r.ok){isAdm=(await r.json()).length>0;if(isAdm)draw()}}catch{}
   try{duties=await rpc('counter_duties_v2')}catch{try{duties=await rpc('counter_duties')}catch{duties=[]}}
   const open=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
   /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead);tile.classList.toggle('locked',tile.disabled);
@@ -52,7 +52,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,meName}){
  function form(){
   const c=el('div',null,'cnt-wrap');
   c.append(el('div',cur.demo?'🧪 ESSAI · '+dfmt(cur.service_date):dfmt(cur.service_date)+' · '+cur.section,'intro'));
-  if(cur.demo){const sel=el('select',null,'ad-input');sel.setAttribute('aria-label','Équipe de l’essai');for(const [v,l] of [['BABIES','BabyKidz'],['SK1','SuperKids 1'],['SK2','SuperKids 2'],['CHAMPIONS','Champions'],['TOPTEENS','TopTeens']]){const o=el('option',l);o.value=v;sel.append(o)}sel.value=cur.section;sel.onchange=()=>{cur.section=sel.value};c.append(sel)}
+  if(cur.demo&&canSelectGroup){const sel=el('select',null,'ad-input');sel.setAttribute('aria-label','Équipe de l’essai');for(const [v,l] of [['BABIES','BabyKidz'],['SK1','SuperKids 1'],['SK2','SuperKids 2'],['CHAMPIONS','Champions'],['TOPTEENS','TopTeens']]){const o=el('option',l);o.value=v;sel.append(o)}sel.value=cur.section;sel.onchange=()=>{cur.section=sel.value};c.append(sel)}
   const top=el('div',null,'cnt-top');top.innerHTML='<b></b> présents';top.firstChild.textContent=count(girls,'F')+count(boys,'G');c.append(top);
   const add=el('div',null,'cnt-add');
   const inp=el('input');inp.placeholder='Écris le prénom…';inp.maxLength=40;inp.value=nm;inp.setAttribute('aria-label','Prénom de l’enfant');inp.oninput=()=>{nm=inp.value.charAt(0).toLocaleUpperCase('fr-FR')+inp.value.slice(1);inp.value=nm};
