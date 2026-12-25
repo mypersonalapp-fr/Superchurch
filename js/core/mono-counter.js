@@ -22,6 +22,72 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  const drafts=new Map();const dutyKey=d=>[d.service_date,d.slot,d.section].join('|');const saveDraft=()=>{if(cur&&!cur.corr&&!cur.demo)drafts.set(dutyKey(cur),{girls:[...girls],boys:[...boys],profiles:new Map(profiles),marks:new Map(marks),isNew:new Set(isNew),nm,last,birth,age,nw,al,alSel:new Set(alSel),alTxt,alDetails,st,cm,registryReady,msg,counterScreen,sexChoice})};
  let marks=new Map(), registryReady=false; const count=(arr,sx)=>arr.filter(n=>marks.get(nkey(sx,n))===true).length; const pending=()=>[...girls.map(n=>nkey('F',n)),...boys.map(n=>nkey('G',n))].filter(k=>marks.get(k)==null).length;
  let canSelectGroup=false, isAdm=isAdmin===true, counterScreen='home', profiles=new Map(), last='', birth='', age='', selectedSection='', search='', uncertain=null, generation=null, effectifView='home', sexChoice='', adminCreateDraft=null;
+
+ let lateRows=null,lateFilter='missing',lateDate=null,lateSelected=null,lateBusy=false,lateError='';
+ const lateKey=d=>dutyKey(d);
+ const lateCount=()=>Array.isArray(lateRows)?lateRows.filter(d=>!d.submitted).length:0;
+ const lateLabel=d=>SECTIONS[d.section]||d.section;
+ const dayYear=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const stamp=d=>d?new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}):'';
+ const button=(label,cls,fn)=>{const b=el('button',label,cls);b.type='button';b.onclick=fn;return b};
+ function updateLateAlert(){
+  if(!isAdm)return;
+  const n=lateCount(),note=$('counterNote');
+  tile.querySelector('.eff-late-badge')?.remove();
+  if(n){tile.append(el('span',String(n),'dot-new eff-late-badge'));if(note){note.dataset.late='1';note.textContent=n+' bilan'+(n>1?'s':'')+' en retard';}}else if(note?.dataset.late){delete note.dataset.late;note.textContent=duties.some(d=>!d.submitted&&d.can_edit!==false&&d.service_date<=today())?'À remplir aujourd’hui':'Bilans et fiches allergie';}
+  const bell=document.querySelector('.mono-bell');if(bell){bell.querySelector('.eff-late-bell')?.remove();if(n)bell.append(el('span',String(n),'eff-late-bell'));}
+  const area=$('view-notifs');if(!area)return;area.querySelector('#effLateNotification')?.remove();
+  if(n){const alert=button('🔔 '+n+' bilan'+(n>1?'s':'')+' d’effectif en retard · Voir les services','eff-late-notification',()=>{
+   tile.click();lateDate=null;lateSelected=null;lateFilter='missing';effectifView='late';draw();window.scrollTo(0,0);
+  });alert.id='effLateNotification';const card=$('notifCard');if(card)area.insertBefore(alert,card);else area.append(alert);}
+ }
+ async function refreshLate(){
+  if(!isAdm)return;
+  try{const rows=await rpc('effectif_late_list');lateRows=Array.isArray(rows)?rows:null;lateError=''}catch{lateRows=null;lateError='Impossible de charger les bilans manquants.'}
+  updateLateAlert();
+ }
+ function openLate(){lateDate=null;lateSelected=null;lateFilter='missing';effectifView='late';draw();window.scrollTo(0,0);refreshLate().then(()=>{if(effectifView==='late'&&!cur)draw()})}
+ function lateBack(){if(lateSelected){lateSelected=null}else if(lateDate){lateDate=null}else{effectifView='home'}draw();window.scrollTo(0,0)}
+ function lateScreen(){
+  root.replaceChildren(button('‹ Retour','ad-btn ghost eff-back',lateBack));
+  if(lateRows===null){root.append(el('h2','Effectifs en retard','eff-page-title'),el('p',lateError||'Chargement des retards…','ad-msg'),button('Actualiser','ad-btn ghost',async()=>{await refreshLate();draw()}));return;}
+  const rows=lateRows.filter(d=>lateFilter==='missing'?!d.submitted:d.submitted);
+  if(lateSelected){
+   const d=lateRows.find(x=>lateKey(x)===lateSelected);if(!d){lateSelected=null;draw();return;}
+   root.append(el('h2',d.submitted?'Bilan régularisé':'Bilan manquant','eff-page-title'),el('p',dayYear(d.service_date),'eff-late-date'));
+   const box=el('section',null,'mono-card eff-late-detail');
+   const head=el('div',null,'eff-late-head');const group=el('div');group.append(el('h3',lateLabel(d)),el('p',d.slot==='morning'?'☀️ Matin':'🌤️ Après-midi'));head.append(group,el('span',d.submitted?'Reçu':'En retard','eff-late-pill '+(d.submitted?'eff-late-ok':'')));box.append(head);
+   const monitor=el('div',null,'eff-late-info');monitor.append(el('small','Moniteur désigné pour l’effectif'),el('strong',d.monitors.length?d.monitors.map(m=>m.name+(m.active?'':' (inactif)')).join(' · '):'Non désigné'));box.append(monitor);
+   const pair=el('div',null,'eff-dashboard-grid');const dd=new Date(d.service_date+'T12:00:00Z');dd.setUTCDate(dd.getUTCDate()+1);const deadline=dd.toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'});
+   for(const [a,b] of [['Service',new Date(d.service_date+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})],['Échéance',deadline+' · 23h59']]){const e=el('div',null,'eff-late-info');e.append(el('small',a),el('strong',b));pair.append(e)}box.append(pair);
+   const warning=el('div',null,'eff-late-warning');warning.append(el('strong',d.submitted?'✓ Bilan reçu':'⚠️ Bilan non reçu'),el('small',d.submitted?'Transmis le '+stamp(d.submitted_at):'Ne signifie pas zéro enfant présent.'));box.append(warning);root.append(box);
+   if(!d.submitted){
+    const active=d.monitors.some(m=>m.active);
+    const reasonBox=el('div',null,'mono-card eff-late-reason');const reason=el('textarea',null,'ad-input');reason.maxLength=300;reason.rows=2;reason.addEventListener('input',()=>reason.setCustomValidity(''));reason.placeholder='Motif obligatoire avant toute action';reason.setAttribute('aria-label','Motif de la régularisation');reasonBox.append(el('label','Motif du suivi'),reason);root.append(reasonBox);
+    for(const [action,label,cls] of [['remind','🔔 Relancer le moniteur','eff-late-remind'],['reopen','🔓 Rouvrir ce service · 24 h','eff-late-reopen'],['admin_entry','Régulariser en tant qu’admin','cnt-primary']]){
+     const b=button(label,'ad-btn eff-late-action '+cls,async()=>{
+      if(lateBusy)return;const value=reason.value.trim();if(!value){reason.focus();reason.setCustomValidity('Indique le motif.');reason.reportValidity();return;}reason.setCustomValidity('');
+      if(!confirm(action==='admin_entry'?'Saisir pour ce service ? Utilise uniquement les présences et absences réellement vérifiées.':action==='reopen'?'Rouvrir ce service pour le moniteur désigné pendant 24 heures et le prévenir ?':'Envoyer une relance au moniteur désigné ?'))return;
+      lateBusy=true;b.disabled=true;try{const result=await rpc('effectif_late_action',{p_date:d.service_date,p_slot:d.slot,p_section:d.section,p_action:action,p_reason:value});await refreshLate();
+       if(action==='admin_entry'){await load();const target=duties.find(v=>lateKey(v)===lateKey(d)&&v.can_edit&&!v.submitted);if(!target)throw Error('Service indisponible après actualisation');effectifView='home';await openDuty(target);window.scrollTo(0,0);}
+       else{lateBusy=false;draw();root.append(el('p',result.created?'Action enregistrée.':'Action déjà enregistrée, aucun doublon.','ad-msg'))}
+      }catch(e){root.append(el('p',e.message||'Action impossible.','ad-msg'))}finally{lateBusy=false;b.disabled=false}
+     });b.disabled=lateBusy||(!active&&action!=='admin_entry');root.append(b);
+    }if(!active)root.append(el('p','Aucun moniteur actif désigné. La régularisation administrative reste possible.','ad-note'));
+   }
+   const hist=el('section',null,'mono-card eff-late-history');hist.append(el('h3','Suivi'));hist.append(el('p','Échéance dépassée · '+deadline));
+   for(const a of d.history||[]){const names={remind:'Relance envoyée',reopen:'Service rouvert',admin_entry:'Saisie administrative autorisée',submitted:'Bilan régularisé'};hist.append(el('p',stamp(a.created_at)+' · '+(names[a.action]||a.action)+(a.actor?' · '+a.actor:'')+(a.expires_at?' (jusqu’au '+stamp(a.expires_at)+')':'')),el('small',a.reason))}
+   if(!d.submitted)hist.append(el('p','La relance seule ne clôture pas le retard.','ad-note'));root.append(hist);return;
+  }
+  root.append(el('h2',lateDate?dayYear(lateDate):'Effectifs en retard','eff-page-title'));
+  if(!lateDate){const summary=el('div',null,'eff-dashboard-grid');for(const [n,label,cls] of [[lateCount(),'Bilans manquants','eff-orange'],[new Set(lateRows.filter(d=>!d.submitted).map(d=>d.service_date)).size,'Dates concernées','eff-violet']]){const c=el('div',null,'eff-tile eff-kpi '+cls);c.append(el('strong',String(n),'eff-tile-count'),el('small',label));summary.append(c)}root.append(summary);
+   const tabs=el('div',null,'eff-segment');for(const [v,label] of [['missing','À traiter'],['resolved','Régularisés']])tabs.append(button(label,'ad-btn'+(lateFilter===v?'':' ghost'),()=>{lateFilter=v;draw()}));root.append(tabs);
+   const dates=[...new Set(rows.map(d=>d.service_date))];if(!dates.length)root.append(el('p',lateFilter==='missing'?'Aucun bilan manquant.':'Aucun bilan régularisé.','eff-empty'));
+   for(const date of dates){const ds=rows.filter(d=>d.service_date===date);const b=button(null,'mono-card eff-late-day',()=>{lateDate=date;draw();window.scrollTo(0,0)});b.append(el('strong',dayYear(date)),el('span',ds.length+' bilan'+(ds.length>1?'s':'')+' · '+ds.filter(x=>x.slot==='morning').length+' matin · '+ds.filter(x=>x.slot==='afternoon').length+' après-midi'));root.append(b)}return;
+  }
+  const dated=rows.filter(d=>d.service_date===lateDate);for(const [slot,label] of [['morning','☀️ Matin'],['afternoon','🌤️ Après-midi']]){const section=el('section',null,'eff-late-slot');section.append(el('h3',label));const grid=el('div',null,'eff-dashboard-grid');for(const d of dated.filter(x=>x.slot===slot)){const b=button(null,'eff-tile '+(d.submitted?'eff-green':'eff-pink'),()=>{lateSelected=lateKey(d);draw();window.scrollTo(0,0)});b.append(el('strong',lateLabel(d)),el('small',d.submitted?'Reçu':'Bilan manquant'));grid.append(b)}if(!grid.children.length)section.append(el('p','Aucun bilan '+(lateFilter==='missing'?'manquant':'régularisé'),'ad-note'));section.append(grid);root.append(section)}
+ }
+
  const ageAt=(b,d)=>{if(!b)return age===''?null:Number(age);const [y,m,a]=b.split('-').map(Number),[Y,M,A]=d.split('-').map(Number);return Y-y-(M<m||M===m&&A<a?1:0)};
  const restore=ks=>{ks=ks.map(k=>({...k,n:identity(k.n,k.child_id||crypto.randomUUID())}));marks=new Map(ks.map(k=>[nkey(k.s,k.n),k.present===undefined?true:k.present]));profiles=new Map(ks.map(k=>[nkey(k.s,k.n),{...(k.child_id?{child_id:k.child_id}:{}),group_code:k.group_code,home_section:k.home_section,last_name:k.last_name??null,birth_date:k.birth_date??null,declared_age:k.declared_age??null}]));last='';birth='';age='';return ks};
  async function load(){const oldGeneration=generation;try{generation=await rpc('effectif_generation');if(oldGeneration!==null&&generation!==oldGeneration){drafts.clear();uncertain=null;cur=null;adminCreateDraft=null;}}catch{generation=null;}canSelectGroup=false;try{canSelectGroup=(await rpc('effectif_can_select_group'))===true}catch{}loadFiches();
@@ -29,7 +95,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   if(generation===null){duties=[];msg='Actualisation nécessaire avant toute saisie.'} const open=duties.some(d=>d.service_date<=today()&&d.can_edit!==false);const outstanding=duties.some(d=>!d.submitted&&d.service_date<=today()&&d.can_edit!==false);
   /* déverrouillage temporaire pour les essais : mettre false pour réserver à la personne de service */tile.disabled=!(UNLOCKED||open||canRead||canSelectGroup);tile.classList.toggle('locked',tile.disabled);
   const nt=$('counterNote');if(nt)nt.textContent=open?(outstanding?'À remplir aujourd’hui':'Bilan transmis · modifier'):canRead?'Bilans et fiches allergie':'🔒 Réservé à la personne de service';
-  draw();
+  await refreshLate();draw();
  }
  async function openDuty(d,restartMessage=''){
   if(busy||uncertain)return;
@@ -55,12 +121,13 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   root.replaceChildren();
   const outerTitle=root.parentElement?.querySelector(':scope > h2');if(outerTitle){outerTitle.hidden=!!cur||effectifView!=='home';outerTitle.textContent='Effectif'}
   if(cur){form();return}
-  if(effectifView!=='home'){if(effectifView==='allergies'&&isAdm){alScreen();return}if(effectifView==='registry'&&isAdm){adminRegistry();return}if(effectifView==='createChild'&&isAdm){adminCreateChild();return}if(effectifView==='statistics'&&isAdm){adminStats();return}if(effectifView==='history'&&isAdm){adminHistory();return}if(effectifView==='reports'&&canRead){reports(false);return}if(effectifView==='export'&&isAdm){reports(true);return}effectifView='home';draw();return}
+  if(effectifView==='late'&&isAdm){lateScreen();return}if(effectifView!=='home'){if(effectifView==='allergies'&&isAdm){alScreen();return}if(effectifView==='registry'&&isAdm){adminRegistry();return}if(effectifView==='createChild'&&isAdm){adminCreateChild();return}if(effectifView==='statistics'&&isAdm){adminStats();return}if(effectifView==='history'&&isAdm){adminHistory();return}if(effectifView==='reports'&&canRead){reports(false);return}if(effectifView==='export'&&isAdm){reports(true);return}effectifView='home';draw();return}
   const mine=el('section',null,'mono-card eff-service-panel');mine.append(el('h3','Mon effectif'));
   const open=duties.filter(d=>!d.submitted);
   if(!duties.length)mine.append(el('p','Aucun service d’effectif ne t’est attribué pour le moment.','eff-empty'));
   if(canSelectGroup&&duties.length){const select=el('select',null,'ad-input');select.setAttribute('aria-label','Sélectionner un groupe');for(const [v,l] of [['','Tous les groupes'],...Object.entries(SECTIONS).filter(([v])=>duties.some(d=>d.section===v))]){const o=el('option',l);o.value=v;select.append(o)}select.value=selectedSection;select.onchange=()=>{selectedSection=select.value;draw()};mine.append(select)}
-  const shown=duties.filter(d=>!canSelectGroup||!selectedSection||d.section===selectedSection);
+  const visible=duties.filter(d=>(!canSelectGroup||!selectedSection||d.section===selectedSection)&&!(d.service_date<today()&&!d.submitted&&d.can_edit===false));
+  const next=visible.filter(d=>d.service_date>today()).map(d=>d.service_date).sort()[0];const shown=visible.filter(d=>d.service_date<=today()&&d.can_edit!==false||d.service_date===next);
   for(const d of shown){
    const b=el('button',null,'cnt-duty');b.type='button';
    const late=d.service_date>today();
@@ -68,7 +135,8 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
    b.disabled=late||(d.submitted&&!d.can_edit)||(!d.submitted&&d.can_edit===false);b.onclick=()=>openDuty(d);mine.append(b);
   }
   if(UNLOCKED&&isAdm){const t=el('button','🧪 Faire un faux effectif (marqué essai, visible des destinataires)','cnt-duty');t.type='button';t.onclick=()=>{cur={demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1'};girls=[];boys=[];nm='';st='RAS';cm='';msg='';draw()};mine.append(t)}
-  root.append(mine);
+  if(!shown.length&&duties.length)mine.append(el('p','Aucun service ouvert pour ce groupe.','eff-empty'));root.append(mine);
+  if(isAdm){const late=button(null,'eff-late-notification',openLate);late.append(el('strong','🔔 Effectifs en retard'),el('small',lateRows===null?'Suivi indisponible · actualiser':lateCount()+' bilan'+(lateCount()>1?'s':'')+' manquant'+(lateCount()>1?'s':'')));root.append(late);}
   if(isAdm||canRead){const dashboard=el('div',null,'eff-dashboard-grid');root.append(el('h3',isAdm?'Administration Effectif':'Consultation des bilans','eff-section-title'),dashboard);const card=(icon,title,sub,cls,view)=>{const b=el('button',null,'eff-tile '+cls);b.type='button';b.append(el('span',icon,'eff-icon'),el('strong',title),el('small',sub));b.onclick=()=>openEffectifView(view);dashboard.append(b);return b};if(isAdm){card('👥','Registre des enfants','Fiches individuelles','eff-violet','registry');const allergies=card('🛡️','Fiches allergies','Informations confidentielles','eff-pink','allergies');const n=el('b',String(fiches.size),'eff-tile-count');n.dataset.effAllergyCount='';allergies.insertBefore(n,allergies.querySelector('strong'));}if(canRead)card('📋','Bilans reçus','Services transmis','eff-blue','reports');if(isAdm){card('📊','Statistiques','Présences et enfants uniques','eff-green','statistics');card('📁','Historique','Corrections des bilans','eff-orange','history');card('📗','Export Excel','Classique ou médical','eff-green','export')}}
  }
  function openEffectifView(view){effectifView=view;alView=view==='allergies';draw();window.scrollTo(0,0)}
@@ -129,7 +197,7 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
   const intro=c.firstChild;
   c.replaceChildren(title);
   if(uncertain){c.replaceChildren(title,el('p','Transmission non confirmée. Réessaie exactement la même opération : aucun doublon ne sera créé.','ad-msg'),send);send.disabled=busy;root.append(c);return}
-  if(counterScreen==='home'){const slot=el('p',cur.slot==='afternoon'?'🌤️ Après-midi':'☀️ Matin');slot.style.textAlign='center';const tabs=el('div',null,'eff-segment');for(const [v,label] of [['morning','Matin'],['afternoon','Après-midi']]){const b=el('button',label,'ad-btn'+(cur.slot===v?'':' ghost'));b.type='button';b.setAttribute('aria-pressed',String(cur.slot===v));const target=duties.find(d=>d.service_date===cur.service_date&&d.slot===v&&d.section===cur.section&&d.can_edit!==false);b.disabled=busy||cur.corr||cur.demo||cur.slot===v||!target;b.onclick=async()=>{saveDraft();cur=null;draw();const idx=duties.filter(d=>!canSelectGroup||!selectedSection||d.section===selectedSection).indexOf(target);root.querySelectorAll('.cnt-duty')[idx]?.click()};tabs.append(b)}c.append(el('p',(SECTIONS[cur.section]||cur.section)+' · '+dfmt(cur.service_date),'cnt-context'),tabs,grid,el('p',cur.submitted?'✓ Bilan transmis':'Bilan non transmis','cnt-context'),...(cur.corr?[]:[nav('+ Ajouter un enfant','add')]));const actions=el('div',null,'eff-dashboard-grid');for(const [target,icon,label,subtitle] of [['call','📋','Faire l’appel',pending()+' à cocher'],['report','📝','Bilan du service',cur.submitted?'Transmis':'À transmettre']]){const b=el('button',null,'eff-tile eff-action');b.type='button';b.append(el('span',icon,'eff-icon'),el('strong',label),el('small',subtitle));b.onclick=()=>{counterScreen=target;draw();window.scrollTo(0,0)};actions.append(b)}c.append(actions);if(!cur.submitted&&!cur.corr&&!cur.demo&&!cur.read_only&&cur.can_edit!==false){const restart=el('button','Recommencer cet effectif','ad-btn ghost');restart.type='button';restart.style.cssText='color:#922b36;min-height:44px;margin-top:8px';restart.disabled=busy||!registryReady;restart.onclick=restartCurrentDraft;c.append(restart)}c.append(back)}
+  if(counterScreen==='home'){const slot=el('p',cur.slot==='afternoon'?'🌤️ Après-midi':'☀️ Matin');slot.style.textAlign='center';const tabs=el('div',null,'eff-segment');for(const [v,label] of [['morning','Matin'],['afternoon','Après-midi']]){const b=el('button',label,'ad-btn'+(cur.slot===v?'':' ghost'));b.type='button';b.setAttribute('aria-pressed',String(cur.slot===v));const target=duties.find(d=>d.service_date===cur.service_date&&d.slot===v&&d.section===cur.section&&d.can_edit!==false);b.disabled=busy||cur.corr||cur.demo||cur.slot===v||!target;b.onclick=async()=>{saveDraft();cur=null;draw();await openDuty(target)};tabs.append(b)}c.append(el('p',(SECTIONS[cur.section]||cur.section)+' · '+dfmt(cur.service_date),'cnt-context'),tabs,grid,el('p',cur.submitted?'✓ Bilan transmis':'Bilan non transmis','cnt-context'),...(cur.corr?[]:[nav('+ Ajouter un enfant','add')]));const actions=el('div',null,'eff-dashboard-grid');for(const [target,icon,label,subtitle] of [['call','📋','Faire l’appel',pending()+' à cocher'],['report','📝','Bilan du service',cur.submitted?'Transmis':'À transmettre']]){const b=el('button',null,'eff-tile eff-action');b.type='button';b.append(el('span',icon,'eff-icon'),el('strong',label),el('small',subtitle));b.onclick=()=>{counterScreen=target;draw();window.scrollTo(0,0)};actions.append(b)}c.append(actions);if(!cur.submitted&&!cur.corr&&!cur.demo&&!cur.read_only&&cur.can_edit!==false){const restart=el('button','Recommencer cet effectif','ad-btn ghost');restart.type='button';restart.style.cssText='color:#922b36;min-height:44px;margin-top:8px';restart.disabled=busy||!registryReady;restart.onclick=restartCurrentDraft;c.append(restart)}c.append(back)}
   else if(counterScreen==='add'){c.append(nav('‹ Retour','home'),add)}
   else if(counterScreen==='call'){const q=el('input',null,'ad-input');q.type='search';q.placeholder='Rechercher un enfant';q.value=search;q.addEventListener('input',()=>{search=q.value;const cursor=q.selectionStart;draw2();const next=root.querySelector('input[type=search]');next?.focus();try{next?.setSelectionRange(cursor,cursor)}catch{}});const callSummary=el('div',null,'eff-dashboard-grid');for(const [label,n,color] of [['Présents',count(girls,'F')+count(boys,'G'),'eff-green'],['À cocher',pending(),'eff-orange']]){const card=el('div',null,'eff-tile eff-kpi '+color);card.append(el('strong',String(n),'eff-kpi-value'),el('span',label));callSummary.append(card)}c.append(nav('‹ Retour','home'),callSummary,q,cols,...(cur.corr?[]:[nav('+ Ajouter un enfant','add')]),nav('Terminer l’appel','home'))}
   else {const absent=[...girls.map(n=>nkey('F',n)),...boys.map(n=>nkey('G',n))].filter(k=>marks.get(k)===false).length;c.append(nav('‹ Retour','home'),grid,el('p',absent+' absents · '+pending()+' en attente','cnt-context'),...reportNodes)}
@@ -232,7 +300,8 @@ async function adminRegistry(){
     sec.append(d)}
   }catch{(exportOnly?root:sec).append(el('p',exportOnly?'Export indisponible.':'Bilans indisponibles.','ad-msg'))}
  }
- tile.addEventListener('click',()=>{if(canSelectGroup||cur||busy)return;const editable=duties.filter(d=>d.can_edit!==false&&d.service_date<=today());if(editable.length===1){const idx=duties.indexOf(editable[0]);root.querySelectorAll('.cnt-duty')[idx]?.click()}});
+ tile.addEventListener('click',()=>{if(canSelectGroup||cur||busy)return;const editable=duties.filter(d=>d.can_edit!==false&&d.service_date<=today());if(editable.length===1){openDuty(editable[0])}});
  load();
+ if(isAdm){const ping=()=>{if(!document.hidden&&getToken())refreshLate().then(()=>{if(effectifView==='late'&&!lateSelected&&!cur)draw()})};document.addEventListener('visibilitychange',ping);setInterval(ping,300000);}
  return {open:async()=>{if(cur&&!busy&&!uncertain){saveDraft();cur=null}if(!cur)effectifView='home';await load()}};
 }
