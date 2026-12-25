@@ -541,3 +541,30 @@ main.member-space.admin-view{padding-top:13.5px}
 /* Effet d'enfoncement au toucher, partout */
 .mono-tile,.ad-tile,.sp-tile,.mono-back,.ad-btn,.ad-chip,.ad-more,#adBack,.sp-small,.sp-btn,.abs-round,.sp-round,.st-nav,.av-dot,.av-opt,.rp-fold,.cat-tile,button.t{transition:transform .08s ease,box-shadow .08s ease}
 .mono-tile:active,.ad-tile:active,button.sp-tile:active,.mono-back:active,.ad-btn:active,.ad-chip:active,.ad-more:active,#adBack:active,.sp-small:active,.sp-btn:active,.rp-fold>summary:active{transform:translateY(3px) scale(.97)}
+
+/* Effectif : liste reprise, coches Présent / Absent (14 px, couleurs douces) */
+.cf-wrap{display:flex;flex-direction:column;gap:8px;font:800 14px Nunito,Arial,sans-serif;color:#3a1c5e}
+.cf-intro{text-align:center;font:600 14px Fredoka,Arial,sans-serif;color:#6b5382}
+.cf-input{width:100%;box-sizing:border-box;border:2px solid #d9c2f2;border-radius:20px;background:#fff;padding:9px 14px;font:800 14px Nunito,Arial,sans-serif;color:#3a1c5e}
+.cf-cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-c{border-radius:20px;padding:8px;text-align:center;font-size:13px;border:2px solid #fff;box-shadow:0 2px 6px #734c7322}.cf-c b{display:block;font:600 24px/1.1 Fredoka,Arial,sans-serif}
+.cf-v{background:linear-gradient(145deg,#eadcfa,#d0b4f0)}.cf-y{background:linear-gradient(145deg,#fff3b8,#fde58a)}.cf-g{background:linear-gradient(145deg,#e2f6c8,#bfe69a)}
+.cf-pk{background:linear-gradient(145deg,#ffdbe9,#f8aacb)}.cf-bl{background:linear-gradient(145deg,#d3eefd,#9fd3f6)}
+.cf-note{background:#fff;border-radius:18px;padding:9px 12px;text-align:center;font-size:13px;margin:0;box-shadow:0 2px 6px #734c7318}
+.cf-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.cf-col{border-radius:20px;padding:8px;min-width:0}.cf-col h4{margin:0 0 6px;font-size:14px;text-align:center}
+.cf-kid{background:#fff;border-radius:16px;padding:7px;margin:0 0 6px;text-align:center}.cf-kid>b{display:block;font-size:14px;margin-bottom:5px;overflow-wrap:normal;word-break:normal}
+.cf-pa{display:grid;grid-template-columns:1fr 1fr;gap:5px}.cf-pa button{border:0;border-radius:12px;padding:8px 2px;min-height:36px;font:800 12px Nunito,Arial,sans-serif;color:#3a1c5e;background:#f1ebf8;cursor:pointer}
+.cf-pa .p.on{background:linear-gradient(145deg,#e2f6c8,#bfe69a);box-shadow:0 0 0 2px #98c670}.cf-pa .a.on{background:#e4dfe9;color:#8a809a;box-shadow:0 0 0 2px #c9bfd6;text-decoration:line-through}
+.cf-kid.todo{box-shadow:0 0 0 2px #fde58a}.cf-kid.abs{opacity:.75}
+.cf-rm{display:block;margin:5px auto 0;border:0;background:none;font:700 11px Nunito,Arial,sans-serif;color:#a8456b;cursor:pointer;text-decoration:underline;min-height:24px}
+.cf-add{border-radius:20px;background:#fff;box-shadow:0 2px 6px #734c7322}.cf-add summary{list-style:none;cursor:pointer;text-align:center;padding:11px}.cf-add summary::-webkit-details-marker{display:none}.cf-add>div{padding:0 10px 10px;display:flex;flex-direction:column;gap:8px}
+.cf-add input{width:100%;box-sizing:border-box;border:2px solid #d9c2f2;border-radius:20px;background:#fff;padding:9px 14px;font:800 14px Nunito,Arial,sans-serif;color:#3a1c5e}
+.cf-new{width:100%;border:2px dashed #b196d8;background:#fff;border-radius:20px;padding:9px;font:800 14px Nunito,Arial,sans-serif;color:#3a1c5e;cursor:pointer}.cf-new.on{background:linear-gradient(145deg,#e2f6c8,#bfe69a);border-style:solid}
+.cf-q{font-size:14px;margin:0 2px}
+.cf-r{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cf-r button{border:2px solid #fff;border-radius:20px;padding:10px 6px;min-height:40px;font:800 14px Nunito,Arial,sans-serif;color:#3a1c5e;cursor:pointer;background:#faf6ff;box-shadow:0 2px 6px #734c7322}
+.cf-r button.on{background:linear-gradient(145deg,#eadcfa,#d0b4f0);box-shadow:0 0 0 2px #b196d8}.cf-r button.on.cf-g{background:linear-gradient(145deg,#e2f6c8,#bfe69a)}.cf-r button.on.cf-y{background:linear-gradient(145deg,#fff3b8,#fde58a)}
+.cf-r button.cf-pk{background:linear-gradient(145deg,#ffdbe9,#f8aacb)}.cf-r button.cf-bl{background:linear-gradient(145deg,#d3eefd,#9fd3f6)}
+.cf-com textarea{width:100%;box-sizing:border-box;border:2px solid #d9c2f2;border-radius:20px;padding:10px 14px;font:800 14px Nunito,Arial,sans-serif;color:#3a1c5e;background:#fff}.cf-com small{display:block;text-align:right;color:#6b5190}
+.cf-send{width:100%;border:0;border-radius:22px;padding:13px;min-height:46px;font:800 15px Nunito,Arial,sans-serif;color:#fff;background:linear-gradient(180deg,#5aa7f2,#2f7fe0);box-shadow:0 3px 0 #1f5fb0;cursor:pointer}.cf-send:disabled{opacity:.45;box-shadow:none}
+.cf-back{width:100%;border:0;border-radius:20px;padding:10px;min-height:42px;font:800 14px Nunito,Arial,sans-serif;background:#fff;color:#3a1c5e;box-shadow:0 2px 6px #734c7322;cursor:pointer}
