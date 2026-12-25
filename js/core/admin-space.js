@@ -46,14 +46,14 @@ export function initAdmin({API,KEY,getToken}){
  }
  async function load(){dir=await call('/rest/v1/rpc/admin_member_list','POST',{})}
  const root=()=>$('adView');
- const titles={home:'Administration',members:'Membres',fiche:'Fiche membre',add:'Ajouter un membre',annuaire:'Annuaire',leaders:'Responsables',stats:'Statistiques',reports:'Rapports',supplies:'Matériel'};
+ const titles={home:'Administration',members:'Membres',fiche:'Fiche membre',add:'Ajouter un membre',annuaire:'Annuaire',leaders:'Responsables',stats:'Statistiques',reports:'Rapports',supplies:'Matériel',effectifReset:'Réinitialiser les effectifs'};
  function go(v,p=null,msg='',record=true){if(record&&(v!==view||p!==param))previous.push({view,param});view=v;param=p;flash=msg;render();window.scrollTo(0,0)}
  function render(){
   $('adTitle').textContent=titles[view]||'Administration';
   $('adBack').hidden=view==='home';
   $('adStatus').textContent=flash;$('adStatus').hidden=!flash;
   const r=root();r.replaceChildren();
-  ({home:renderHome,members:renderMembers,fiche:renderFiche,add:renderAdd,annuaire:renderAnnuaire,leaders:renderLeaders,stats:renderStats,reports:r=>renderContactReport(r,{API,KEY,getToken}),supplies:renderSupplies}[view]||renderHome)(r);
+  ({home:renderHome,members:renderMembers,fiche:renderFiche,add:renderAdd,annuaire:renderAnnuaire,leaders:renderLeaders,stats:renderStats,reports:r=>renderContactReport(r,{API,KEY,getToken}),supplies:renderSupplies,effectifReset:renderEffectifReset}[view]||renderHome)(r);
  }
  $('adBack').onclick=()=>{const prior=previous.pop();go(prior?.view||'home',prior?.param??null,'',false)};
 
@@ -68,8 +68,46 @@ export function initAdmin({API,KEY,getToken}){
   grid.append(h('a',{class:'ad-tile t6',href:'planning-atelier.html'},h('span',{class:'ad-ico'},ico('📅')),h('strong',{},'Planning Studio'),h('small',{},'Importer · Créer · Publier'),h('span',{class:'ad-chev'},'›')));
   grid.append(h('button',{type:'button',class:'ad-tile t2',onclick:()=>go('supplies')},h('span',{class:'ad-ico'},ico('🛍️')),h('strong',{},'Matériel'),h('small',{},'Demandes, achats, dépenses'),h('span',{class:'ad-chev'},'›')));
   if(window.SC_ENV?.IS_TEST)grid.append(configureTestWorkspaceLink(h('a',{class:'ad-tile t1',id:'adminTestWorkspaceLink'},h('span',{class:'ad-ico','aria-hidden':'true'},ico('🧪')),h('strong',{},'Espace test'),h('small',{},'Import et diffusion'),h('span',{class:'ad-chev'},'›'))));
+  grid.append(h('button',{type:'button',class:'ad-tile t6',onclick:()=>go('effectifReset')},h('span',{class:'ad-ico'},ico('📊')),h('strong',{},'Réinitialisation Effectif'),h('small',{},'Appels et bilans · Registre complet'),h('span',{class:'ad-chev'},'›')));
   r.append(grid);
  }
+ function renderEffectifReset(r){
+  const card=h('section',{class:'ad-card'},h('h3',{},'Réinitialisation des effectifs'),h('p',{class:'ad-hint'},'Réservé à l’administrateur. Une sauvegarde confidentielle est conservée 7 jours pour permettre une restauration technique. Aucun planning, membre ou dossier d’absence ne sera modifié.'));
+  const panel=h('section',{class:'ad-card'}), status=h('p',{class:'ad-hint',role:'status','aria-live':'polite'});
+  let seq=0, busy=false;
+  async function pick(scope){
+   if(busy)return;const request=++seq, full=scope==='all', phrase=full?'TOUT EFFACER':'EFFACER LES BILANS';
+   panel.replaceChildren(h('p',{},'Calcul des données concernées…'));status.textContent='';
+   try{
+    const preview=await call('/rest/v1/rpc/effectif_reset_preview','POST',{p_scope:scope});if(request!==seq||!panel.isConnected)return;
+    const c=preview.counts, operationId=crypto.randomUUID();
+    const counts=[['Bilans',c.reports],['Présences et absences',c.attendance],['Corrections historiques',c.corrections],['Notifications de bilan',c.notifications],['Reçus de transmission',c.receipts],...(full?[['Fiches enfants',c.children],['Fiches allergie',c.allergies],['Historiques individuels',c.registry_history+c.group_history+c.allergy_history]]:[])];
+    const reason=h('input',{class:'ad-input',type:'text',maxlength:'150',placeholder:'Motif obligatoire (sans nom d’enfant)','aria-label':'Motif de la réinitialisation'});
+    const check=h('input',{type:'checkbox','aria-label':'J’ai compris les conséquences'});
+    const typed=h('input',{class:'ad-input',type:'text',autocomplete:'off',spellcheck:'false',placeholder:phrase,'aria-label':'Saisir '+phrase});
+    const run=h('button',{class:'ad-btn',type:'button',style:'color:#922b36;border:2px solid #c86a73;min-height:44px'},full?'Effacer tout le module Effectif':'Effacer appels et bilans');
+    const cancel=h('button',{class:'ad-btn ghost',type:'button',onclick:()=>{if(!busy){++seq;panel.replaceChildren();status.textContent='Opération annulée.'}}},'Annuler');
+    const error=h('p',{class:'ad-hint',role:'alert'});
+    const nonempty=Object.values(c).some(n=>n>0);
+    const validate=()=>{run.disabled=busy||!nonempty||!check.checked||typed.value!==phrase||reason.value.trim().length<3};
+    check.onchange=validate;typed.oninput=validate;reason.oninput=validate;
+    run.onclick=async()=>{
+      if(run.disabled)return;busy=true;validate();cancel.disabled=true;reason.disabled=typed.disabled=check.disabled=true;error.textContent='Enregistrement sécurisé…';
+      try{
+       const result=await call('/rest/v1/rpc/effectif_reset_execute','POST',{p_scope:scope,p_fingerprint:preview.fingerprint,p_confirmation:phrase,p_reason:reason.value.trim(),p_operation_id:operationId});
+       panel.replaceChildren(h('h3',{},'Réinitialisation terminée'),h('p',{},'Les données sélectionnées ont été effacées. Référence de sauvegarde : '+result.backup_id),h('p',{class:'ad-hint',style:'overflow-wrap:anywhere'},'Sauvegarde jusqu’au '+new Date(result.expires_at).toLocaleString('fr-FR')),h('button',{type:'button',class:'ad-btn primary',onclick:()=>location.reload()},'Actualiser Superchurch'));
+       status.textContent='Opération confirmée par le serveur.';
+      }catch(e){error.textContent='Non confirmée : '+e.message+' Si le réseau a coupé, réessaie sans modifier le motif ; si les données ont changé, annule et relance le récapitulatif.';reason.disabled=typed.disabled=check.disabled=false;cancel.disabled=false;}
+      finally{busy=false;validate();}
+    };
+    panel.replaceChildren(h('h3',{},full?'Tout le module Effectif':'Appels et bilans uniquement'),h('p',{},full?'Le registre, les allergies et les historiques individuels seront également effacés.':'Les fiches des enfants, les allergies, les dates de première visite et les historiques individuels sont conservés.'),h('ul',{},counts.map(([label,n])=>h('li',{},label+' : '+n))),h('label',{class:'ad-field'},'Motif',reason),h('label',{class:'ad-field',style:'display:flex;align-items:center;gap:8px;min-height:44px'},check,'J’ai compris les conséquences de cette opération.'),h('label',{class:'ad-field'},'Pour confirmer, écrire : '+phrase,typed),run,cancel,error);
+    if(!nonempty)error.textContent='Aucune donnée à effacer.';validate();
+   }catch(e){if(request===seq)panel.replaceChildren(h('p',{role:'alert'},'Réinitialisation indisponible : '+e.message))}
+  }
+  card.append(h('button',{type:'button',class:'ad-btn',onclick:()=>pick('attendance')},'Effacer uniquement les appels et bilans'),h('button',{type:'button',class:'ad-btn',style:'color:#922b36;border:2px solid #c86a73',onclick:()=>pick('all')},'Tout effacer, registre compris'));
+  r.append(card,panel,status);
+ }
+
 
  // ---------- Membres ----------
  function renderMembers(r){
