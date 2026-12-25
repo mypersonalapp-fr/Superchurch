@@ -36,7 +36,7 @@ export function renderContactReport(r,{API,KEY,getToken}){
  }).catch(()=>r.replaceChildren(h('p',{class:'ad-empty'},'Rapport indisponible ou accès non autorisé.')));
 }
 
-export function initAdmin({API,KEY,getToken}){
+export function initAdmin({API,KEY,getToken,openEffectif,closeEffectif}){
  let dir=[],view='home',param=null,filters={q:'',group:'all',status:'all',shown:12},openGroup=null,flash='',previous=[];
  async function call(path,method='GET',body){
   const r=await fetch(API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()},...(body?{body:JSON.stringify(body)}:{})});
@@ -46,14 +46,14 @@ export function initAdmin({API,KEY,getToken}){
  }
  async function load(){dir=await call('/rest/v1/rpc/admin_member_list','POST',{})}
  const root=()=>$('adView');
- const titles={home:'Administration',members:'Membres',fiche:'Fiche membre',add:'Ajouter un membre',annuaire:'Annuaire',leaders:'Responsables',stats:'Statistiques',reports:'Rapports',supplies:'Matériel',effectifReset:'Réinitialiser les effectifs'};
+ const titles={home:'Administration',members:'Membres',fiche:'Fiche membre',add:'Ajouter un membre',annuaire:'Annuaire',leaders:'Responsables',stats:'Statistiques',reports:'Rapports',supplies:'Matériel',effectifReset:'Réinitialiser les effectifs',effectif:'Effectif'};
  function go(v,p=null,msg='',record=true){if(record&&(v!==view||p!==param))previous.push({view,param});view=v;param=p;flash=msg;render();window.scrollTo(0,0)}
  function render(){
   $('adTitle').textContent=titles[view]||'Administration';
   $('adBack').hidden=view==='home';
   $('adStatus').textContent=flash;$('adStatus').hidden=!flash;
-  const r=root();r.replaceChildren();
-  ({home:renderHome,members:renderMembers,fiche:renderFiche,add:renderAdd,annuaire:renderAnnuaire,leaders:renderLeaders,stats:renderStats,reports:r=>renderContactReport(r,{API,KEY,getToken}),supplies:renderSupplies,effectifReset:renderEffectifReset}[view]||renderHome)(r);
+  const r=root();closeEffectif?.();r.replaceChildren();
+  ({home:renderHome,members:renderMembers,fiche:renderFiche,add:renderAdd,annuaire:renderAnnuaire,leaders:renderLeaders,stats:renderStats,reports:r=>renderContactReport(r,{API,KEY,getToken}),supplies:renderSupplies,effectifReset:renderEffectifReset,effectif:r=>openEffectif?.(r)}[view]||renderHome)(r);
  }
  $('adBack').onclick=()=>{const prior=previous.pop();go(prior?.view||'home',prior?.param??null,'',false)};
 
@@ -68,6 +68,7 @@ export function initAdmin({API,KEY,getToken}){
   grid.append(h('a',{class:'ad-tile t6',href:'planning-atelier.html'},h('span',{class:'ad-ico'},ico('📅')),h('strong',{},'Planning Studio'),h('small',{},'Importer · Créer · Publier'),h('span',{class:'ad-chev'},'›')));
   grid.append(h('button',{type:'button',class:'ad-tile t2',onclick:()=>go('supplies')},h('span',{class:'ad-ico'},ico('🛍️')),h('strong',{},'Matériel'),h('small',{},'Demandes, achats, dépenses'),h('span',{class:'ad-chev'},'›')));
   if(window.SC_ENV?.IS_TEST)grid.append(configureTestWorkspaceLink(h('a',{class:'ad-tile t1',id:'adminTestWorkspaceLink'},h('span',{class:'ad-ico','aria-hidden':'true'},ico('🧪')),h('strong',{},'Espace test'),h('small',{},'Import et diffusion'),h('span',{class:'ad-chev'},'›'))));
+  if(openEffectif)grid.append(h('button',{type:'button',class:'ad-tile t3',onclick:()=>go('effectif')},h('span',{class:'ad-ico'},h('img',{src:'assets/icones/effectif.webp',alt:'',width:'30',height:'30'})),h('strong',{},'Effectif'),h('small',{},'Saisie · Registre des enfants'),h('span',{class:'ad-chev'},'›')));
   grid.append(h('button',{type:'button',class:'ad-tile t6',onclick:()=>go('effectifReset')},h('span',{class:'ad-ico'},ico('📊')),h('strong',{},'Réinitialisation Effectif'),h('small',{},'Appels et bilans · Registre complet'),h('span',{class:'ad-chev'},'›')));
   r.append(grid);
  }
@@ -303,10 +304,10 @@ export function initAdmin({API,KEY,getToken}){
 
  async function open(){
   document.querySelector('.member-space').classList.add('admin-view');
-  $('adStatus').hidden=false;$('adStatus').textContent='Chargement…';root().replaceChildren();
+  $('adStatus').hidden=false;$('adStatus').textContent='Chargement…';closeEffectif?.();root().replaceChildren();
   try{await load();flash='';previous=[];go('home',null,'',false)}catch(err){$('adStatus').textContent='Accès indisponible ou non autorisé.'}
  }
- function close(){document.querySelector('.member-space').classList.remove('admin-view');dir=[];root().replaceChildren();view='home';param=null;previous=[]}
+ function close(){closeEffectif?.();document.querySelector('.member-space').classList.remove('admin-view');dir=[];root().replaceChildren();view='home';param=null;previous=[]}
  return {open,close};
 }
 
