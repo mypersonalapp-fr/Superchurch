@@ -64,7 +64,7 @@ button.mono-avatar{width:48px;height:48px;font-size:18px;padding:0;border:3px so
 /* v3 : accueil compact (maquette validée) */
 .app-head{position:relative}
 .app-head .mono-bell{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;align-items:center;justify-content:center;color:#63379a}
-.member-space:has(#memberArea:not([hidden])) .app-head .mono-bell{display:flex}
+.member-space:has(#modeChooser:not([hidden])) .app-head .mono-bell,.member-space:has(#home:not([hidden]) #memberArea:not([hidden])) .app-head .mono-bell{display:flex}
 .mono-bell .dot-new{top:-2px;right:-2px}
 .mono-hero{margin:4px 0;padding:10px 12px}
 .mono-hero h1{margin:0}
