@@ -340,3 +340,5 @@ html.in-view p.private{display:none!important}
 .cnt-alf,.cnt-alchips {max-width:100%;flex-wrap:wrap}
 .cnt-btns button,.cnt-new {min-height:44px}
 @media(max-width:360px){.cnt-cols{grid-template-columns:minmax(0,1fr)}}
+.cnt-wrap button.cnt-primary{background:linear-gradient(180deg,#8C48B8,#6B298E);color:white;border-color:#703596;box-shadow:0 3px 0 #51206C}
+.cnt-wrap button[aria-pressed=true]:disabled{opacity:1;color:#3a1c5e;background:#eadcf9}
