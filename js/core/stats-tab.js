@@ -1,5 +1,6 @@
 import {PRINT_CSS,printHead,pieSvg,histSvg} from './print-style.js';
 import {makeXlsx} from './xlsx-lite.js';
+import {REPORTS,reportHtml,reportXlsx} from './reports.js';
 // Onglet « Statistiques » (admin et direction du département) : enfants, monos/aides, fiches de présence imprimables, alertes.
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e[k]=v;else if(k==='checked'){e.checked=!!v}else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -119,11 +120,14 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  }
  function openHtml(html){const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pour imprimer / enregistrer en PDF.');return}w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch{}},500)}
  const withGrp=fn=>{const t0=team;team=grp;try{return fn()}finally{team=t0}};
+  // Rapports : une ligne par date et par équipe, à partir des effectifs reçus.
+ const reportRows=ds=>ds.flatMap(d=>reportTeams().filter(t=>inTeam(t.k)).flatMap(t=>{const rs=childR().filter(x=>x.service_date===d&&x.team_key===t.k);if(!rs.length)return[];const s=f=>rs.reduce((a,x)=>a+f(x),0);return[{date:d,team:t.k,F:s(x=>x.girls),G:s(x=>x.boys),N:s(x=>presentKids(x).filter(k=>k.new).length),T:s(x=>x.present_count)}]}));
  const periodLabel=()=>sun==='M'||!sun?new Date(month+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):dfull(sun);
  const grpName=()=>grp==='all'?'Tous les groupes':TN[grp].n;
- function doPdf(){if(!canExport)return;withGrp(()=>{const ds=sunDates();if(doc===0)openHtml(sheetHtml(ds,'Présences · '+periodLabel()+' · '+grpName()).replace('</body>','<script>setTimeout(function(){},0)</script></body>'));else openHtml(namesHtml(ds,periodLabel()+' · '+grpName()))})}
+ function doPdf(){if(!canExport)return;withGrp(()=>{const ds=sunDates();if(typeof doc==='string'){openHtml(reportHtml(doc,reportRows(ds),reportTeams(),periodLabel()+' · '+grpName()));return}if(doc===0)openHtml(sheetHtml(ds,'Présences · '+periodLabel()+' · '+grpName()).replace('</body>','<script>setTimeout(function(){},0)</script></body>'));else openHtml(namesHtml(ds,periodLabel()+' · '+grpName()))})}
  function saveBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
  function doCsv(){if(!canExport)return;withGrp(()=>{const ds=sunDates();const tag=(sun==='M'||!sun?month:sun)+(grp==='all'?'':'-'+grp);let sheets;
+  if(typeof doc==='string'){saveBlob(REPORTS.find(r=>r.k===doc).f+'-'+tag+'.xlsx',reportXlsx(doc,reportRows(ds),reportTeams()));return}
   if(doc===0){
    const rec=[['Date','Équipe','Enfants','Filles','Garçons','Monos présents','Monos absents','Aides présentes','Aides absentes'],...ds.flatMap(d=>fiche(d).filter(f=>inTeam(f.t.k)).map(f=>[dfr(d),f.t.n,f.n,f.F.length,f.G.length,f.ppl.mono.p.length,f.ppl.mono.a.length,f.ppl.aide.p.length,f.ppl.aide.a.length]))];
    sheets=[{name:'Récap',rows:rec,widths:[13,18,10,9,10,15,14,15,14],filter:true},{name:'Détail',rows:rowsCsv(ds),widths:[13,18,13,18,10,11],filter:true}];
@@ -214,6 +218,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  function vEx(c){
   if(!canExport){c.append(title('Exports'),h('p',{class:'ad-hint'},'Export réservé aux personnes habilitées.'));return}
   c.append(title('Exports'),card(h('h4',{},'Quel document ?'),h('div',{class:'st-chips'},chip('Fiche de présence',doc===0,()=>{doc=0;paint()}),chip('Prénoms des enfants',doc===1,()=>{doc=1;paint()}))),
+   card(h('h4',{},'Ou quel rapport ?'),h('div',{class:'st-chips'},REPORTS.map(r=>chip(r.n,doc===r.k,()=>{doc=r.k;paint()})))),
    card(h('h4',{},'Quand ?'),sunChips()),card(h('h4',{},'Quel groupe ?'),grpChips()),
    h('div',{class:'st-actions'},h('button',{type:'button',class:'ad-btn',onclick:doPdf},'🖨 PDF'),h('button',{type:'button',class:'ad-btn',onclick:doCsv},'📥 Excel')),
    h('p',{class:'ad-hint'},'PDF : « Enregistrer en PDF » à l’impression. Excel : fichier .xlsx.'));
