@@ -3,7 +3,7 @@ import {readSession,saveSession,clearSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js?v=archives-2';
 import {renderPersonal} from './test-planning-ui.js?v=publication-2';
 import {loadMemberPlanning} from './member-planning.js?v=exceptional-dates-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-eff-admin-entry-1';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-ops-reports-1';
 import {show as showMemberView} from './mono-nav.js?v=space-notifs-1';
 import {handleSpaceBack} from './space-back.js';
 import {initPosts} from './mono-posts.js';
@@ -11,8 +11,8 @@ import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js';
 import {initPush} from './mono-push.js';
 import {initCounter} from './mono-counter.js?v=sc-eff-managers-1';
-import {renderStatsTab} from './stats-tab.js?v=sc-eff-admin-stats-2';
-import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js';
+import {renderStatsTab} from './stats-tab.js?v=sc-ops-reports-1';
+import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-ops-reports-1';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
 // Planning Studio dans un écran superposé : on ouvre et on ferme sans recharger la page.
@@ -110,7 +110,7 @@ refreshHomeVerse();
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});if(!E.IS_TEST)initPush({API,KEY,getToken:()=>token,memberId:m.id});else $('pushMsg').textContent='Notifications réelles désactivées en test.';
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
-{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:adminAllowed||m.can_export===true}))}}
+{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true,canCommunicationReport:adminAllowed}))}}
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
  $('statsTile').addEventListener('click',()=>attachSupplyStats($('statsRoot'),sctx));

@@ -1,5 +1,6 @@
 import {PRINT_CSS,printHead,pieSvg,histSvg} from './print-style.js';
-import {makeXlsx} from './xlsx-lite.js';
+import {makeXlsx} from './xlsx-lite.js?v=sc-ops-reports-1';
+import {OPS_KINDS,expenseRows,opsReportHtml,opsReportXlsx} from './operational-reports.js?v=sc-ops-reports-1';
 // Matériel : demande du mono, validation (Andrea puis Afie), achats, dossiers, remboursement, statistiques.
 // Tous les droits et toutes les règles (48 h, dimanche, semaine de délai, clôture) sont décidés par Supabase.
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -44,7 +45,7 @@ export async function renderSupplyStats(root,ctx,opts={}){
   root.replaceChildren(el('p','Statistiques réservées à Andrea, Afie et aux admins.','sp-note'));return false;
  }
  const months=[...new Set(rows.map(r=>r.month))].sort().reverse();
- let cur='all',shown=false;
+ let cur='all',shown=false,reportKind='bord',reportGroup='all';
  function draw(){
   root.replaceChildren();
   const hd=el('button',null,'sp-tile c3 sp-w sp-cat2'+(shown?' sp-op':''));hd.type='button';hd.setAttribute('aria-expanded',shown?'true':'false');
@@ -73,11 +74,18 @@ export async function renderSupplyStats(root,ctx,opts={}){
    const bar=el('div',null,'sp-bar'),i=el('i');i.style.width=Math.round(v/mx*100)+'%';i.style.background=COL[k]||'#e8d8fb';bar.append(i);
    card.append(row,bar);
   });
+  const reportBox=el('section',null,'sp-card');reportBox.append(el('h3','Rapports de dépenses','sp-h3'));
+  const opts=el('div',null,'sp-chips');for(const r of OPS_KINDS){const b=el('button',r.n,'sp-chip'+(reportKind===r.k?' on':''));b.type='button';b.setAttribute('aria-pressed',String(reportKind===r.k));b.onclick=()=>{reportKind=r.k;draw()};opts.append(b)}reportBox.append(opts);
+  const groups=[...new Set(sel.map(r=>r.group||'?'))];if(reportGroup!=='all'&&!groups.includes(reportGroup))reportGroup='all';
+  const label=el('label','Groupe du rapport :','sp-note'),select=el('select',null,'ad-input');select.setAttribute('aria-label','Groupe du rapport');for(const [v,n] of [['all','Tous les groupes'],...groups.map(g=>[g,gname(g)])]){const o=el('option',n);o.value=v;select.append(o)}select.value=reportGroup;select.onchange=()=>{reportGroup=select.value};label.append(select);reportBox.append(label);
+  const scoped=()=>expenseRows(rows.filter(r=>reportGroup==='all'||(r.group||'?')===reportGroup),cur);
+  const reportLabel=()=> (cur==='all'?'Depuis le début':mlabel(cur))+' · '+(reportGroup==='all'?'Tous les groupes':gname(reportGroup));
   const acts=el('div',null,'sp-grid');
-  const b1=el('button','🖨 Rapport PDF','sp-small');b1.type='button';b1.onclick=()=>{const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pour enregistrer en PDF.');return}w.document.write(depensesHtml(rows,cur));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch{}},600)};
-  const b2=el('button','📥 Excel','sp-small');b2.type='button';b2.onclick=()=>depensesXlsx(rows,cur);
-  acts.append(b1,b2);
-  root.append(card,acts,el('p','Aucun détail par personne : seulement le total et les groupes.','sp-note'));
+  const err=el('p',null,'sp-note');
+  const b1=el('button','🖨 PDF','sp-small');b1.type='button';b1.onclick=()=>{let html;try{html=opsReportHtml('expense',reportKind,scoped(),reportLabel())}catch(e){err.textContent=e.message;return}const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pour enregistrer en PDF.');return}w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch{}},600)};
+  const b2=el('button','📥 Excel','sp-small');b2.type='button';b2.onclick=()=>{try{const blob=opsReportXlsx('expense',reportKind,scoped(),reportLabel());const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='depenses-materiel-'+OPS_KINDS.find(r=>r.k===reportKind).f+'-'+(cur==='all'?'depuis-le-debut':cur)+(reportGroup==='all'?'':'-'+reportGroup.replace(/[^\w-]/g,'-'))+'.xlsx';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){err.textContent=e.message}};
+  acts.append(b1,b2);reportBox.append(acts,err);
+  root.append(card,reportBox,el('p','Aucun détail par personne : seulement le total et les groupes.','sp-note'));
   if(!rows.length)root.append(el('p','Aucune dépense pour le moment.','sp-note'));
  }
  draw();return true;
