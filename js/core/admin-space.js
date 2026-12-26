@@ -1,6 +1,6 @@
 import {configureTestWorkspaceLink} from './test-workspace-link.js';
-import {renderStatsTab} from './stats-tab.js?v=sc-ops-reports-1';
-import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-ops-reports-1';
+import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
+import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-programme-1';
 // Espace Administration : rubriques courtes (accueil, membres, fiche, ajout, annuaire, responsables, statistiques).
 // Les droits sont contrôlés par Supabase ; cette page ne fait qu'afficher et appeler les fonctions serveur.
 const GROUPS=[['BBZ','BabyKidz','#ffe59c'],['SK1','SuperKids 1','#cce5ff'],['SK2/CK','SuperKids 2 / Champions','#d9efbf'],['TTF/TTG','TopTeens','#f8cfe4'],['Superchurch','Direction','#e8d8fb']];

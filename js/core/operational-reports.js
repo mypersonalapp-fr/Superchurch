@@ -70,9 +70,13 @@ export function opsReportXlsx(type,kind,rows,label){const S=summarizeOps(type,ro
 const teachingDate=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 export function teachingRows(entries,month){return entries.filter(e=>typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&e.date.startsWith(month+'-')).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>({date:e.date,message:String(e.message||''),activity:String(e.activity||'')}))}
 export async function monthlyTeaching({API,KEY,getToken},month){
- const headers={apikey:KEY,Authorization:'Bearer '+getToken()};
- if(API!=='https://vetbicbysoguqasxuoff.supabase.co')throw Error('Le programme Messages & Activités est actuellement disponible dans l’espace test uniquement.');
- const [p,v]=await Promise.all([fetch(API+'/rest/v1/rpc/sc_test_api',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action:'state',data:{month}})}),fetch(API+'/rest/v1/monthly_verses?select=text&month_start=eq.'+month+'-01',{headers})]);
+ const headers={apikey:KEY,Authorization:'Bearer '+getToken(),'Content-Type':'application/json'};
+ const res=await fetch(API+'/rest/v1/rpc/planning_programme',{method:'POST',headers,body:JSON.stringify({p_month:month+'-01'})});
+ if(!res.ok)throw Error('Programme pédagogique indisponible.');
+ const published=await res.json();if(!Array.isArray(published.days))throw Error('Réponse pédagogique invalide');
+ if(published.has_planning||API!=='https://vetbicbysoguqasxuoff.supabase.co')return{days:teachingRows(published.days,month),verse:published.verse||''};
+ // The legacy simulation programme is available only on the same TEST database.
+ const [p,v]=await Promise.all([fetch(API+'/rest/v1/rpc/sc_test_api',{method:'POST',headers,body:JSON.stringify({action:'state',data:{month}})}),fetch(API+'/rest/v1/monthly_verses?select=text&month_start=eq.'+month+'-01',{headers})]);
  if(!p.ok||!v.ok)throw Error('Programme pédagogique ou verset indisponible.');
  const state=await p.json(),verses=await v.json();
  if(!Array.isArray(state.days)||!Array.isArray(verses))throw Error('Réponse pédagogique invalide');
