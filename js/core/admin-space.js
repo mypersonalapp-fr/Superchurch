@@ -1,6 +1,6 @@
-import {renderStatsTab} from './stats-tab.js?v=sc-rapports-1';
+import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
 import {PRINT_CSS,printHead} from './print-style.js';
-import {mountSupplies,attachSupplyStats} from './supplies.js';
+import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-programme-1';
 import {askSheet} from './sheet.js';
 // Espace Administration : rubriques courtes (accueil, membres, fiche, ajout, annuaire, responsables, statistiques).
 // Les droits sont contrôlés par Supabase ; cette page ne fait qu'afficher et appeler les fonctions serveur.
@@ -321,7 +321,7 @@ export function initAdmin({API,KEY,getToken,openEffectif,closeEffectif}){
   bars.append(h('p',{class:'ad-hint'},'Barre foncée : comptes actifs sur le total du groupe.'));
   r.append(bars);
  }
- function renderStats(r){const rep=h('section',{class:'ad-card'});r.append(rep);renderStatsTab(rep,{API,KEY,getToken,comptes:renderComptes,canExport:true});attachSupplyStats(rep,{API,KEY,getToken})}
+ function renderStats(r){const rep=h('section',{class:'ad-card'});r.append(rep);renderStatsTab(rep,{API,KEY,getToken,comptes:renderComptes,canExport:true,canMonitorReport:true,canCommunicationReport:true});attachSupplyStats(rep,{API,KEY,getToken})}
  function renderSupplies(r){const box=h('div',{class:'sp-box'});r.append(box);mountSupplies(box,{API,KEY,getToken})}
 
 

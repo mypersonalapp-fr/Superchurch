@@ -1,20 +1,31 @@
-// Confirmation dans la page (le confirm() du navigateur est bloqué dans la fenêtre intégrée de l'appli)
-function scAsk(msg){return new Promise(res=>{
- const o=document.createElement('div');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
- o.style.cssText='position:fixed;inset:0;z-index:99999;background:#2a124a55;display:flex;align-items:flex-end;justify-content:center;padding:16px 14px max(18px,env(safe-area-inset-bottom));animation:fa-in .18s ease both';
- const b=document.createElement('div');b.style.cssText='width:100%;max-width:460px;background:linear-gradient(180deg,#fff,#efe6fb);border:2px solid #fff;border-radius:26px;box-shadow:0 6px 0 #d4c3ee,0 12px 30px #4a2a7a33;padding:22px 18px 18px;text-align:center;font:800 17px/1.4 Nunito,Arial,sans-serif;color:#3b1f6e';
- const t=document.createElement('p');t.style.cssText='margin:0 0 18px';t.textContent=msg;
- const r=document.createElement('div');r.style.cssText='display:flex;gap:12px';
- const mk=(txt,bg,sh,col)=>{const x=document.createElement('button');x.type='button';x.textContent=txt;x.style.cssText='flex:1;border:2px solid #fff;border-radius:18px;padding:14px 8px;font:800 16px Nunito,Arial,sans-serif;color:'+col+';background:'+bg+';box-shadow:0 4px 0 '+sh+';cursor:pointer;margin:0;min-height:0';return x};
- const no=mk('Annuler','linear-gradient(180deg,#fff,#f1e8fb)','#d4c3ee','#6a54a0'),ok=mk('Oui','linear-gradient(180deg,#5aa7f2,#2f7fe0)','#1f5fb0','#fff');
- const end=v=>{o.remove();res(v)};no.onclick=()=>end(false);ok.onclick=()=>end(true);o.onclick=e=>{if(e.target===o)end(false)};
- r.append(no,ok);b.append(t,r);o.append(b);document.body.append(o);ok.focus()})}
 /* Atelier : import local, brouillons privés sur serveur, publication verrouillée. */
 (()=>{'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels=['BABIES','SK1','SK2','CHAMPIONS','TOPTEENS','TOPTEENS GARÇONS'],groups=['BBZ','SK1','SK2/CK','SK2/CK','TTF/TTG','TTF/TTG'],icons=['🧸','🚀','⭐','🏆','🎯','🎯'],colors=['#ffe59c','#cce5ff','#d9efbf','#d9efbf','#f8cfe4','#cce5ff'];
 const groupTitle=(r,p,title)=>r===4&&!p?'Topteens filles':r===5?'Topteens garçons':title;
 const demo=[['Esther','Lina','Noé'],['Julie','Sarah','Eva'],['Paul','Anna','Luc'],['Rose','Élie','Simon']].flatMap((a,i)=>a.map((name,j)=>({id:'demo-'+i+'-'+j,name,group:['BBZ','SK1','SK2/CK','TTF/TTG'][i],role:['Responsable','Moniteur','Aide'][j]})));
-let serverDirectory=[],accessToken=null,absences=[]; let people=demo,teams={},raw={},merges={},extra=[],imported=false,month=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,7),day='',monthly=false,period=0,real=false,teachPick=null,cntPick=null,active=null,notifs=[],pending=null,candidateFile=null,archiveFile=null,currentDraftId=null,savedClean=false,userId=null;
+let serverDirectory=[],accessToken=null,absences=[]; let people=demo,teams={},raw={},merges={},extra=[],imported=false,month=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,7),day='',monthly=false,period=0,real=false,teachPick=null,cntPick=null,active=null,notifs=[],pending=null,candidateFile=null,archiveFile=null,currentDraftId=null,savedClean=false,userId=null,programmeDays=[];
+// Programme pédagogique conservé avec le brouillon de planning.
+const programmeFromWorkbook=(rows,m)=>{const by=new Map();for(const r of rows||[]){if(!['message','activity'].includes(r.kind)||typeof r.date!=='string'||!r.date.startsWith(m+'-'))continue;const text=String(r.text||'').trim();if(!text)continue;if(!by.has(r.date))by.set(r.date,{date:r.date,message:'',activity:''});const d=by.get(r.date),key=r.kind;if(!d[key].split('\n').includes(text))d[key]+=(d[key]?'\n':'')+text;}return [...by.values()].sort((a,b)=>a.date.localeCompare(b.date))};
+const programmePanel=document.createElement('details');programmePanel.className='panel verseBox';programmePanel.id='programmeBox';
+const programmeSummary=document.createElement('summary'),programmeBody=document.createElement('div');programmePanel.append(programmeSummary,programmeBody);$('verseBox').after(programmePanel);
+const programmeCount=()=>programmeDays.filter(d=>d.message.trim()||d.activity.trim()).length;
+function updateProgrammeSummary(){programmeSummary.textContent='🎨 Messages & Activités du mois · '+programmeCount()+' date(s) renseignée(s)'}
+function renderProgramme(){
+ updateProgrammeSummary();if(!programmePanel.open)return;
+ programmeBody.replaceChildren();const info=document.createElement('p');info.textContent='Les messages à enseigner et activités sont conservés avec le planning. Ils figurent dans le rapport mensuel après publication.';programmeBody.append(info);
+ for(const d of [...new Set([...dates(),...programmeDays.map(x=>x.date)])].filter(x=>x.startsWith(month+'-')).sort()){
+  const entry=programmeDays.find(x=>x.date===d)||{date:d,message:'',activity:''};
+  const card=document.createElement('div');card.style.cssText='background:#fffaf0;border:1px solid #fff;border-radius:16px;padding:10px;margin:10px 0';
+  const date=document.createElement('strong');date.textContent=new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});card.append(date);
+  const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px';
+  for(const [k,label] of [['message','☀ Message du matin'],['activity','Activité de l’après-midi']]){const wrap=document.createElement('label');wrap.textContent=label;wrap.style.cssText='min-width:0;font-size:13px;font-weight:700';const input=document.createElement('textarea');input.rows=3;input.maxLength=4000;input.value=entry[k];input.style.cssText='display:block;width:100%;min-width:0;font-size:16px;margin-top:5px;box-sizing:border-box';input.setAttribute('aria-label',label+' '+d);input.oninput=()=>{let x=programmeDays.find(q=>q.date===d);if(!x){x={date:d,message:'',activity:''};programmeDays.push(x)}x[k]=input.value;dirty();updateProgrammeSummary()};wrap.append(input);fields.append(wrap)}card.append(fields);programmeBody.append(card);
+ }
+ const save=document.createElement('button');save.type='button';save.textContent='Enregistrer le programme avec le brouillon';save.style.cssText='width:100%;min-height:44px;background:#8136a2;color:#fff;border-radius:16px;margin-top:8px';
+ const status=document.createElement('p');status.setAttribute('role','status');
+ save.onclick=async()=>{if(save.disabled)return;save.disabled=true;try{await saveReal();status.textContent='Programme conservé dans le brouillon. Publie le planning pour le rendre accessible au rapport mensuel.'}catch(e){status.textContent=e.message||'Enregistrement impossible.'}finally{save.disabled=false}};
+ programmeBody.append(save,status);
+}
+programmePanel.addEventListener('toggle',()=>{if(programmePanel.open)renderProgramme()});
 const displayName=m=>{const n=normalized(m.name+' '+(m.last||''));return ({'abigail mubama':'Abi','audrey gourtaud':'Drey','audrey brunoir':'Audrey B.','inedride guindoud':'Iné','keilyne ait-mouffok':'Kayline','theophile billard':'Théo'})[n]||m.name};
 const person=id=>people.find(p=>p.id===id),key=(d,p,r)=>d+'|'+p+'|'+r,fmt=d=>d.slice(8)+'/'+d.slice(5,7),team=k=>teams[k]||[];
 function dates(){let [y,m]=month.split('-').map(Number),a=[];for(let i=1;i<=new Date(y,m,0).getDate();i++)if(new Date(y,m-1,i).getDay()===0)a.push(month+'-'+String(i).padStart(2,'0'));return [...new Set([...a,...extra])].sort()}
@@ -31,27 +42,13 @@ function clashWith(id,d,p,skip){if(exempt(id))return null;return placedOf(id).fi
 function ruleConflicts(){const out=[],ids=new Set(Object.values(teams).flat().map(x=>x.id));for(const id of ids){if(exempt(id))continue;const a=placedOf(id).sort((x,y)=>x.d.localeCompare(y.d)||x.p-y.p);for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(near(a[i],a[j]))out.push({id,a:a[i],b:a[j]})}return out}
 const when=o=>fmt(o.d)+(o.p?' après-midi':' matin');
 function missionIcon(type){const paths={teacher:'<path d="M12 7v14M3 4c4-1 7 0 9 3 2-3 5-4 9-3v14c-4-1-7 0-9 3-2-3-5-4-9-3z"/>',normal:'<circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M16 4a3 3 0 0 1 0 6M22 21v-3a6 6 0 0 0-4-5"/>',training:'<path d="M12 21v-9M12 15C4 15 3 8 3 8c6-1 9 2 9 7M12 11c0-6 4-8 9-8 0 5-3 8-9 8M7 21h10"/>',aide:'<path d="m3 13 5 5 9-5c3-2 5 1 2 3l-9 5-7-5M8 13l4-3c3-2 5 1 2 3l-3 2M12 4c-3-4-7 1 0 6 7-5 3-10 0-6z"/>'};return '<svg class="mission-svg '+type+'" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[type]+'</svg>'}
-function autoCounters(){
- /* Effectif désigné automatiquement : l'accompagnateur (nom noir) en priorité, sinon le mono qui enseigne ; on tourne dans le mois et dans la journée. */
- const used={},dayUsed={};
- const keys=Object.keys(teams).filter(k=>teams[k].length).sort((a,b)=>{const [da,pa,ra]=a.split('|'),[db,pb,rb]=b.split('|');return da<db?-1:da>db?1:(+pa-+pb)||(+ra-+rb)});
- for(const k of keys){
-  const a=teams[k];a.forEach(x=>{x.counter=false});
-  const ok=x=>{const m=person(x.id);return m&&!m.missing&&!x.training&&['Moniteur','Responsable'].includes(m.role)};
-  let pool=a.filter(x=>ok(x)&&!x.teacher);if(!pool.length)pool=a.filter(x=>ok(x)&&x.teacher);
-  if(!pool.length)continue;
-  const d=k.split('|')[0];
-  pool.sort((x,y)=>((dayUsed[d+x.id]?1:0)-(dayUsed[d+y.id]?1:0))||((used[x.id]||0)-(used[y.id]||0)));
-  const c=pool[0];c.counter=true;used[c.id]=(used[c.id]||0)+1;dayUsed[d+c.id]=1;
- }
-}
 function missionIcons(m,x){return missionIcon(m.role==='Aide'?'aide':x.training||m.role==='Formation'?'training':x.teacher?'teacher':'normal')+(x.counter?' <span title="Effectif">🔢</span>':'')}
 function chipHtml(x,k,d,flag,pickMode){const m=person(x.id);if(!m)return '';const name=displayName(m),ab=absentOn(x.id,d),can=(pickMode==='c'?['Moniteur','Responsable'].includes(m.role):!['Aide','Formation'].includes(m.role))&&!ab;
  const cls='chip2 '+(x.teacher?'teacher ':'')+(x.counter?'counter ':'')+(m.role==='Aide'?'aide ':'')+(x.training?'training ':'')+(ab?(ab.status==='unjustified'?'abs-r ':'abs-y '):'')+(pickMode&&can?'pick ':'')+(flag?'bad':'');
  const inner=(ab?'🔒 ':'')+esc(name)+' <span class="mission-icons">'+missionIcons(m,x)+'</span>'+(m.missing?' <small title="Fiche manquante" style="color:#a66b16">⚠</small>':'')+(x.teacher?' <small>enseigne</small>':'')+(x.counter?' <small>effectif</small>':'');
  return pickMode&&can?'<button class="'+cls+'" data-'+(pickMode==='c'?'cnt':'teach')+'="'+k+'" data-id="'+esc(x.id)+'" aria-label="'+esc(name)+(pickMode==='c'?' fait l’effectif':' enseigne')+'">'+inner+'</button>':'<span class="'+cls+'">'+inner+'</span>'}
-function render(){const ds=dates();if(!ds.includes(day))day=ds[0];const p=period,cols=monthly?ds:[day],bad=conflicts(),abs=absentConflicts(),rules=ruleConflicts(),ruleKeys=new Set(rules.flatMap(r=>[r.id+'|'+r.a.k,r.id+'|'+r.b.k]));
- $('dayChips').hidden=monthly||$('tables').hidden;$('dayChips').innerHTML=ds.map(d=>'<button class="dchip'+(d===day?' on':'')+'" data-day="'+d+'" aria-label="'+(new Date(d+'T12:00:00').getDay()===0?'Dimanche ':'Service exceptionnel ')+fmt(d)+'"><small>'+new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short'})+'</small><b>'+d.slice(8)+'</b><progress max="100" value="'+Math.round(labels.filter((_,r)=>span(d,p,r)&&team(key(d,p,r)).some(x=>x.counter)).length/Math.max(1,labels.filter((_,r)=>span(d,p,r)&&team(key(d,p,r)).length).length)*100)+'"></progress><small>'+Math.round(labels.filter((_,r)=>span(d,p,r)&&team(key(d,p,r)).some(x=>x.counter)).length/Math.max(1,labels.filter((_,r)=>span(d,p,r)&&team(key(d,p,r)).length).length)*100)+'%</small></button>').join('');
+function render(){renderProgramme();const ds=dates();if(!ds.includes(day))day=ds[0];const p=period,cols=monthly?ds:[day],bad=conflicts(),abs=absentConflicts(),rules=ruleConflicts(),ruleKeys=new Set(rules.flatMap(r=>[r.id+'|'+r.a.k,r.id+'|'+r.b.k]));
+ $('dayChips').hidden=monthly||$('tables').hidden;$('dayChips').innerHTML=ds.map(d=>'<button class="dchip'+(d===day?' on':'')+'" data-day="'+d+'" aria-label="'+(new Date(d+'T12:00:00').getDay()===0?'Dimanche ':'Service exceptionnel ')+fmt(d)+'"><small>'+new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short'})+'</small><b>'+d.slice(8)+'</b><progress max="100" value="'+Math.round(labels.filter((_,r)=>span(d,p,r)&&team(key(d,p,r)).some(x=>x.counter)).length/Math.max(1,labels.filter((_,r)=>span(d,p,r)).length)*100)+'"></progress><small>'+Math.round(labels.filter((_,r)=>span(d,p,r)&&team(key(d,p,r)).some(x=>x.counter)).length/Math.max(1,labels.filter((_,r)=>span(d,p,r)).length)*100)+'%</small></button>').join('');
  $('periodTabs').innerHTML=[0,1].map(i=>'<button class="ptab'+(i===p?' on':'')+'" data-period="'+i+'">'+(i?'⛅ Après-midi':'☀️ Matin')+'</button>').join('');
  const cell=(d,r)=>{const s=span(d,p,r);if(!s)return null;const k=key(d,p,r),a=team(k),title=groupTitle(r,p,labels.slice(r,r+s).join(' / '));
   return {s,k,title,html:(teachPick===k?'<div class="hint">Touche le prénom de celui qui enseigne</div>':'')+(cntPick===k?'<div class="hint">Touche le prénom de celui qui fait l’effectif</div>':'')+a.map(x=>chipHtml(x,k,d,bad.some(b=>b.d===d&&b.id===x.id)||ruleKeys.has(x.id+'|'+k),teachPick===k?'t':cntPick===k?'c':'')).join('')+(raw[k]?'<div class="raw">Excel : '+esc(raw[k].text)+'</div><label><input type="checkbox" data-reviewed="'+k+'" '+(raw[k].reviewed?'checked':'')+'> Import vérifié</label>':'')+(!p&&a.some(x=>{const m=person(x.id);return m&&!['Aide','Formation'].includes(m.role)&&!absentOn(x.id,d)})?'<button class="teachbtn'+(teachPick===k?' on':'')+'" data-pick="'+k+'" aria-label="Choisir qui enseigne : '+esc(title)+'">'+(teachPick===k?'✕':(monthly?'📖':'📖 Qui enseigne ?'))+'</button>':'')+(a.some(x=>{const m=person(x.id);return m&&['Moniteur','Responsable'].includes(m.role)&&!absentOn(x.id,d)})?'<button class="teachbtn cntbtn'+(cntPick===k?' on':'')+'" data-cpick="'+k+'" aria-label="Choisir qui fait l’effectif : '+esc(title)+'">'+(cntPick===k?'✕':(monthly?'🔢':'🔢 Effectif ?'))+'</button>':'')+'<button class="plus" data-cell="'+k+'" aria-label="Ajouter à '+esc(title)+' '+fmt(d)+'">+</button>'}};
@@ -68,9 +65,9 @@ function render(){const ds=dates();if(!ds.includes(day))day=ds[0];const p=period
  document.querySelectorAll('[data-teach]').forEach(b=>b.onclick=()=>{remember();let a=team(b.dataset.teach),x=a.find(t=>t.id===b.dataset.id),on=!x.teacher;a.forEach(t=>t.teacher=false);x.teacher=on;teachPick=null;dirty();render()});
  document.querySelectorAll('[data-reviewed]').forEach(b=>b.onchange=()=>{raw[b.dataset.reviewed].reviewed=b.checked;dirty();render()});
  const unresolved=Object.values(raw).filter(x=>!x.reviewed).length;
- $('issues').innerHTML=bad.length||abs.length||unresolved?'<div class="alert">'+(bad.length?'Doublons : '+bad.map(b=>esc(person(b.id)?.name)+' · '+fmt(b.d)).join(', ')+'<br>':'')+(abs.length?'Absences déclarées (à remplacer avant publication) : '+abs.map(b=>esc(person(b.id)?.name)+' · '+fmt(b.d)+(b.bad?' (injustifiée)':'')).join(', ')+'<br>':'')+(unresolved?unresolved+' cellule(s) Excel à vérifier manuellement.':'')+'</div>':'';
+ $('issues').innerHTML=bad.length||abs.length||rules.length||unresolved?'<div class="alert">'+(bad.length?'Doublons : '+bad.map(b=>esc(person(b.id)?.name)+' · '+fmt(b.d)).join(', ')+'<br>':'')+(rules.length?'Service trop rapproché (pas matin + après-midi, ni deux dimanches de suite) : '+rules.map(r=>esc(person(r.id)?.name)+' · '+when(r.a)+' et '+when(r.b)).join(', ')+'<br>':'')+(abs.length?'Absences déclarées (à remplacer avant publication) : '+abs.map(b=>esc(person(b.id)?.name)+' · '+fmt(b.d)+(b.bad?' (injustifiée)':'')).join(', ')+'<br>':'')+(unresolved?unresolved+' cellule(s) Excel à vérifier manuellement.':'')+'</div>':'';
  if(unresolved){const b=document.createElement('button');b.type='button';b.className='teachbtn';b.style.cssText='display:block;width:100%;margin:12px 0;padding:14px;background:#6941a5;color:white;border-radius:12px;font-weight:700';b.textContent='Valider tous les imports ('+unresolved+')';b.onclick=()=>{Object.values(raw).forEach(x=>x.reviewed=true);dirty();render()};$('issues').appendChild(b);}
- $('publish').disabled=!!(bad.length||abs.length||unresolved||!Object.values(teams).some(a=>a.length));}
+ $('publish').disabled=!!(bad.length||abs.length||rules.length||unresolved||!Object.values(teams).some(a=>a.length));}
 function open(k){active=k;let [d,p,r]=k.split('|');$('pickTitle').textContent=groupTitle(+r,+p,labels.slice(+r,+r+span(d,+p,+r)).join(' / ')); $('pickDate').textContent=fmt(d)+' · '+(+p?'Après-midi':'Matin');$('all').checked=false;$('search').value='';categories();memberFilter='Tous';pickerBefore=snapshot();categories();document.body.classList.add('studio-picking');$('picker').hidden=false;$('picker').setAttribute('open','');window.scrollTo(0,0)}
 function placedPills(){const el=$('placed');if(!active||!el)return;const [d]=active.split('|');const a=team(active);$('pickCount').textContent=a.length+' choisi(s)';el.innerHTML=a.length?a.map(x=>{const m=person(x.id);return m?'<button type="button" class="chip2 pillx'+(x.teacher?' teacher':'')+(m.role==='Aide'?' aide':'')+'" data-rm="'+esc(x.id)+'" aria-label="Retirer '+esc(m.name)+'">'+(x.teacher?'📖 ':x.counter?'🔢 ':'')+esc(displayName(m))+' ✕</button>':''}).join(''):'<span class="nobody">Personne pour l’instant</span>';el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{teams[active]=team(active).filter(x=>x.id!==b.dataset.rm);dirty();render();categories()})}
 let memberFilter='Tous',undoStack=[],pickerBefore=null;
@@ -79,7 +76,7 @@ function remember(){undoStack.push(snapshot());if(undoStack.length>40)undoStack.
 function categories(){if(!active)return;placedPills();const [d,p,r]=active.split('|'),allowed=new Set(groups.slice(+r,+r+span(d,+p,+r))),q=normalized($('search').value),all=$('all').checked;const status=m=>{if(absentOn(m.id,d))return 'Absent·e';const same=placedOf(m.id).find(o=>o.d===d&&o.k!==active);if(same)return 'Déjà en service · '+(same.p?'Après-midi':'Matin');const clash=clashWith(m.id,d,+p,active);return clash?'Service rapproché · '+when(clash):''};const chosen=team(active);$('done').textContent='✓ Valider l’équipe ('+chosen.length+')';$('pickerFilters').innerHTML='<div class="studio-filters">'+['Tous','Disponibles','Moniteurs','Aides','Formation'].map(f=>'<button type="button" data-filter="'+f+'" aria-pressed="'+(memberFilter===f)+'">'+f+'</button>').join('')+'</div>';$('categories').innerHTML='<div class="studio-picker-grid">'+people.filter(m=>(all||allowed.has(m.group))&&normalized(m.name+' '+(m.last||'')+' '+displayName(m)).includes(q)&&(memberFilter==='Tous'||memberFilter==='Disponibles'&&!status(m)||memberFilter==='Moniteurs'&&['Moniteur','Responsable'].includes(m.role)||memberFilter==='Aides'&&m.role==='Aide'||memberFilter==='Formation'&&m.role==='Formation')).sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(m=>{const selected=chosen.some(x=>x.id===m.id),s=status(m);return '<div class="studio-person-wrap"><button type="button" class="studio-person'+(selected?' selected':'')+'" data-person="'+esc(m.id)+'" aria-pressed="'+selected+'" '+(!selected&&s?'disabled':'')+'><span>'+ (s&&!selected?'🔒':selected?'✓':'♙')+'</span><strong>'+esc([m.name,m.last].filter(Boolean).join(' '))+'</strong><small>'+esc(m.role)+'</small><small>'+placedOf(m.id).length+' service(s)</small><small class="'+(s?'unavailable':'available')+'">'+esc(s||'Disponible*')+'</small></button>'+(selected&&m.role!=='Aide'?'<div class="mission-choice">'+(!+p?'<button type="button" data-mission="teacher" data-mid="'+esc(m.id)+'" aria-label="Enseignement" aria-pressed="'+!!chosen.find(x=>x.id===m.id).teacher+'">'+missionIcon('teacher')+'</button>':'')+['normal','training'].map(t=>'<button type="button" data-mission="'+t+'" data-mid="'+esc(m.id)+'" aria-label="'+(t==='normal'?'Accompagnement':'Formation')+'" aria-pressed="'+(t==='training'?!!chosen.find(x=>x.id===m.id).training:!chosen.find(x=>x.id===m.id).training&&!chosen.find(x=>x.id===m.id).teacher)+'">'+missionIcon(t)+'</button>').join('')+(['Moniteur','Responsable'].includes(m.role)?'<button type="button" data-mission="counter" data-mid="'+esc(m.id)+'" aria-label="Effectif" aria-pressed="'+!!chosen.find(x=>x.id===m.id).counter+'">🔢</button>':'')+'</div>':'')+'</div>'}).join('')+'</div>'; $('categories').querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>{const x=team(active).find(x=>x.id===b.dataset.mid),t=b.dataset.mission;if(!x)return;if(t==='counter'){if(x.training)return;const next=!x.counter;team(active).forEach(y=>y.counter=false);x.counter=next}else{if(t==='teacher'&&+p)return;if(t==='teacher')team(active).forEach(y=>y.teacher=false);x.teacher=t==='teacher';x.training=t==='training';if(x.training)x.counter=false}dirty();render();categories()});$('pickerFilters').querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{memberFilter=b.dataset.filter;categories()});$('categories').querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{const id=b.dataset.person;if(!pickerBefore)pickerBefore=snapshot();teams[active]=chosen.some(x=>x.id===id)?chosen.filter(x=>x.id!==id):[...chosen,{id,teacher:false,counter:false,training:person(id).role==='Formation'}];dirty();render();categories()})}
  $('all').onchange=categories;$('search').oninput=categories;$('done').onclick=()=>{if(pickerBefore&&pickerBefore!==snapshot())undoStack.push(pickerBefore);pickerBefore=null;$('picker').hidden=true;$('picker').removeAttribute('open');document.body.classList.remove('studio-picking');active=null;$('categories').replaceChildren()};$('close').onclick=()=>{if(pickerBefore){const s=JSON.parse(pickerBefore);({teams,raw,merges,extra}=s);render()}pickerBefore=null;$('picker').hidden=true;$('picker').removeAttribute('open');document.body.classList.remove('studio-picking');active=null;$('categories').replaceChildren()};$('picker').onclose=()=>{active=null;$('categories').replaceChildren()};
  const nav=document.createElement('nav');nav.className='studio-nav';nav.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';nav.innerHTML='<button type="button" data-view="compose" aria-pressed="true"><span aria-hidden="true">▣</span>Composer</button><button type="button" data-view="month" aria-pressed="false"><span aria-hidden="true">▦</span>Mensuel</button>'; document.querySelector('.monthsel').before(nav);nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{monthly=b.dataset.view==='month';nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
- $('month').onchange=e=>{if(imported||Object.values(teams).some(a=>a.length)){e.target.value=month;$('feedback').textContent='Terminez le brouillon actuel avant de changer de mois.';return}month=e.target.value;extra=[];setVerse('');loadVerse();render()};
+ $('month').onchange=e=>{if(imported||programmeCount()||Object.values(teams).some(a=>a.length)){e.target.value=month;$('feedback').textContent='Terminez le brouillon actuel avant de changer de mois.';return}month=e.target.value;extra=[];programmeDays=[];setVerse('');loadVerse();render()};
  const verseMonth=()=>month+'-01';
  let verseRevision=0,verseDirty=false,verseLoadSequence=0;
  function verseHint(){const t=$('verseText').value.trim();$('verseHint').textContent=t?(t.length>34?t.slice(0,34)+'…':t):'à saisir'}
@@ -94,10 +91,9 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  const addExtra=()=>{let d=$('extra').value;if(d&&!d.startsWith(month+'-')){$('extra').value='';$('feedback').textContent='Choisis une date du mois affiché.';return}if(d&&!dates().includes(d)){remember();extra.push(d);day=d;dirty();render();$('extra').value=''}else if(d){$('extra').value='';$('feedback').textContent='Cette date est déjà dans le planning.'}};
  $('addDate').onclick=()=>{if($('extra').value){addExtra();return}try{$('extra').showPicker()}catch{$('extra').focus();$('feedback').textContent='Choisis la date, puis elle sera ajoutée.'}};
  $('extra').onchange=addExtra;
- let composerChosen=false;const showComposer=v=>{$('composer').hidden=!v};const syncComposer=()=>{if(!composerChosen)showComposer(Object.values(teams).some(a=>a&&a.length))};window.addEventListener('pageshow',syncComposer);
- $('manual').onclick=()=>{composerChosen=true;$('importPanel').hidden=true;showComposer(true)};$('importButton').onclick=()=>{composerChosen=true;$('importPanel').hidden=false;showComposer(false)};
+ $('manual').hidden=true;$('importButton').hidden=true;$('importPanel').hidden=true;const modeBox=$('manual').closest('.toolbar');if(modeBox&&modeBox.contains($('importButton'))&&modeBox.children.length===2)modeBox.hidden=true;
  $('file').addEventListener('change',()=>{$('preview').textContent=$('file').files[0]?'Fichier sélectionné : '+$('file').files[0].name+' — clique sur Lire le fichier.':'Aucun fichier sélectionné.'});
- $('readFile').onclick=async()=>{let b=$('readFile');b.disabled=true;$('preview').textContent='Lecture locale…';try{candidateFile=$('file').files[0];if(!candidateFile)throw Error('Sélectionne un fichier Excel .xlsx.');if(typeof window.readPlanningWorkbook!=='function')throw Error('Lecteur Excel non chargé. Actualise la page.');let timer;try{pending=await Promise.race([window.readPlanningWorkbook(candidateFile),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Lecture trop longue. Vérifie que le fichier est téléchargé sur ton téléphone puis réessaie.')),20000)})])}finally{clearTimeout(timer)};$('preview').innerHTML='<p>'+pending.people.filter(p=>p.role!=='Formation').length+' membres · '+pending.dates.length+' dates · '+Object.keys(pending.raw).length+' cellules remplies. Les correspondances et couleurs doivent être vérifiées.</p><button id="applyImport">'+((currentDraftId||Object.keys(raw).length||Object.values(teams).some(a=>a.length))?'Remplacer le brouillon par cet import':'Importer le planning')+'</button>';$('applyImport').onclick=()=>{people=pending.people;teams=pending.teams;autoCounters();raw=pending.raw;merges=pending.merges;extra=pending.dates;month=pending.month;imported=true;document.dispatchEvent(new CustomEvent('sc-import-ok',{detail:pending.month}));archiveFile=candidateFile;candidateFile=null;currentDraftId=null;$('month').value=month;$('verse').textContent=pending.verse;setVerse(pending.verse);pending=null;$('preview').textContent='Import chargé. Le fichier est gardé en sauvegarde privée jusqu’à la publication, puis supprimé.';$('importPanel').hidden=true;showComposer(true);dirty();render()}}catch(e){$('preview').textContent='Import impossible : '+e.message}finally{b.disabled=false}};
+ $('readFile').onclick=async()=>{let b=$('readFile');b.disabled=true;$('preview').textContent='Lecture locale…';try{candidateFile=$('file').files[0];if(!candidateFile)throw Error('Sélectionne un fichier Excel .xlsx.');if(typeof window.readPlanningWorkbook!=='function')throw Error('Lecteur Excel non chargé. Actualise la page.');let timer;try{pending=await Promise.race([window.readPlanningWorkbook(candidateFile),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Lecture trop longue. Vérifie que le fichier est téléchargé sur ton téléphone puis réessaie.')),20000)})])}finally{clearTimeout(timer)};$('preview').innerHTML='<p>'+pending.people.filter(p=>p.role!=='Formation').length+' membres · '+pending.dates.length+' dates · '+Object.keys(pending.raw).length+' cellules remplies. Les correspondances et couleurs doivent être vérifiées.</p><button id="applyImport">'+((currentDraftId||Object.keys(raw).length||Object.values(teams).some(a=>a.length))?'Remplacer le brouillon par cet import':'Importer le planning')+'</button>';$('applyImport').onclick=()=>{people=pending.people;teams=pending.teams;raw=pending.raw;merges=pending.merges;extra=pending.dates;month=pending.month;programmeDays=programmeFromWorkbook(pending.programmeRows,month);imported=true;archiveFile=candidateFile;candidateFile=null;currentDraftId=null;$('month').value=month;$('verse').textContent=pending.verse;setVerse(pending.verse);pending=null;$('preview').textContent='Import chargé. Le fichier est gardé en sauvegarde privée jusqu’à la publication, puis supprimé.';$('importPanel').hidden=true;dirty();render()}}catch(e){$('preview').textContent='Import impossible : '+e.message}finally{b.disabled=false}};
  async function connectPlanning(){
  let saved=JSON.parse(sessionStorage.getItem('superchurch.auth.tab.v1'+SC_ENV.NS)||'null');if(!saved?.refresh_token){try{const q=JSON.parse(localStorage.getItem('superchurch.auth.keep.v1'+SC_ENV.NS)||'null');if(q?.refresh_token&&q.exp>Date.now())saved={refresh_token:q.refresh_token}}catch{}}
  if(!saved?.refresh_token)throw Error('Connecte-toi depuis Mon espace.');
@@ -110,7 +106,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  }
  async function api(path,body,method='POST',extra={}){
  const res=await fetch(SC_ENV.API+''+path,{method,headers:{apikey:SC_ENV.KEY,'Content-Type':'application/json',...extra,...(accessToken?{Authorization:'Bearer '+accessToken}:{})},...(method==='GET'?{}:{body:JSON.stringify(body)})});
- if(!res.ok){let why='';try{why=(await res.json()).message||''}catch{}throw Error('Requête refusée ('+res.status+')'+(why?' : '+why:'.'))}
+ if(!res.ok)throw Error('Requête refusée ('+res.status+').');
  const text=await res.text();return text?JSON.parse(text):null;
  }
  async function listDrafts(){
@@ -123,59 +119,48 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  }
  async function openDraft(){
  if(! $('savedDrafts').value) return;
- if(Object.values(teams).some(a=>a.length)&&!await scAsk('Remplacer le planning affiché par ce brouillon ?'))return;
+ if(Object.values(teams).some(a=>a.length)&&!confirm('Remplacer le planning affiché par ce brouillon ?'))return;
  await connectPlanning();
- const rows=await api('/rest/v1/planning_imports?select=id,month_start,assignments&id=eq.'+encodeURIComponent($('savedDrafts').value),null,'GET');
+ const rows=await api('/rest/v1/planning_imports?select=id,month_start,assignments,programme_days&id=eq.'+encodeURIComponent($('savedDrafts').value),null,'GET');
  if(rows.length!==1)throw Error('Brouillon introuvable.');
  const d=rows[0], nextPeople=serverDirectory.map(v=>({id:v.id,name:v.first_name,last:v.last_name,group:v.group_code,role:v.role})), nextTeams={},nextMerges={},nextDates=[];
  for(const a of d.assignments){
  const parts=a.section.split('/'),r=parts[0]==='TOPTEENS FILLES'?4:labels.indexOf(parts[0]),p=a.slot==='afternoon'?1:0;
- if(a.training_name&&!a.member_id){const tid='tr:'+String(a.training_name).toLowerCase();if(!nextPeople.some(m=>m.id===tid))nextPeople.push({id:tid,name:a.training_name,last:'',group:a.group_code,role:'Formation'});a.member_id=tid}
- if(r<0||!nextPeople.some(m=>m.id===a.member_id))throw Error('Une fiche du brouillon est inactive ou introuvable : '+(a.section||'')+' · '+a.service_date);
+ if(r<0||!nextPeople.some(m=>m.id===a.member_id))throw Error('Une fiche du brouillon est inactive ou introuvable.');
  const k=key(a.service_date,p,r);
  if(parts.length>1)nextMerges[k]=parts.length;
  (nextTeams[k]??=[]).push({id:a.member_id,teacher:a.teacher,counter:!!a.counter,training:nextPeople.find(m=>m.id===a.member_id)?.role==='Formation'});nextDates.push(a.service_date);
  }
- people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=d.assignments.some(a=>a.section==='TOPTEENS'&&a.slot==='morning');month=d.month_start.slice(0,7);day='';$('month').value=month;currentDraftId=d.id;archiveFile=null;$('verse').textContent='';$('importPanel').hidden=true;composerChosen=true;showComposer(true);render();savedClean=true;$('state').textContent='Brouillon serveur';$('feedback').textContent='Brouillon chargé. Enregistrer crée une nouvelle version ; aucune publication.';
+ people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=d.assignments.some(a=>a.section==='TOPTEENS'&&a.slot==='morning');month=d.month_start.slice(0,7);programmeDays=Array.isArray(d.programme_days)?d.programme_days:[];day='';$('month').value=month;currentDraftId=d.id;archiveFile=null;$('verse').textContent='';$('importPanel').hidden=true;render();savedClean=true;$('state').textContent='Brouillon serveur';$('feedback').textContent='Brouillon chargé. Enregistrer crée une nouvelle version ; aucune publication.';
  }
- function draftAction(button,fn){button.disabled=true;fn().catch(e=>{$('feedback').textContent=e.message;const mm=document.getElementById('mzMsg');if(mm)mm.textContent=e.message}).finally(()=>{button.disabled=button.id==='openDraft'&&!$('savedDrafts').value})}
+ function draftAction(button,fn){button.disabled=true;fn().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{button.disabled=button.id==='openDraft'&&!$('savedDrafts').value})}
  $('listDrafts').onclick=()=>draftAction($('listDrafts'),listDrafts);
  $('openDraft').onclick=()=>draftAction($('openDraft'),openDraft);
  const deleteDraft=document.createElement('button');
  deleteDraft.id='deleteDraft';deleteDraft.type='button';deleteDraft.textContent='Supprimer le brouillon sélectionné';deleteDraft.disabled=true;
  $('openDraft').after(deleteDraft);
  $('savedDrafts').addEventListener('change',()=>{deleteDraft.disabled=!$('savedDrafts').value});
- deleteDraft.onclick=async()=>{const id=$('savedDrafts').value;if(!id||!await scAsk('Supprimer définitivement ce brouillon enregistré ? Le planning publié ne sera pas modifié.'))return;deleteDraft.disabled=true;try{await connectPlanning();const deleted=await api('/rest/v1/planning_imports?id=eq.'+encodeURIComponent(id)+'&status=eq.draft',null,'DELETE',{Prefer:'return=representation'});if(!Array.isArray(deleted)||deleted.length!==1)throw Error('Aucun brouillon supprimé : vérifie tes autorisations.');if(currentDraftId===id){teams={};raw={};merges={};extra=[];imported=false;archiveFile=null;currentDraftId=null;savedClean=false;day='';localStorage.removeItem(SC_ENV.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2');dirty();render()}await listDrafts();$('feedback').textContent='Brouillon supprimé. '+$('savedDrafts').options.length+' restant(s).'}catch(e){$('feedback').textContent=e.message}finally{deleteDraft.disabled=!$('savedDrafts').value}};
+ deleteDraft.onclick=async()=>{const id=$('savedDrafts').value;if(!id||!confirm('Supprimer définitivement ce brouillon enregistré ? Le planning publié ne sera pas modifié.'))return;deleteDraft.disabled=true;try{await connectPlanning();const deleted=await api('/rest/v1/planning_imports?id=eq.'+encodeURIComponent(id)+'&status=eq.draft',null,'DELETE',{Prefer:'return=representation'});if(!Array.isArray(deleted)||deleted.length!==1)throw Error('Aucun brouillon supprimé : vérifie tes autorisations.');if(currentDraftId===id){teams={};raw={};merges={};extra=[];programmeDays=[];imported=false;archiveFile=null;currentDraftId=null;savedClean=false;day='';localStorage.removeItem(SC_ENV.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2');dirty();render()}await listDrafts();$('feedback').textContent='Brouillon supprimé. '+$('savedDrafts').options.length+' restant(s).'}catch(e){$('feedback').textContent=e.message}finally{deleteDraft.disabled=!$('savedDrafts').value}};
 
  const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
- let skippedNote='';const toNextMonth=m=>{const[y,mm]=m.split('-').map(Number);return (mm===12?(y+1)+'-01':y+'-'+String(mm+1).padStart(2,'0'))+'-01'};
  async function saveReal(){
  if(!imported&&!real)throw Error('Connecte-toi depuis Mon espace pour enregistrer.');
- if(conflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie les cellules et les doublons (la même personne deux fois le même jour).');
+ if(conflicts().length||ruleConflicts().length||Object.values(raw).some(x=>!x.reviewed))throw Error('Vérifie les cellules, les doublons et la règle de service (pas matin + après-midi, ni deux dimanches de suite).');
  await connectPlanning();
- let assignments=[];const meta=[];
+ let assignments=[];
  for(const [k,a] of Object.entries(teams)){
  const [date,p,r]=k.split('|');const section=+r===5?'TOPTEENS GARÇONS':+r===4&&!+p&&(!imported||Object.keys(teams).some(k=>k.endsWith('|5')))?'TOPTEENS FILLES':labels.slice(+r,+r+span(date,+p,+r)).join('/');
  for(const x of a){
  const m=person(x.id); if(!m)throw Error('Membre introuvable.');
  let matches=serverDirectory.filter(v=>v.id===m.id);if(!matches.length)matches=serverDirectory.filter(v=>normalized(v.first_name)===normalized(m.name)&&normalized(v.last_name)===normalized(m.last));if(matches.length>1)matches=matches.filter(v=>v.group_code===m.group&&v.role===m.role);
- if(matches.length!==1){meta.push([m.name,m.last].filter(Boolean).join(' '));assignments.push({training_name:[m.name,m.last].filter(Boolean).join(' '),service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:false,counter:false});continue;}
+ if(matches.length!==1&&window.SC_ENV?.IS_TEST){assignments.push({training_name:[m.name,m.last].filter(Boolean).join(' '),service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:false,counter:false});continue;}
  if(matches.length!==1)throw Error('Fiche absente ou ambiguë : '+m.name+' '+(m.last||''));
  
- meta.push([m.name,m.last].filter(Boolean).join(' '));assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!+p&&!x.training&&!!x.teacher,counter:!x.training&&!!x.counter});
+ assignments.push({member_id:matches[0].id,service_date:date,slot:+p?'afternoon':'morning',group_code:groups[+r],section,teacher:!+p&&!x.training&&!!x.teacher,counter:!x.training&&!!x.counter});
  }
  }
- const OKG=['BBZ','SK1','SK2/CK','TTF/TTG'],OKS=['BABIES','SK1','SK2','CHAMPIONS','TOPTEENS','TOPTEENS FILLES','TOPTEENS GARÇONS','BABIES/SK1','SK2/CHAMPIONS'];
- const mAdd=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
- const lo=mAdd(month+'-01',-15),hi=mAdd(toNextMonth(month),14);
- const inRange=d=>String(d)>=lo&&String(d)<=hi;
- const outDates=[...new Set(assignments.filter(a=>!inRange(a.service_date)).map(a=>a.service_date))];
- if(outDates.length){const keep=assignments.map(a=>inRange(a.service_date));const na=assignments.filter((a,i)=>keep[i]),nm=meta.filter((a,i)=>keep[i]);assignments=na;meta.length=0;meta.push(...nm)}
- skippedNote=outDates.length?' '+outDates.map(fmt).join(', ')+' : trop loin du mois, non enregistré.':'';
- const wrong=assignments.map((a,i)=>({a,n:meta[i]})).filter(({a})=>!OKG.includes(a.group_code)||!OKS.includes(a.section));
- if(wrong.length)throw Error('Case refusée par le serveur ('+wrong.length+') : '+wrong.slice(0,4).map(({a,n})=>n+' · '+fmt(a.service_date)+(String(a.service_date).startsWith(month)?'':' (hors du mois)')+' · '+a.section+' · '+a.group_code).join(' ; '));
  if(!assignments.length)throw Error('Aucune affectation à enregistrer.');
- const saved=await api('/rest/v1/planning_imports',{month_start:month+'-01',assignments},'POST',{Prefer:'return=representation'});
+ const saved=await api('/rest/v1/planning_imports',{month_start:month+'-01',assignments,programme_days:programmeDays.filter(d=>d.date.startsWith(month+'-')&&(d.message.trim()||d.activity.trim()))},'POST',{Prefer:'return=representation'});
  currentDraftId=saved?.[0]?.id||null;savedClean=!!currentDraftId;
  let archived='';
  if(archiveFile&&currentDraftId&&userId){
@@ -187,22 +172,22 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
    archived=' Fichier Excel gardé en sauvegarde privée (supprimé à la publication, 30 jours maximum).';archiveFile=null;
   }catch{archived=' Le fichier Excel n’a pas pu être mis en sauvegarde ; le brouillon est bien enregistré.'}
  }
- $('state').textContent='Brouillon serveur';$('feedback').textContent=assignments.length+' affectation(s) enregistrée(s). Pas encore publié.'+skippedNote+archived;
+ $('state').textContent='Brouillon serveur';$('feedback').textContent=assignments.length+' affectation(s) enregistrée(s). Pas encore publié.'+archived;
  }
  const actions=document.createElement('div');actions.className='studio-actions';actions.innerHTML='<button type="button" id="studioDuplicate">▣<span>Dupliquer</span></button><button type="button" id="studioUndo">↶<span>Annuler</span></button><button type="button" id="studioMore">⋯<span>Plus</span></button><button type="button" id="studioAssistant">✧ Assistant Planning</button>'; $('tables').after(actions);const more=document.createElement('div');more.hidden=true;more.className='studio-more';actions.after(more);$('studioMore').onclick=()=>{more.hidden=!more.hidden;more.replaceChildren();if(!more.hidden){const label=document.createElement('label');label.textContent='Date exceptionnelle';const input=document.createElement('input');input.type='date';input.min=month+'-01';const [y,m]=month.split('-').map(Number);input.max=month+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0');input.onchange=()=>{if(!input.value.startsWith(month+'-'))return;if(!dates().includes(input.value)){remember();extra.push(input.value);dirty()}day=input.value;render();more.hidden=true};label.append(input);more.append(label)}};$('studioUndo').onclick=()=>{if(!undoStack.length){$('feedback').textContent='Aucune action à annuler.';return}const s=JSON.parse(undoStack.pop());({teams,raw,merges,extra}=s);dirty();render()};$('studioDuplicate').onclick=()=>{const targets=dates().filter(d=>d!==day);more.hidden=false;more.replaceChildren();const label=document.createElement('label');label.textContent='Copier cette équipe vers : ';const select=document.createElement('select');targets.forEach(d=>select.add(new Option(fmt(d),d)));const btn=document.createElement('button');btn.textContent='Dupliquer';btn.onclick=()=>{const target=select.value;if(!target)return;const entries=Object.entries(teams).filter(([k])=>k.startsWith(day+'|'+period+'|'));if(!entries.length)return; if(entries.some(([k,a])=>team(k.replace(day,target)).length||a.some(x=>placedOf(x.id).some(o=>o.d===target)||absentOn(x.id,target)||clashWith(x.id,target,period,k)))){$('feedback').textContent='Duplication impossible : équipe existante, absence ou conflit de service.';return}remember();entries.forEach(([k,a])=>teams[k.replace(day,target)]=JSON.parse(JSON.stringify(a)));dirty();render();more.hidden=true};label.append(select);more.append(label,btn)};$('studioAssistant').onclick=()=>{more.hidden=false;more.replaceChildren();const p=document.createElement('p');p.textContent='Assistant Planning : '+conflicts().length+' doublon(s), '+absentConflicts().length+' absence(s), '+ruleConflicts().length+' service(s) rapproché(s).';more.append(p);const missing=document.createElement('p');missing.textContent=dates().flatMap(d=>[0,1].flatMap(p=>labels.map((n,r)=>span(d,p,r)&&team(key(d,p,r)).length&&!team(key(d,p,r)).some(x=>x.counter)?fmt(d)+' · '+groupTitle(r,p,n):null).filter(Boolean))).join(' ; ')||'Aucun effectif manquant dans les équipes composées.';more.append(missing)};
- $('save').onclick=()=>{if((imported||real)){$('save').disabled=true;saveReal().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{$('save').disabled=false});return}try{localStorage.setItem(window.SC_ENV?.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2',JSON.stringify({month,teams,extra,people,raw,merges,imported}));$('feedback').textContent='Brouillon fictif enregistré sur cet appareil.'}catch{$('feedback').textContent='Stockage local indisponible.'}};
+ $('save').onclick=()=>{if((imported||real)){$('save').disabled=true;saveReal().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{$('save').disabled=false});return}try{localStorage.setItem(window.SC_ENV?.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2',JSON.stringify({month,teams,extra,people,raw,merges,imported,programmeDays}));$('feedback').textContent='Brouillon fictif enregistré sur cet appareil.'}catch{$('feedback').textContent='Stockage local indisponible.'}};
  $('publish').onclick=()=>{if($('publish').disabled)return;if((imported||real)){publishReal();return}notifs=Object.entries(teams).flatMap(([k,a])=>a.filter(x=>x.teacher).map(x=>person(x.id)?.name+' — Enseignement '+fmt(k.split('|')[0])+' · '+labels[+k.split('|')[2]]+' · '+(+k.split('|')[1]?'Après-midi':'Matin')));$('state').textContent='Publié (simulation)';$('feedback').textContent=notifs.length+' notification(s) simulée(s). Aucune publication réelle.'};
  async function publishReal(){
+ if(SC_ENV.IS_TEST){$('feedback').textContent='Pour publier en simulation, ouvre l’Espace test depuis l’accueil.';return;}
  if(window.SC_ENV?.IS_TEST&&!SC_ENV.API.startsWith('https://vetbicbysoguqasxuoff.supabase.co'))throw Error('Base test incorrecte.');
  const b=$('publish');b.disabled=true;
  try{
-  if(!currentDraftId||!savedClean){$('feedback').textContent='Enregistrement du brouillon…';await saveReal()}
-  if(!currentDraftId||!savedClean)throw Error('Le brouillon n’a pas pu être enregistré. Réessaie.');
-  if(!await scAsk(SC_ENV.IS_TEST?'Publier dans la base TEST uniquement ?':'Publier ce planning ? Chaque moniteur sera notifié et le verra dans son calendrier.'))return;
+  if(!currentDraftId||!savedClean)throw Error('Enregistre d’abord le brouillon, puis publie.');
+  if(!confirm(SC_ENV.IS_TEST?'Publier dans la base TEST uniquement ?':'Publier ce planning ? Chaque moniteur sera notifié et le verra dans son calendrier.'))return;
   await connectPlanning();
   const already=await api('/rest/v1/rpc/planning_month',{p_month:month+'-01'});
   let replace=false;
-  if(already.length){if(!await scAsk('Un planning est déjà publié pour ce mois. Le remplacer par celui-ci ?'))throw Error('Publication annulée.');replace=true}
+  if(already.length){if(!confirm('Un planning est déjà publié pour ce mois. Le remplacer par celui-ci ?'))throw Error('Publication annulée.');replace=true}
   const out=await api('/rest/v1/rpc/publish_planning',{p_import:currentDraftId,p_replace:replace});if($('verseText').value.trim()){try{await saveVerse()}catch{}}notifyVerseChanged();
   $('state').textContent='Publié';$('feedback').textContent=out.services+' affectation(s) publiée(s)'+(SC_ENV.IS_TEST?' en base test':'')+', '+out.notifications+' notification(s) envoyée(s). Le fichier Excel de sauvegarde est supprimé.';
  }catch(e){$('feedback').textContent=e.message}
@@ -212,90 +197,8 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  const resetBtn=document.createElement('button'),withdrawBtn=document.createElement('button');
  for(const b of [resetBtn,withdrawBtn]){b.type='button';b.className=$('save').className;b.style.cssText='width:100%;min-width:0;white-space:normal;overflow-wrap:normal;padding:10px 6px;font-size:clamp(12px,3.4vw,16px);line-height:1.25;min-height:48px';manage.append(b)}
  resetBtn.textContent='Vider le brouillon actuel';withdrawBtn.textContent='Retirer le planning publié';
- const testManage=window.SC_ENV?.IS_TEST===true&&SC_ENV.API.replace(/\/$/,'')==='https://vetbicbysoguqasxuoff.supabase.co';resetBtn.hidden=!testManage;withdrawBtn.hidden=!testManage;manage.hidden=!testManage;if(!testManage)manage.style.display='none';$('save').parentElement.after(manage);const draftBox=$('savedDrafts').closest('details');if(draftBox){draftBox.open=false;const summary=draftBox.querySelector('summary');if(summary)summary.textContent='Mes brouillons';draftBox.addEventListener('toggle',()=>{if(draftBox.open)listDrafts().catch(e=>{$('feedback').textContent=e.message})});} $('openDraft').textContent='Reprendre';deleteDraft.textContent='Supprimer';
- /* choix du mois en cases (maquette validée 24/12) : pilote les boutons existants */
- {const css=document.createElement('style');css.textContent=`
- html body main .studio-top .studio-grid,html body main details.draft,html body main #withdrawBox{display:none!important}
- #moisBox{margin:26px 22px 18px;color:#42136b;font-family:inherit}
- #moisBox .mz-lab{font-size:13px;font-weight:800;text-align:center;color:#6a54a0;margin:0 0 10px}
- #moisBox .mz-t{border:2px solid #fff;border-radius:16px;text-align:center;cursor:pointer;transition:transform .12s,opacity .18s;user-select:none;-webkit-user-select:none}
- #moisBox .mz-t:active{transform:scale(.96)}
- #moisBox .mz-t b{display:block;font-size:13.5px;font-weight:800}
- #moisBox .mz-t small{display:block;font-size:11px;font-weight:700;color:#6a54a0;margin-top:2px}
- #moisBox .vi{background:linear-gradient(180deg,#fff3b8,#fde58a);box-shadow:0 3px 0 #e3c565}
- #moisBox .gr{background:linear-gradient(180deg,#e2f6c8,#bfe69a);box-shadow:0 3px 0 #98c670}
- #moisBox .vo{background:linear-gradient(180deg,#eadcfa,#d0b4f0);box-shadow:0 3px 0 #b196d8}
- #moisBox .pk{background:linear-gradient(180deg,#ffdbe9,#f8aacb);box-shadow:0 3px 0 #dc88ad}
- #moisBox .ne{background:linear-gradient(180deg,#fff,#efe6fb);box-shadow:0 3px 0 #d4c3ee}
- #moisBox .mz-mo{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;margin:0 0 clamp(18px,3dvh,30px);align-items:stretch}
- #moisBox .mz-mo .mz-t{padding:6px 2px}
- #moisBox .mz-mo .mz-t.sel{transform:translateY(-1px);padding:9px 2px}
- #moisBox .mz-mo .mz-t.sel b{font-size:14.5px}
- #moisBox .mz-bar{display:block;height:8px;margin:5px 10px 2px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 2px #d4c3ee}
- #moisBox .mz-bar i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(180deg,#bfe69a,#98c670)}
- #moisBox .mz-today{display:block;margin:-10px auto 18px;width:max-content;padding:8px 18px}
- #moisBox .mz-today b{font-size:13px}
- #moisBox .mz-cur{text-align:center;font-size:17px;font-weight:800;margin:0 0 14px}
- #moisBox .mz-ca{display:grid;grid-template-columns:1fr 1fr;gap:10px}
- #moisBox .mz-ca .mz-t{padding:8px 4px}
- #moisBox .mz-ic{font-size:20px;display:block;margin-bottom:1px;line-height:1.1}
- #moisBox .mz-t.off{opacity:.4;pointer-events:none;box-shadow:none}
- #moisBox .mz-msg{text-align:center;font-size:14px;font-weight:700;min-height:20px;margin:12px 0 0}
- `;document.head.append(css);
- const box=document.createElement('section');box.id='moisBox';
- const MN=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],AB=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
- const toK=m=>{const[y,mm]=m.split('-').map(Number);return y*12+mm-1},toM=k=>Math.floor(k/12)+'-'+String(k%12+1).padStart(2,'0');
- const nowM=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,7);
- const lab=(k,full)=>{const y=Math.floor(k/12),m=k%12;return full?MN[m]+' '+y:AB[m]+(Math.floor(toK(nowM)/12)===y?'':' '+y)};
- let sel=toK(month),drafts=[],pub={},ready=false;
- box.innerHTML='<p class="mz-lab">Choisis un mois</p><div class="mz-mo" id="mzMo"></div><div class="mz-t ne mz-today" id="mzToday" hidden><b>↩ Revenir à aujourd’hui</b></div><p class="mz-cur" id="mzCur"></p><div class="mz-ca" id="mzCa"></div><p class="mz-msg" id="mzMsg" role="status"></p>';
- document.querySelector('.studio-top').before(box);
- const msg=t=>{$('mzMsg').textContent=t||''};
- const draftOf=k=>drafts.find(d=>d.month_start.slice(0,7)===toM(k));
- const FK='sc-import-ok'+(window.SC_ENV&&SC_ENV.NS||''),impNow=new Set();
- const impStored=()=>{try{return JSON.parse(localStorage.getItem(FK)||'{}')}catch{return{}}};
- const impSet=m=>{impNow.add(m);try{const o=impStored();o[m]=1;localStorage.setItem(FK,JSON.stringify(o))}catch{}};
- const isImp=m=>impNow.has(m)||(!!impStored()[m]&&!!draftOf(m2k(m)));
- const m2k=m=>toK(m);
- document.addEventListener('sc-import-ok',e=>{impSet(e.detail);if(ready)draw()});
- const status=k=>pub[toM(k)]?'publié':isImp(toM(k))?'importé':draftOf(k)?'brouillon':'vide';
- async function load(){try{await connectPlanning();drafts=await api('/rest/v1/planning_imports?select=id,month_start,created_at&status=eq.draft&order=created_at.desc&limit=100',null,'GET');
-  for(const d of[-1,0,1]){const k=sel+d,m=toM(k);if(!(m in pub)){const r=await api('/rest/v1/rpc/planning_month',{p_month:m+'-01'});pub[m]=Array.isArray(r)&&r.length>0}}ready=true}catch(e){msg('Statuts indisponibles : '+e.message)}draw()}
- function draw(){const mo=$('mzMo');mo.replaceChildren();
-  for(const d of[-1,0,1]){const k=sel+d,st=ready?status(k):'';const e=document.createElement('div');e.className='mz-t '+(d?'ne':'vo sel');e.dataset.k=k;e.innerHTML='<b>'+lab(k)+'</b>'+(st==='importé'?'<span class="mz-bar"><i></i></span><small>✔ 100 %</small>':'<small>'+(st==='publié'?'✔ publié':st==='brouillon'?'✎ brouillon':st==='vide'?'vide':'…')+'</small>');mo.append(e)}
-  $('mzToday').hidden=toM(sel)===nowM;$('mzCur').textContent=lab(sel,true).replace(/^./,c=>c.toUpperCase());
-  const st=ready?status(sel):'';
-  const canDel=!!draftOf(sel)||(toM(sel)===month&&(imported||Object.values(teams).some(a=>a.length)));
-  $('mzCa').innerHTML='<div class="mz-t vo" data-a="manual"><span class="mz-ic">📅</span><b>Saisie directe</b></div><div class="mz-t gr" data-a="import"><span class="mz-ic">📗</span><b>Importer Excel</b></div><div class="mz-t vi'+(draftOf(sel)?'':' off')+'" data-a="resume"><span class="mz-ic">📁</span><b>Reprendre le brouillon</b></div><div class="mz-t pk'+(st==='publié'||canDel?'':' off')+'" data-a="'+(st!=='publié'&&canDel?'deldraft':'withdraw')+'"><span class="mz-ic">'+(st!=='publié'&&canDel?'🗑️':'🗓️')+'</span><b>'+(st!=='publié'&&canDel?'Supprimer le brouillon':'Retirer le planning')+'</b></div>'}
- function setMonth(k){const m=toM(k);if(m===month)return true;if(imported||Object.values(teams).some(a=>a.length)){msg('Terminez le brouillon actuel avant de changer de mois.');return false}
-  const s=$('month');if(![...s.options].some(o=>o.value===m)){const o=document.createElement('option');o.value=m;o.textContent=lab(k,true);s.append(o)}
-  s.value=m;month=m;extra=[];setVerse('');loadVerse();render();return true}
- box.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-k]');if(t&&!t.classList.contains('sel')){const k=+t.dataset.k;if(!setMonth(k))return;sel=k;msg('');load();return}
-  if(e.target.closest('#mzToday')){const k=toK(nowM);if(!setMonth(k))return;sel=k;msg('');load();return}
-  const a=e.target.closest('[data-a]');if(!a)return;const act=a.dataset.a;msg('');
-  if(act==='deldraft'){const d=draftOf(sel),work=toM(sel)===month&&(imported||Object.values(teams).some(x=>x.length));if(!d&&!work)return;if(!await scAsk('Supprimer définitivement le brouillon de '+lab(sel,true)+' ? Le planning publié ne sera pas modifié.'))return;
-   try{if(d){await connectPlanning();const del=await api('/rest/v1/planning_imports?id=eq.'+encodeURIComponent(d.id)+'&status=eq.draft',null,'DELETE',{Prefer:'return=representation'});if(!Array.isArray(del)||del.length!==1)throw Error('Aucun brouillon supprimé : vérifie tes autorisations.')}
-    const m=toM(sel);impNow.delete(m);try{const o=impStored();delete o[m];localStorage.setItem(FK,JSON.stringify(o))}catch{}
-    if(work||currentDraftId===(d&&d.id)){teams={};raw={};merges={};extra=[];imported=false;pending=null;candidateFile=null;archiveFile=null;currentDraftId=null;savedClean=false;day='';try{localStorage.removeItem(SC_ENV.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2')}catch{}render()}
-    msg('Brouillon de '+lab(sel,true)+' supprimé.');await load()}catch(er){msg('Suppression impossible : '+er.message)}return}
-  if(!setMonth(sel))return;
-  if(act==='manual')$('manual').click();
-  else if(act==='import'){if(isImp(toM(sel))){msg('Le fichier de '+lab(sel,true)+' est déjà importé (100 %).');return}$('importButton').click()}
-  else if(act==='resume'){const d=draftOf(sel);if(!d)return;await listDrafts();$('savedDrafts').value=d.id;$('openDraft').click()}
-  else if(act==='withdraw'){const m=toM(sel);if(!await scAsk('Retirer le planning publié de '+lab(sel,true)+(SC_ENV.IS_TEST?' (base de test)':'')+' ? Le planning et son verset du mois disparaîtront de l’accueil. Tes brouillons restent disponibles.'))return;
-   try{await connectPlanning();const n=await api('/rest/v1/rpc/withdraw_planning_month',{p_month:m+'-01'});clearWithdrawnVerse(m+'-01');pub[m]=false;msg('Planning de '+lab(sel,true)+' retiré ('+n+' affectation(s)). Les brouillons restent disponibles.');draw()}catch(er){msg('Retrait impossible : '+er.message)}}});
- const fresh=()=>{for(const m of Object.keys(pub))delete pub[m];return load().then(()=>{for(const m of Object.keys(pub))if(pub[m]){impNow.delete(m);try{const o=impStored();delete o[m];localStorage.setItem(FK,JSON.stringify(o))}catch{}}})};
- let wasVis=true,busy=false,last=Date.now();
- setInterval(()=>{if(toK(month)!==sel){sel=toK(month);load();return}
-  const vis=!!box.offsetParent&&window.innerWidth>0;
-  if(vis&&(!wasVis||Date.now()-last>6000)&&!busy){busy=true;last=Date.now();fresh().finally(()=>{busy=false})}
-  wasVis=vis},700);
- for(const id of ['save','publish','deleteDraft'])$(id)?.addEventListener('click',()=>{setTimeout(fresh,2500);setTimeout(fresh,7000)});
- window.addEventListener('focus',()=>fresh());
- load()}
-
- {
+ resetBtn.hidden=true;withdrawBtn.hidden=true;manage.hidden=true;$('save').parentElement.after(manage);const draftBox=$('savedDrafts').closest('details');if(draftBox){draftBox.open=false;const summary=draftBox.querySelector('summary');if(summary)summary.textContent='Mes brouillons';draftBox.addEventListener('toggle',()=>{if(draftBox.open)listDrafts().catch(e=>{$('feedback').textContent=e.message})});} $('openDraft').textContent='Reprendre';deleteDraft.textContent='Supprimer';
+ if(window.SC_ENV?.IS_TEST){
  const panel=document.createElement('details'), summary=document.createElement('summary'), body=document.createElement('div');
  summary.textContent='Fiches manquantes';panel.append(summary,body);manage.after(panel);
  async function refreshMissing(){
@@ -310,7 +213,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  function filter(){select.replaceChildren(new Option('Choisir la fiche',''));const q=normalized(search.value);for(const m of serverDirectory){const name=[m.first_name,m.last_name].filter(Boolean).join(' ');if(q&&normalized(name).includes(q))select.add(new Option(name+' · '+m.group_code,m.id))}}
  search.oninput=filter;filter();
  btn.type='button';btn.className=$('save').className;btn.textContent='Rattacher à une fiche';
- btn.onclick=async()=>{if(!select.value)return ($('feedback').textContent='Choisis la fiche correspondante.');if(!await scAsk('Confirmer le rattachement à '+select.selectedOptions[0].textContent+' ?'))return;btn.disabled=true;try{const out=await api('/rest/v1/rpc/resolve_planning_missing_profile',{p_identity:row.identity_key,p_member:select.value});$('feedback').textContent=out.linked+' affectation(s) rattachée(s).';await refreshMissing()}catch(e){$('feedback').textContent=e.message}finally{btn.disabled=false}};
+ btn.onclick=async()=>{if(!select.value)return alert('Choisis la fiche correspondante.');if(!confirm('Confirmer le rattachement à '+select.selectedOptions[0].textContent+' ?'))return;btn.disabled=true;try{const out=await api('/rest/v1/rpc/resolve_planning_missing_profile',{p_identity:row.identity_key,p_member:select.value});$('feedback').textContent=out.linked+' affectation(s) rattachée(s).';await refreshMissing()}catch(e){$('feedback').textContent=e.message}finally{btn.disabled=false}};
  card.style.cssText='display:grid;gap:8px;margin:12px 0;min-width:0';select.style.maxWidth='100%';card.append(label,search,select,btn);body.append(card);
  }
  if(!rows.length)body.textContent='Aucune fiche manquante.';
@@ -318,9 +221,9 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  panel.addEventListener('toggle',()=>{if(panel.open)refreshMissing().catch(e=>{body.textContent=e.message})});
  }
 
- resetBtn.onclick=async()=>{if(!await scAsk('Vider le brouillon affiché ? Le planning publié et les brouillons serveur restent inchangés.'))return;teams={};raw={};merges={};extra=[];imported=false;pending=null;candidateFile=null;archiveFile=null;currentDraftId=null;savedClean=false;day='';localStorage.removeItem(SC_ENV.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2');render();$('feedback').textContent='Brouillon vidé. Tu peux importer un nouveau fichier.'};
- withdrawBtn.onclick=async()=>{const target=month+'-01';if(!await scAsk('Retirer le planning publié du mois '+month+(SC_ENV.IS_TEST?' (base de test)':'')+' ? Le planning et son verset du mois disparaîtront de l’accueil. Tes brouillons restent disponibles.'))return;withdrawBtn.disabled=true;try{await connectPlanning();const n=await api('/rest/v1/rpc/withdraw_planning_month',{p_month:target});clearWithdrawnVerse(target);$('feedback').textContent=n+' affectation(s) retirée(s) du mois '+target.slice(0,7)+'. Les brouillons restent disponibles.'}catch(e){$('feedback').textContent='Retrait impossible : '+e.message}finally{withdrawBtn.disabled=false}};
+ resetBtn.onclick=()=>{if(!confirm('Vider le brouillon affiché ? Le planning publié et les brouillons serveur restent inchangés.'))return;teams={};raw={};merges={};extra=[];programmeDays=[];imported=false;pending=null;candidateFile=null;archiveFile=null;currentDraftId=null;savedClean=false;day='';localStorage.removeItem(SC_ENV.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2');render();$('feedback').textContent='Brouillon vidé. Tu peux importer un nouveau fichier.'};
+ withdrawBtn.onclick=async()=>{const target=month+'-01';if(!confirm('Retirer toutes les affectations publiées du mois '+month+' en base '+(SC_ENV.IS_TEST?'TEST':'RÉELLE')+' ? Le planning, son programme pédagogique et son verset du mois seront retirés.'))return;withdrawBtn.disabled=true;try{await connectPlanning();const n=await api('/rest/v1/rpc/withdraw_planning_month',{p_month:target});clearWithdrawnVerse(target);$('feedback').textContent=n+' affectation(s) retirée(s) du mois '+target.slice(0,7)+'. Les brouillons restent disponibles.'}catch(e){$('feedback').textContent='Retrait impossible : '+e.message}finally{withdrawBtn.disabled=false}};
  $('bell').onclick=()=>{$('notificationList').innerHTML=notifs.map(n=>'<p>'+esc(n)+'</p>').join('')||'<p>Aucune notification simulée.</p>';$('notifications').showModal()};$('closeNotifications').onclick=()=>$('notifications').close();
- try{let s=JSON.parse(localStorage.getItem(window.SC_ENV?.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2')||'null');if(s&&typeof s.month==='string'){month=s.month;teams=s.teams||{};extra=s.extra||[];if(window.SC_ENV?.IS_TEST){people=s.people||people;raw=s.raw||{};merges=s.merges||{};imported=!!s.imported}$('month').value=month}}catch{}render();
- connectPlanning().then(()=>{const restored=window.SC_ENV?.IS_TEST?people.filter(p=>Object.values(teams).some(a=>a.some(x=>x.id===p.id))):[];people=serverDirectory.map(v=>({id:v.id,name:v.first_name.charAt(0).toUpperCase()+v.first_name.slice(1),last:v.last_name,group:v.group_code,role:v.role}));if(window.SC_ENV?.IS_TEST)people.push(...restored.filter(p=>!people.some(v=>v.id===p.id)));const ok=new Set(people.map(x=>x.id));for(const k of Object.keys(teams)){teams[k]=teams[k].filter(x=>ok.has(x.id));if(!teams[k].length)delete teams[k]}real=true;$('state').textContent='Membres réels ('+people.length+')';render();loadVerse();syncComposer()}).catch(()=>{$('state').textContent='Démonstration (non connecté)';syncComposer()});
+ try{let s=JSON.parse(localStorage.getItem(window.SC_ENV?.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2')||'null');if(s&&typeof s.month==='string'){month=s.month;teams=s.teams||{};extra=s.extra||[];programmeDays=Array.isArray(s.programmeDays)?s.programmeDays:[];if(window.SC_ENV?.IS_TEST){people=s.people||people;raw=s.raw||{};merges=s.merges||{};imported=!!s.imported}$('month').value=month}}catch{}render();
+ connectPlanning().then(()=>{const restored=window.SC_ENV?.IS_TEST?people.filter(p=>Object.values(teams).some(a=>a.some(x=>x.id===p.id))):[];people=serverDirectory.map(v=>({id:v.id,name:v.first_name.charAt(0).toUpperCase()+v.first_name.slice(1),last:v.last_name,group:v.group_code,role:v.role}));if(window.SC_ENV?.IS_TEST)people.push(...restored.filter(p=>!people.some(v=>v.id===p.id)));const ok=new Set(people.map(x=>x.id));for(const k of Object.keys(teams)){teams[k]=teams[k].filter(x=>ok.has(x.id));if(!teams[k].length)delete teams[k]}real=true;$('state').textContent='Membres réels ('+people.length+')';render();loadVerse()}).catch(()=>{$('state').textContent='Démonstration (non connecté)'});
 })();

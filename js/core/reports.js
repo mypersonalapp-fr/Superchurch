@@ -1,7 +1,7 @@
 // Rapports d'effectif : « Tableau de bord », « Par équipe », « À retenir » (PDF) et classeur Excel avec tableaux croisés.
 // rows : une ligne par date de service et par équipe {date,team,F,G,N,T}. teams : [{k,n,c,c2}] dans l'ordre d'affichage.
 import {PRINT_CSS,printHead,pieSvg,histSvg} from './print-style.js';
-import {makeXlsx} from './xlsx-lite.js';
+import {makeXlsx} from './xlsx-lite.js?v=sc-ops-reports-1';
 
 export const REPORTS=[{k:'bord',n:'Tableau de bord',f:'tableau-de-bord'},{k:'equipe',n:'Par équipe',f:'par-equipe'},{k:'retenir',n:'À retenir',f:'a-retenir'}];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
