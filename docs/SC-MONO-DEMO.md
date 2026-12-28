@@ -25,3 +25,5 @@ Ajouter `?effectif=1` à espace.html. Le profil fictif Sarah est désigné pour 
 - Statistiques Andrea : quatre indicateurs en deux colonnes, répartition par groupe en cartes compactes, rapports sur écran distinct ; état vide démontrable via `?profil=andrea&vide=1`.
 
 - Cinq maquettes réellement navigables via `?profil=andrea&maquette=1…5` (carnet latéral, tableau de bord, classeur, parcours, bureau). Données et actions fictives partagées, onglets non répétés dans les sous-pages ; distinction factures à recevoir, remboursements prêts et archives.
+
+- Carnet retenu : sept onglets latéraux agrandis, alignés en hauteur avec la page, limités à 850 px et à la hauteur de l'écran pour une page exceptionnellement longue.
