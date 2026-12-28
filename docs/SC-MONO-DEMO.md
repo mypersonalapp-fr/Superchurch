@@ -27,3 +27,6 @@ Ajouter `?effectif=1` à espace.html. Le profil fictif Sarah est désigné pour 
 - Cinq maquettes réellement navigables via `?profil=andrea&maquette=1…5` (carnet latéral, tableau de bord, classeur, parcours, bureau). Données et actions fictives partagées, onglets non répétés dans les sous-pages ; distinction factures à recevoir, remboursements prêts et archives.
 
 - Carnet retenu : sept onglets latéraux agrandis, alignés en hauteur avec la page, limités à 850 px et à la hauteur de l'écran pour une page exceptionnellement longue.
+
+## Portefeuille anglais validé
+Le même carnet est ouvert pour Andrea, Afie et Ashley (administration) en ajoutant `portefeuille=1` et le profil fictif. La page d'administration ouvre directement Matériel via son vrai menu. Andrea donne son avis initial et gère factures/remboursements ; Afie décide après avis favorable ; l'administrateur observe sans décider ni rembourser. Les actions interdites sont refusées par le serveur simulé. Cette démonstration isolée ne configure aucun droit Supabase réel et ne doit pas être fusionnée dans main.

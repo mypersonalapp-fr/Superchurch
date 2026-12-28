@@ -8,12 +8,12 @@ window.SC_ENV={API,KEY:'DEMO-SANS-CLE',IS_TEST:true,NS,TEST:{API,KEY:'DEMO-SANS-
 try{sessionStorage.setItem('superchurch.auth.tab.v1'+NS,JSON.stringify({refresh_token:'demo-only'}))}catch{}
 try{Object.defineProperty(window,'Notification',{configurable:true,value:{permission:'denied',requestPermission:async()=>'denied'}})}catch{}
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
-const demoParams=new URLSearchParams(location.search);const andreaScenario=demoParams.get('profil')==='andrea';const effectifScenario=!andreaScenario&&demoParams.get('effectif')==='1';
+const demoParams=new URLSearchParams(location.search);const demoProfile=demoParams.get('profil');const andreaScenario=demoProfile==='andrea',afieScenario=demoProfile==='afie',adminScenario=demoProfile==='admin',materialScenario=andreaScenario||afieScenario||adminScenario;const materialRole=andreaScenario?'manager':afieScenario?'controller':adminScenario?'admin':null;const effectifScenario=!materialScenario&&demoParams.get('effectif')==='1';
 const sunday=new Date(today()+'T12:00:00Z');sunday.setUTCDate(sunday.getUTCDate()-sunday.getUTCDay());const serviceDate=sunday.toISOString().slice(0,10);
 const current=new Date(today()+'T12:00:00Z'),ymd=(y,m,d)=>[y,String(m+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
 const monthKey=(y,m)=>ymd(y,m,1),month0=monthKey(current.getUTCFullYear(),current.getUTCMonth()),next=new Date(Date.UTC(current.getUTCFullYear(),current.getUTCMonth()+1,1)),prev=new Date(Date.UTC(current.getUTCFullYear(),current.getUTCMonth()-1,1)),months=[monthKey(prev.getUTCFullYear(),prev.getUTCMonth()),month0,monthKey(next.getUTCFullYear(),next.getUTCMonth())];
 const person={id:'demo-sarah',auth_user_id:'demo-user',first_name:'Sarah',last_name:'Exemple',gender:'F',group_code:'SK1',role:'Moniteur',active:true,is_admin:false,can_plan:false,can_view_stats:false,can_export:false,notify_absences:false,phone:null,email:'sarah@example.invalid'};
-if(andreaScenario)Object.assign(person,{id:'demo-andrea',first_name:'Andrea',email:'andrea@example.invalid'});
+if(andreaScenario)Object.assign(person,{id:'demo-andrea',first_name:'Andrea',email:'andrea@example.invalid'});if(afieScenario)Object.assign(person,{id:'demo-afie',first_name:'Afie',email:'afie@example.invalid',can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});if(adminScenario)Object.assign(person,{id:'demo-admin',first_name:'Ashley',email:'admin@example.invalid',is_admin:true,can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});
 let birth='1990-01-01',absence=[],orders=[],notifs=[],readPosts=new Set(),counter=0;
 const directory=[
  ['demo-sarah','Sarah','Exemple','SK1','Moniteur','F'],['demo-lea','Léa','Démo','SK1','Responsable','F'],['demo-david','David','Démo','SK1','Moniteur','H'],
@@ -21,7 +21,7 @@ const directory=[
  ['demo-nina','Nina','Démo','SK2/CK','Responsable','F'],['demo-noah','Noah','Démo','SK2/CK','Moniteur','H'],
  ['demo-ines','Inès','Démo','TTF/TTG','Moniteur','F'],['demo-sam','Samuel','Démo','TTF/TTG','Moniteur','H']
 ].map(([id,first_name,last_name,group_code,role_marker,gender])=>({id,first_name,last_name,group_code,role_marker,gender,phone:null,email:null,birth_date:null}));
-if(andreaScenario)directory.push({id:person.id,first_name:'Andrea',last_name:'Exemple',group_code:'SK1',role_marker:'Moniteur',gender:'F',phone:null,email:null,birth_date:null});
+if(materialScenario)directory.push({id:person.id,first_name:person.first_name,last_name:'Exemple',group_code:'SK1',role_marker:'Moniteur',gender:'F',phone:null,email:null,birth_date:null});
 const dates=months.flatMap(k=>{const [y,m]=k.split('-').map(Number),a=[];for(let i=1;i<=new Date(Date.UTC(y,m,0)).getUTCDate();i++)if(new Date(Date.UTC(y,m-1,i)).getUTCDay()===0)a.push(ymd(y,m-1,i));return a});
 let planning=[];
 for(let i=0;i<dates.length;i++){
@@ -53,7 +53,7 @@ const supplyFixtures=[];
 function item(name,qty,price=null){const a=catalogue.find(x=>x.name===name)||catalogue[0];return {item_id:a.id,name:a.name,emoji:a.emoji,qty,unit_price:price}}
 function order(id,who,group,status,items,extra={}){return {id,member_id:'demo-'+who.toLowerCase(),who,group,status,items,needed_on:relativeDay(5),created_at:relativeHour(-4),decision_due_at:relativeHour(20),events:[{at:relativeHour(-4),text:'Demande envoyée (démo)'}],...extra}}
 const bought=(id,who,group,status,items,extra={})=>order(id,who,group,status,items,{amount:items.reduce((a,x)=>a+x.qty*x.unit_price,0),spent_on:relativeDay(-2),invoice_due:relativeDay(nextSundayOffset),grace_until:relativeDay(nextSundayOffset+7),invoice_received:false,...extra});
-if(andreaScenario)supplyFixtures.push(
+if(materialScenario)supplyFixtures.push(
  order('demo-pending-1','Sarah','SK1','pending',[item('Feutres',2),item('Feuilles blanches',1)]),
  order('demo-pending-2','Paul','BBZ','pending',[item('Crayons de couleur',3)],{created_at:relativeHour(-17),decision_due_at:relativeHour(7)}),
  order('demo-afie-1','Noah','SK2/CK','to_control',[item('Feuilles blanches',2)],{manager_decided_at:relativeHour(-3),decision_due_at:relativeHour(21),events:[{at:relativeHour(-7),text:'Demande envoyée (démo)'},{at:relativeHour(-3),text:'Andrea : avis favorable · transmis à Afie'}]}),
@@ -104,7 +104,8 @@ async function demoFetch(input,options={}){
  if(path==='/rest/v1/notifications'&&method==='DELETE'){notifs=[];return response([])}
  if(!path.startsWith('/rest/v1/rpc/'))return refused();
  switch(name){
- case 'my_department_permissions':return response({position:null,group_approval:false,final_approval_available:false,publish_targets:[],statistics:false});
+ case 'my_department_permissions':return response({position:afieScenario?'head':null,group_approval:false,final_approval_available:afieScenario,publish_targets:afieScenario?['all']:[],statistics:afieScenario||adminScenario});
+ case 'admin_member_list':return adminScenario?response(directory.map(d=>({...d,role:d.role_marker,active:true,account_status:'Actif'}))):refused();
  case 'current_published_verse':return response(verse);
  case 'planning_month':return response(planning.filter(x=>x.service_date.startsWith(String(body.p_month||'').slice(0,7))));
  case 'team_directory':return response(directory);
@@ -136,12 +137,12 @@ async function demoFetch(input,options={}){
  }
  case 'cancel_absence':{const a=absence.find(x=>x.id===body.p_id);if(!a)return refused();a.cancelled_at=new Date().toISOString();return response({});}
  case 'mark_posts_read':for(const id of body.p_ids||[])readPosts.add(id);return response({});
- case 'supply_role':return response(andreaScenario?'manager':null);
- case 'supply_queue':if(!andreaScenario)return refused();expireSupply();return response({requests:supplyFixtures.filter(r=>['pending','to_control','approved'].includes(r.status)),today:today()});
- case 'supply_folders':if(!andreaScenario)return refused();expireSupply();return response({requests:supplyFixtures.filter(r=>['bought','reimbursed','closed','refused','cancelled','refund_refused'].includes(r.status)),today:today()});
- case 'supply_stats':{if(!andreaScenario)return refused();if(demoParams.get('vide')==='1')return response([]);const agg={};for(const r of supplyFixtures.filter(r=>['bought','reimbursed'].includes(r.status))){const month=r.spent_on.slice(0,7),key=month+'|'+r.group;const a=agg[key]||(agg[key]={month,group:r.group,spent:0,reimbursed:0,n:0});a.spent+=r.amount;a.reimbursed+=r.status==='reimbursed'?r.amount:0;a.n++}return response(Object.values(agg))}
+ case 'supply_role':return response(materialRole);
+ case 'supply_queue':if(!materialScenario)return refused();expireSupply();return response({requests:supplyFixtures.filter(r=>['pending','to_control','approved'].includes(r.status)),today:today()});
+ case 'supply_folders':if(!materialScenario)return refused();expireSupply();return response({requests:supplyFixtures.filter(r=>['bought','reimbursed','closed','refused','cancelled','refund_refused'].includes(r.status)),today:today()});
+ case 'supply_stats':{if(!materialScenario)return refused();if(demoParams.get('vide')==='1')return response([]);const agg={};for(const r of supplyFixtures.filter(r=>['bought','reimbursed'].includes(r.status))){const month=r.spent_on.slice(0,7),key=month+'|'+r.group;const a=agg[key]||(agg[key]={month,group:r.group,spent:0,reimbursed:0,n:0});a.spent+=r.amount;a.reimbursed+=r.status==='reimbursed'?r.amount:0;a.n++}return response(Object.values(agg))}
  case 'supply_edit':{if(!andreaScenario)return refused();expireSupply();const r=supplyFixtures.find(x=>x.id===body.p_id&&x.status==='pending');if(!r||!body.p_items?.length||body.p_items.some(i=>!catalogue.some(a=>a.id===i.item_id)||!Number.isInteger(i.qty)||i.qty<1||i.qty>99))return refused();r.items=body.p_items.map(i=>({...i,...catalogue.find(a=>a.id===i.item_id)}));supplyEvent(r,'✏️ Andrea : liste ajustée');return response({})}
- case 'supply_decide':{if(!andreaScenario)return refused();expireSupply();const r=supplyFixtures.find(x=>x.id===body.p_id&&x.status==='pending');if(!r||!['manager_ok','manager_refuse'].includes(body.p_action))return refused();if(body.p_action==='manager_ok'){r.status='to_control';r.manager_decided_at=now();r.decision_due_at=relativeHour(24);supplyEvent(r,'Andrea : avis favorable · transmis à Afie (24 h)')}else{r.status='refused';r.reason='Demande refusée par Andrea';supplyEvent(r,'Demande refusée · moniteur informé (simulation)')}return response({})}
+ case 'supply_decide':{if(!andreaScenario&&!afieScenario)return refused();expireSupply();const r=supplyFixtures.find(x=>x.id===body.p_id);if(!r)return refused();const action=body.p_action;if(andreaScenario&&r.status==='pending'&&['manager_ok','manager_refuse'].includes(action)){if(action==='manager_ok'){r.status='to_control';r.manager_decided_at=now();r.decision_due_at=relativeHour(24);supplyEvent(r,'Andrea : avis favorable · transmis à Afie (24 h)')}else{r.status='refused';r.reason='Demande refusée par Andrea';supplyEvent(r,'Demande refusée · moniteur informé (simulation)')}return response({})}if(afieScenario&&r.status==='to_control'&&['controller_ok','controller_refuse'].includes(action)){r.status=action==='controller_ok'?'approved':'refused';if(r.status==='refused')r.reason='Demande refusée par Afie';supplyEvent(r,r.status==='approved'?'Afie : commande validée · achat autorisé':'Afie : demande refusée · moniteur informé (simulation)');return response({})}return refused()}
  case 'supply_invoice_received':{if(!andreaScenario)return refused();const r=supplyFixtures.find(x=>x.id===body.p_id&&x.status==='bought');if(!r)return refused();r.invoice_received=true;supplyEvent(r,'Andrea : facture reçue');return response({})}
  case 'supply_reimburse':{if(!andreaScenario)return refused();const r=supplyFixtures.find(x=>x.id===body.p_id&&x.status==='bought'&&x.invoice_received);if(!r)return refused();r.status='reimbursed';supplyEvent(r,'Andrea : remboursement confirmé et dossier clôturé (simulation)');return response({})}
  case 'supply_refuse_refund':{if(!andreaScenario)return refused();const r=supplyFixtures.find(x=>x.id===body.p_id&&x.status==='bought'&&!x.invoice_received);if(!r)return refused();r.status='refund_refused';r.reason='Facture non remise';supplyEvent(r,'Remboursement refusé · moniteur informé (simulation)');return response({})}
@@ -158,6 +159,6 @@ async function demoFetch(input,options={}){
  }
 }
 window.fetch=demoFetch;
-window.__SC_DEMO__=Object.freeze({isolated:true,profile:andreaScenario?'Andrea · Référente matériel':effectifScenario?'Moniteur désigné pour l’effectif':'Moniteur standard',andreaScenario,effectifScenario,serviceDate,publishedMonths:months.slice()});
+window.__SC_DEMO__=Object.freeze({isolated:true,profile:andreaScenario?'Andrea · Référente matériel':afieScenario?'Afie · Responsable du département':adminScenario?'Ashley · Administration':effectifScenario?'Moniteur désigné pour l’effectif':'Moniteur standard',andreaScenario,afieScenario,adminScenario,materialScenario,effectifScenario,serviceDate,publishedMonths:months.slice()});
 document.addEventListener('DOMContentLoaded',()=>{document.title+=' — démonstration';const logout=document.getElementById('logout');if(logout)logout.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(confirm('Réinitialiser la démonstration ?'))location.reload()},true)});
 })();
