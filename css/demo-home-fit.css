@@ -264,3 +264,20 @@ body[data-sc-demo-profile="abigail"] #cntRoot .eff-date-title{margin:6px 0;paddi
 body[data-sc-demo-profile="abigail"] #cntRoot .eff-upcoming{background:#fffaf0;border:1px solid white;margin-top:8px;padding:8px;border-radius:14px}
 body[data-sc-demo-profile="abigail"] #cntRoot .eff-upcoming>summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:550 13px Nunito,sans-serif;color:#553679}
 @media(max-height:700px){body[data-sc-demo-profile="abigail"] main.member-space:has(#view-counter:not([hidden])) > header.app-head{height:80px;min-height:80px}body[data-sc-demo-profile="abigail"] main.member-space:has(#view-counter:not([hidden])) > header.app-head > img{width:155px!important;height:80px!important}}
+
+/* Saisie Abigaïl : une seule date et un seul créneau visibles, aucun empilement. */
+body[data-sc-demo-profile="abigail"] #cntRoot:has(.eff-svc-head){display:block;min-width:0}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center;margin:0 0 7px;min-height:44px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-head .eff-module-back{min-height:44px;width:44px;height:44px;margin:0;padding:0;border-radius:15px;font:500 30px/1 Nunito,sans-serif}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-title{font:500 clamp(20px,5.4vw,24px)/1.15 Fredoka,Nunito,sans-serif;margin:0;text-align:center;padding:0;background:none}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-controls{display:grid;gap:7px;margin:0 0 10px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-controls select{width:100%;min-width:0;margin:0;min-height:44px;font:550 16px Nunito,sans-serif;padding:6px 9px;border-radius:13px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-slot{min-height:44px;border:1px solid white;color:#533774;background:#fffaf0;border-radius:13px;font:550 13px Nunito,sans-serif;cursor:pointer}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-slot.on{background:#69408e;color:white}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-slot:disabled{opacity:.55}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-compact-grid{grid-auto-rows:auto;gap:7px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-compact-grid .eff-service-choice{min-height:61px;padding:5px 3px;gap:2px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-compact-grid .eff-service-choice strong{font:500 14px/1.1 Fredoka,Nunito,sans-serif}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-compact-grid .eff-service-choice small{font:500 11px/1.1 Nunito,sans-serif}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-svc-note{font:500 12px Nunito,sans-serif;text-align:center;margin:6px 0}

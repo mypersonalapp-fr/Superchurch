@@ -155,7 +155,22 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  if(!canManage||busy||uncertain)return;
  effectifView='services';cur={preview:true,demo:true,service_date:today(),slot:'morning',section:'SK1',group_code:'SK1',generation:null};search='';counterScreen='home';registryReady=true;al=null;alSel=new Set();alTxt=alDetails=nm=last=birth=age=why=cm=msg=sexChoice='';nw=false;st='RAS';isNew=new Set();const ks=restore([{n:'Exemple A',s:'F',declared_age:6,group_code:'SK1',present:null},{n:'Exemple B',s:'G',declared_age:7,group_code:'SK1',present:null}]);girls=ks.filter(k=>k.s==='F').map(k=>k.n);boys=ks.filter(k=>k.s==='G').map(k=>k.n);draw();window.scrollTo(0,0);
  }
+ let serviceDateChoice='',serviceSlotChoice='morning';
+ function compactServiceScreen(){
+  const bar=el('div',null,'eff-svc-head');const back=moduleBack(goEffectifHome);back.textContent='‹';back.setAttribute('aria-label','Retour aux effectifs');bar.append(back,el('h2','Saisir un effectif','eff-svc-title'),el('span'));root.replaceChildren(bar);
+  const eligible=duties.filter(d=>(d.service_date<=today()&&d.can_edit!==false&&!d.read_only)||d.service_date>today());
+  const dates=[...new Set(eligible.map(d=>d.service_date))].sort();if(!dates.length){root.append(el('p','Aucun service ouvert ou à venir dans le planning.','eff-empty'));return}
+  if(!dates.includes(serviceDateChoice))serviceDateChoice=dates.filter(d=>d<=today()).at(-1)||dates[0];
+  const choices=el('div',null,'eff-svc-controls');
+  const date=el('select',null,'ad-input');date.setAttribute('aria-label','Date du service');for(const d of dates){const o=el('option',cap(dayYear(d))+(d>today()?' · À venir':''));o.value=d;date.append(o)}date.value=serviceDateChoice;date.onchange=()=>{serviceDateChoice=date.value;selectedSection='';draw()};choices.append(date);
+  const day=eligible.filter(d=>d.service_date===serviceDateChoice);const slots=[['morning','☀️ Matin'],['afternoon','🌤️ Après-midi']];if(!day.some(d=>d.slot===serviceSlotChoice))serviceSlotChoice=day[0]?.slot||'morning';
+  const seg=el('div',null,'eff-svc-slots');for(const [v,label] of slots){const b=button(label,'eff-svc-slot'+(serviceSlotChoice===v?' on':''),()=>{serviceSlotChoice=v;selectedSection='';draw()});b.disabled=!day.some(d=>d.slot===v);b.setAttribute('aria-pressed',String(serviceSlotChoice===v));seg.append(b)}choices.append(seg);
+  const scoped=day.filter(d=>d.slot===serviceSlotChoice);
+  const select=el('select',null,'ad-input');select.setAttribute('aria-label','Sélectionner un groupe');for(const [v,label] of [['','Tous les groupes'],...Object.entries(SECTIONS).filter(([id])=>scoped.some(d=>d.section===id))]){const o=el('option',label);o.value=v;select.append(o)}if(!Array.from(select.options).some(o=>o.value===selectedSection))selectedSection='';select.value=selectedSection;select.onchange=()=>{selectedSection=select.value;draw()};choices.append(select);root.append(choices);
+  const grid=el('div',null,'eff-dashboard-grid eff-svc-compact-grid');for(const d of scoped.filter(d=>!selectedSection||d.section===selectedSection)){const future=d.service_date>today(),b=button(null,'eff-tile cnt-duty eff-service-choice '+(future?'eff-service-future':d.submitted?'eff-green':'eff-violet'),()=>openDuty(d));b.append(el('strong',SECTIONS[d.section]||d.section),el('small',future?'À venir':d.submitted?'Transmis · modifier':d.service_date<today()?'Saisie ouverte':'À remplir'));b.disabled=future||d.read_only||d.can_edit===false;grid.append(b)}root.append(grid);if(serviceDateChoice>today())root.append(el('p','La saisie ouvre le jour du service programmé.','eff-svc-note'));
+ }
  function serviceScreen(){
+  if(window.__SC_DEMO__?.abigailScenario&&canManage&&canSelectGroup){compactServiceScreen();return}
   subpage('Saisir un effectif');
   if(canManage){const test=button('🧪 Essayer la saisie · sans enregistrement','eff-preview-start',startPreview);root.append(test);}
   const eligible=duties.filter(d=>(d.service_date<=today()&&d.can_edit!==false&&!d.read_only)||d.service_date>today());
