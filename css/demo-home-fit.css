@@ -46,3 +46,24 @@ html.demo-home-fit,html.demo-home-fit body{overflow-y:hidden;overscroll-behavior
 .sp-andrea .sp-small,.sp-andrea .sp-btn{min-height:44px}
 .sp-andrea .sp-andrea-prices .sp-tile{min-height:70px}
 @media(max-width:350px){.sp-andrea .sp-q{gap:2px}.sp-andrea .sp-q span{min-width:12px}}
+
+/* Statistiques : quatre indicateurs, groupes en cartes et export dans une page séparée. */
+.sp-andrea-st-title{font:600 20px/1.2 Fredoka,Nunito,sans-serif;text-align:center;margin:10px 0;color:#3e1b68}
+.sp-andrea-st-field{display:block;font:700 12px/1.25 Nunito,sans-serif;color:#553679;margin:8px 0 11px}
+.sp-andrea-st-field select{display:block;width:100%;max-width:100%;min-height:44px;font-size:16px;margin-top:4px;padding:8px 10px}
+.sp-andrea-st-kpis .sp-andrea-st-card{min-height:82px;padding:8px 4px;gap:3px}
+.sp-andrea-st-kpis .sp-andrea-st-card b{font-size:clamp(17px,5.2vw,24px)}
+.sp-andrea-st-section{font:600 17px Fredoka,Nunito,sans-serif;text-align:center;margin:12px 0 8px;color:#3e1b68}
+.sp-andrea-st-groups .sp-tile{min-height:68px;padding:7px 4px;gap:4px}
+.sp-andrea-st-groups .sp-tile b{font-size:clamp(16px,4.6vw,20px)}
+.sp-andrea-st-groups .sp-tile strong{font-size:12px;line-height:1.15;overflow-wrap:normal}
+.sp-andrea-st-empty{min-height:92px;gap:6px;padding:10px}
+.sp-andrea-report-open{min-height:72px;margin-top:10px}
+.sp-andrea-report-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.sp-andrea-report-choices .sp-tile{min-height:86px;padding:8px 4px}
+.sp-andrea-report-choices .sp-tile:first-child{grid-column:1/-1}
+.sp-andrea-report-page .sp-andrea-st-back{min-height:44px}
+.sp-andrea:has(.sp-andrea-report-page)>.sp-tabs{display:none}
+.sp-andrea:has(.sp-andrea-report-page)>p.sp-note{display:none}
+/* Dans un rapport, un seul bouton de retour, comme les autres sous-pages. */
+#view-supplies:has(.sp-andrea-report-page)>button.mono-back,#view-supplies:has(.sp-andrea-report-page)>h2{display:none!important}

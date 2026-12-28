@@ -11,7 +11,7 @@ import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
 import {initCounter} from './mono-counter.js?v=mono-demo-3';
 import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
-import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=mono-demo-andrea-1';
+import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=mono-demo-andrea-2';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;

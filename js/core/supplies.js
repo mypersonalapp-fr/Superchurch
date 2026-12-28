@@ -44,6 +44,7 @@ export async function renderSupplyStats(root,ctx,opts={}){
   if(opts.quiet){root.replaceChildren();return false}
   root.replaceChildren(el('p','Statistiques réservées à Andrea, Afie et aux admins.','sp-note'));return false;
  }
+ if(opts.compact){renderCompactSupplyStats(root,rows);return true;}
  const months=[...new Set(rows.map(r=>r.month))].sort().reverse();
  let cur='all',shown=false,reportKind='bord',reportGroup='all';
  function draw(){
@@ -91,6 +92,52 @@ export async function renderSupplyStats(root,ctx,opts={}){
  draw();return true;
 }
 
+
+// Démo Andrea : statistiques organisées en pages, sans listes de barres.
+function renderCompactSupplyStats(root,rows){
+ const months=[...new Set(rows.map(r=>r.month))].sort().reverse();
+ const groupKeys=['BBZ','SK1','SK2/CK','TTF/TTG'];
+ const colour=['c1','c4','c5','c6'];
+ let period='all',page='overview',kind='bord',group='all';
+ const periodLabel=()=>period==='all'?'Depuis le début':mlabel(period);
+ const data=()=>rows.filter(r=>period==='all'||r.month===period);
+ const button=(label,cls,fn)=>{const b=el('button',label,cls);b.type='button';b.onclick=fn;return b};
+ const heading=(t)=>el('h3',t,'sp-andrea-st-title');
+ const select=(label,options,value,change)=>{const w=el('label',label,'sp-andrea-st-field');const s=el('select',null,'ad-input');s.setAttribute('aria-label',label);for(const [v,t] of options){const o=el('option',t);o.value=v;s.append(o)}s.value=value;s.onchange=()=>change(s.value);w.append(s);return w};
+ const card=(icon,label,value,cls)=>{const t=el('div',null,'sp-tile sp-andrea-st-card '+cls);t.append(el('span',icon,'sp-e'),el('b',value),el('strong',label));return t};
+ const move=p=>{page=p;draw();window.scrollTo(0,0)};
+ function draw(){
+  root.replaceChildren();root.classList.toggle('sp-andrea-report-page',page==='reports');
+  if(page==='reports'){
+   root.append(button('‹ Statistiques','sp-small sp-andrea-st-back',()=>move('overview')),heading('Rapports de dépenses'));
+   root.append(select('Période',[['all','Depuis le début'],...months.map(m=>[m,mlabel(m)])],period,v=>{period=v;draw()}));
+   root.append(el('p','Choisir un rapport','sp-sub'));const choices=el('div',null,'sp-andrea-report-choices');
+   const icons=['📊','👥','💡'];const desc=['Vue globale des dépenses','Répartition des dépenses par groupe','Points clés et analyse'];
+   for(const [i,r] of OPS_KINDS.entries()){
+    const b=button(null,'sp-tile c'+(i===0?3:i===1?4:5)+(kind===r.k?' sel':''),()=>{kind=r.k;draw()});
+    b.setAttribute('aria-pressed',String(kind===r.k));b.append(el('span',icons[i],'sp-e'),el('strong',r.n),el('small',desc[i]));choices.append(b)
+   }
+   root.append(choices,select('Groupe du rapport',[['all','Tous les groupes'],...groupKeys.map(g=>[g,gname(g)])],group,v=>{group=v;draw()}));
+   const reportTitle=()=>periodLabel()+' · '+(group==='all'?'Tous les groupes':gname(group));
+   const scoped=()=>expenseRows(rows.filter(r=>group==='all'||r.group===group),period);
+   const actions=el('div',null,'sp-grid');
+   const err=el('p',null,'sp-err');
+   const pdf=button('🖨 PDF','sp-small',()=>{try{const html=opsReportHtml('expense',kind,scoped(),reportTitle());const w=window.open('','_blank');if(!w){err.textContent='Autorise les fenêtres pour enregistrer le PDF.';return}w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch{}},600)}catch(e){err.textContent=e.message}});
+   const excel=button('📥 Excel','sp-small',()=>{try{const blob=opsReportXlsx('expense',kind,scoped(),reportTitle());const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='depenses-materiel-'+OPS_KINDS.find(r=>r.k===kind).f+'-'+(period==='all'?'depuis-le-debut':period)+(group==='all'?'':'-'+group.replace(/[^\w-]/g,'-'))+'.xlsx';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){err.textContent=e.message}});
+   actions.append(pdf,excel);root.append(actions,err,el('p','Rapports agrégés par groupe, sans détail nominatif.','sp-note'));return;
+  }
+  root.append(heading('Dépenses de matériel'),select('Période',[['all','Depuis le début'],...months.map(m=>[m,mlabel(m)])],period,v=>{period=v;draw()}));
+  const selected=data();const spent=selected.reduce((a,r)=>a+Number(r.spent),0),rb=selected.reduce((a,r)=>a+Number(r.reimbursed),0),n=selected.reduce((a,r)=>a+Number(r.n),0);
+  const grid=el('div',null,'sp-grid sp-andrea-st-kpis');
+  grid.append(card('💶','Total dépensé',eur(spent),'c3'),card('✅','Déjà remboursé',eur(rb),'c5'),card('⏳','À rembourser',eur(spent-rb),'c1'),card('🛒','Achats',String(n),'c4'));root.append(grid);
+  root.append(el('h3','Répartition par groupe','sp-andrea-st-section'));
+  if(!selected.length){const empty=el('div',null,'sp-tile c0 sp-w sp-andrea-st-empty');empty.append(el('span','📦','sp-e'),el('strong','Aucune dépense enregistrée'),el('small','Les achats apparaîtront ici au fur et à mesure.'));root.append(empty)}
+  else{const by=Object.fromEntries(groupKeys.map(g=>[g,0]));for(const r of selected)by[r.group]=(by[r.group]||0)+Number(r.spent);
+   const g=el('div',null,'sp-grid sp-andrea-st-groups');for(const [i,[k,value]] of Object.entries(by).entries()){const t=el('div',null,'sp-tile '+colour[i%4]);t.append(el('strong',gname(k)),el('b',eur(value)),el('small',spent?Math.round(value/spent*100)+' % du total':'0 % du total'));g.append(t)}root.append(g)}
+  const report=button(null,'sp-tile c3 sp-w sp-btn-tile sp-andrea-report-open',()=>move('reports'));report.append(el('span','📄','sp-e'),el('strong','Rapports de dépenses'),el('small','PDF ou Excel · Choisir et exporter ›'));root.append(report,el('p','Données agrégées · aucun détail nominatif','sp-note'));
+ }
+ draw();
+}
 
 // ---------- Rapport des dépenses (PDF avec camembert, histogramme et analyse ; Excel) ----------
 const GCOL={BBZ:'#e5be4a',SK1:'#7fb2e4','SK2/CK':'#93c760','TTF/TTG':'#e08db5'};
@@ -530,7 +577,7 @@ function tabs(){
  }
 
 
- function viewStats(){const v=el('div');renderSupplyStats(v,ctx);return v}
+ function viewStats(){const v=el('div');renderSupplyStats(v,ctx,{compact:demoManager});return v}
  function draw(){
   wrap.replaceChildren(tabs());if(demoManager){const p=el('p','Espace Andrea · démonstration fictive','sp-note');wrap.prepend(p)}
   if(S.role===undefined){wrap.append(el('p','Chargement…','sp-note'));return}
