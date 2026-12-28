@@ -16,3 +16,6 @@ Limite : les fixtures valident l'interface et ses décisions d'affichage, pas le
 
 ## Logo commun
 Le logo de l'accueil conserve une largeur de 200 px et une hauteur de 128 px, pour tous les profils. Le `viewBox` reste inchangé. Les deux lignes de lettres, leurs contours et leur relief sont centrés à l'intérieur de la tache violette ; les longueurs de texte sont fixes pour éviter les débordements suivant la police de secours. Les couleurs, les formes et les éléments décoratifs restent identiques. La comparaison de masques raster Chromium n'a trouvé aucun pixel des lettres en dehors de la tache avec une marge de sécurité d'une unité SVG, pour quatre configurations de police. Les rubriques internes conservent leur petite taille de logo.
+
+### Relief des lettres
+Faces dégradées colorées et contours arrondis, six couches de relief coloré ; les deux lignes conservent leur centrage. Le masque raster vérifie zéro débordement (marge intérieure d'une unité SVG) dans quatre configurations de police. La taille et la silhouette du logo sont inchangées.
