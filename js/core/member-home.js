@@ -1,3 +1,5 @@
+import {mountActivities} from './planning-activities.js';
+import {illustrationCategory} from './planning-programme.js';
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=exceptional-dates-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=sc-programme-1';
@@ -67,7 +69,7 @@ async function load(){
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Non autorisé');
   const personal=await request('/rest/v1/member_personal?select=birth_date&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(personal)||personal.length!==1){await logout();return}
-  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
+  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);if(E.NS==='.demo')$('group').textContent+=' · Démo';$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
   $('fullName').textContent=[m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ');
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Non renseigné';
@@ -218,38 +220,22 @@ const spAll=[...document.querySelectorAll('.av-wrap')];const spClose=()=>spAll.f
 $('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>chooseMode('admin');$('modeSwitch').onclick=()=>{if(!adminAllowed)return;try{sessionStorage.removeItem('sc.mode'+E.NS)}catch{}adminSpace.close();$('admin').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('modeChooser').hidden=false;selectedMode='member';};
 
 function initMemberProgramme(){
- const root=$('progList');
- let month,sequence=0;
- function add(parent,tag,value){
-  const node=document.createElement(tag);node.textContent=value;parent.append(node);return node;
- }
- function card(title){
-  const box=add(root,'article','');box.className='mono-card';add(box,'h3',title);return box;
- }
+ const root=$('progList');let sequence=0;
+ const showMessage=txt=>{const p=document.createElement('p');p.className='mono-card';p.textContent=txt;root.replaceChildren(p)};
  async function render(){
   const rev=++sequence,access=token;
-  $('progMonth').textContent=month.toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
-  root.replaceChildren();card('Chargement…');
-  try{
-   const data=await request('/rest/v1/rpc/member_published_programme','POST',{p_month:month.toISOString().slice(0,10)},access);
-   if(rev!==sequence||access!==token)return;
-   root.replaceChildren();
-   if(!data.has_planning){card('Aucun planning publié pour ce mois.');return}
-   if(data.verse?.trim())add(card('Verset du mois'),'p',data.verse);
-   for(const day of data.days){
-    const box=card(new Date(day.date+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}));
-    for(const [label,value] of [['Matin · Message à enseigner',day.message],['Après-midi · Activité',day.activity]]){
-     add(box,'strong',label);add(box,'p',value?.trim()||'À venir');
-    }
-   }
-  }catch{
-   if(rev!==sequence||access!==token)return;
-   root.replaceChildren();add(card('Programme indisponible'),'button','Réessayer').onclick=render;
-  }
- }
- document.querySelector('[data-open="programme"]').addEventListener('click',()=>{
   const [m,y]=new Intl.DateTimeFormat('fr-FR',{month:'2-digit',year:'numeric',timeZone:'Europe/Paris'}).format(new Date()).split('/');
-  month=new Date(Date.UTC(+y,+m-1,1));render();
- });
- for(const [id,delta] of [['progPrev',-1],['progNext',1]])$(id).onclick=()=>{month.setUTCMonth(month.getUTCMonth()+delta);render()};
+  const initial=String(y)+'-'+String(m).padStart(2,'0');
+  const months=[-1,0,1].map(n=>new Date(Date.UTC(+y,+m-1+n,1)).toISOString().slice(0,10));
+  showMessage('Chargement…');
+  try{
+   const data=await Promise.all(months.map(p_month=>request('/rest/v1/rpc/member_published_programme','POST',{p_month},access)));
+   if(rev!==sequence||access!==token)return;
+   const byDate=new Map();
+   for(const published of data)if(published.has_planning)for(const d of published.days||[])byDate.set(d.date,{date:d.date,message:d.message||'',activity:d.activity||'',illustration:illustrationCategory(d.activity)});
+   const entries=[...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
+   mountActivities(root,entries,initial);
+  }catch{if(rev===sequence&&access===token)showMessage('Programme indisponible pour le moment.')}
+ }
+ document.querySelector('[data-open="programme"]').addEventListener('click',render);
 }

@@ -1,0 +1,31 @@
+/* Démonstration : uniquement l'accueil standard. Le logo, les autres rubriques et leurs retours restent inchangés. */
+#monoHome .mono-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(var(--demo-tile-h,112px),auto);gap:8px 9px!important}
+#monoHome .mono-tile{min-height:var(--demo-tile-h,112px);height:auto;padding:5px 3px;gap:4px}
+#monoHome .mono-tile .ad-ico img{width:clamp(23px,calc(var(--demo-tile-h,112px)*.40),46px);height:clamp(23px,calc(var(--demo-tile-h,112px)*.40),46px);object-fit:contain;margin:0}
+#monoHome .mono-tile[data-open=programme] .ad-ico{font-size:clamp(23px,calc(var(--demo-tile-h,112px)*.37),30px)}
+#monoHome .mono-tile strong{font-size:clamp(11px,3.55vw,14px);line-height:1.13}
+html.demo-home-fit,html.demo-home-fit body{overflow-y:hidden;overscroll-behavior-y:none}
+@media(max-height:740px){
+ .member-space:has(#monoHome:not([hidden])) .mono-hero{margin:4px 0!important;padding:7px 10px}
+ .member-space:has(#monoHome:not([hidden])) .app-head{padding-bottom:0}
+ .member-space:has(#monoHome:not([hidden])) #homeCal .hc-day{padding:3px 2px}
+ .member-space:has(#monoHome:not([hidden])) #monoHome .mono-tiles{margin:8px 0 4px!important;gap:6px!important}
+ .member-space:has(#monoHome:not([hidden])) #verseCard{padding:7px 10px}
+ .member-space:has(#monoHome:not([hidden])) #verseCard p{font-size:12px;line-height:1.4}
+ main.member-space:has(#monoHome:not([hidden])){padding-bottom:8px}
+}
+@media(max-width:350px){#monoHome .mono-tile strong{font-size:11px}}
+/* Même composant Activités et messages que le module d'origine, intégré au fond commun. */
+#view-programme .sc-activities{padding:0;background:transparent}
+#view-programme .sc-activities>h2{display:none}
+#view-programme .sc-date-grid button{overflow-x:visible;min-height:44px}
+#view-programme .sc-activities select,#view-programme .sc-activities button{min-height:44px}
+#view-programme .sc-date-message,#view-programme .sc-date-activity{overflow-wrap:break-word;word-break:normal}
+#view-programme .sc-activities article p{overflow-x:visible;overflow-wrap:break-word}
+@media(max-height:620px) and (max-width:355px){
+ main.member-space:has(#monoHome:not([hidden])){padding-top:calc(max(5px,env(safe-area-inset-top)) + 1.5px);padding-bottom:4px}
+ .member-space:has(#monoHome:not([hidden])) .mono-hero{margin:1px 0!important;padding:5px 8px}
+ .member-space:has(#monoHome:not([hidden])) #homeCal{margin:2px 0!important;padding:0!important}
+ .member-space:has(#monoHome:not([hidden])) #monoHome .mono-tiles{margin:4px 0 2px!important;gap:5px!important}
+ .member-space:has(#monoHome:not([hidden])) #verseCard{padding:4px 9px}
+}
