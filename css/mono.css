@@ -785,3 +785,14 @@ main.member-space.admin-view{padding-top:13.5px}
 #cntRoot .eff-service-choice.eff-service-future:disabled{opacity:1;filter:none;background:#fff7e2;color:#776785}
 #cntRoot .eff-late-slot .eff-dashboard-grid:has(> :only-child)>*{grid-column:1/-1;justify-self:center;width:min(100%,240px)}
 #cntRoot .cnt-alnone{background:#fffcf8;border:2px solid #fff;border-radius:20px;padding:14px;box-shadow:0 3px 0 #d9c8e8;}
+
+/* SC-MONO-COMMON : raccourci de profil standard ; aucune autorisation ajoutée. */
+.av-profile-dot{position:absolute;right:-8px;bottom:-6px;width:26px;height:26px;padding:0;border-radius:10px;border:2px solid #fff;background:linear-gradient(180deg,#eadcfa,#d0b4f0);box-shadow:0 2px 0 #b196d8;color:#4a2a7a;font:800 14px/1 Nunito,Arial,sans-serif;display:grid;place-items:center;min-height:0;cursor:pointer}
+.av-profile-dot[hidden]{display:none!important}
+.av-profile-dot:active{transform:translateY(2px);box-shadow:none}
+/* Le verset publié reprend l'unique cartouche violet de l'accueil.
+   Le texte fixe reste uniquement sur le choix d'espace, jamais en doublon. */
+.member-space:has(#home:not([hidden]) #memberArea:not([hidden]) #monoHome:not([hidden])) > p.private{display:none!important}
+#monoHome #verseCard{border:2px solid #c8b7ee;border-radius:40px;background:#f6eeff;padding:11px 15px;text-align:center;color:#30204f;margin: auto 8px 0}
+#monoHome #verseCard > small{display:none}
+#monoHome #verseCard p{font-size:14px;font-weight:800;line-height:1.55}

@@ -89,7 +89,7 @@ async function load(){
      out.textContent=msg;f.hidden=true;eb.hidden=false;
     }catch{out.textContent='Non enregistré. Vérifie les informations et réessaie.'}
    }}
-  adminAllowed=m.is_admin===true;document.querySelectorAll('.av-dot').forEach(b=>b.hidden=!adminAllowed);$('admin').hidden=true;let position=null;
+  adminAllowed=m.is_admin===true;document.querySelectorAll('.av-dot').forEach(b=>b.hidden=!adminAllowed);$('memberProfileShortcut').hidden=adminAllowed;$('admin').hidden=true;let position=null;
   try {
    const rights=await request('/rest/v1/rpc/my_department_permissions','POST',{},token);position=rights?.position||null;
    const labels=[];
