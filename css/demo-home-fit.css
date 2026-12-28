@@ -141,3 +141,78 @@ html.demo-home-fit,html.demo-home-fit body{overflow-y:hidden;overscroll-behavior
 .sp-layout-1 .sp-carnet-tab{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:64px;padding:7px 3px}
 .sp-layout-1 .sp-carnet-tab span{font-size:clamp(23px,6.1vw,27px);line-height:1.1}
 .sp-layout-1 .sp-carnet-tab small{font-size:clamp(10px,2.8vw,12.5px);line-height:1.15}
+
+/* Portefeuille anglais : en-tête unique à tous les profils, mêmes proportions.
+   Le tiroir vertical est compact, la navigation se fait au-dessus du carnet. */
+main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp-portfolio),
+main.member-space:has(#admin:not([hidden]) .sp-portfolio){
+ width:100%;max-width:760px!important;box-sizing:border-box;padding:8px 10px 12px!important;margin:0 auto!important;
+}
+main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp-portfolio)>header.app-head,
+main.member-space:has(#admin:not([hidden]) .sp-portfolio)>header.app-head{
+ display:flex;align-items:center;justify-content:center;height:104px;min-height:104px;padding:0!important;margin:0!important;
+}
+main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp-portfolio)>header.app-head>img,
+main.member-space:has(#admin:not([hidden]) .sp-portfolio)>header.app-head>img{
+ width:180px!important;height:104px!important;max-width:100%!important;max-height:none!important;margin:0!important;object-fit:contain;
+}
+main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp-portfolio)>header.app-head>.mono-bell,
+main.member-space:has(#admin:not([hidden]) .sp-portfolio)>header.app-head>.mono-bell{display:none!important}
+#view-supplies:has(.sp-portfolio)>button.mono-back,#view-supplies:has(.sp-portfolio)>h2,
+#adminApp:has(.sp-portfolio)>.av-wrap,#adminApp:has(.sp-portfolio)>#adTitle,#adminApp:has(.sp-portfolio)>#adBack{
+ display:none!important
+}
+#adminApp:has(.sp-portfolio),#adminApp:has(.sp-portfolio) #adView,#adminApp:has(.sp-portfolio) .sp-box,
+#view-supplies:has(.sp-portfolio),#view-supplies:has(.sp-portfolio) #supRoot{
+ margin:0!important;padding:0!important;min-width:0;width:100%;max-width:100%;border:0;box-shadow:none;background:transparent;
+}
+.sp-portfolio{font-weight:500;min-width:0}
+.sp-portfolio-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;min-height:44px;margin:0 0 6px;gap:4px}
+.sp-portfolio .sp-portfolio-title{font:500 clamp(20px,5.6vw,24px)/1.15 Fredoka,Nunito,sans-serif;color:#3e1b68;text-align:center;margin:0!important;padding:0;min-width:0}
+.sp-portfolio-back{width:44px;height:44px;min-height:44px;margin:0;border:1px solid #fff;background:#f0e2ff;color:#63379a;border-radius:15px;box-shadow:0 2px 0 #cbb0e9;font:500 30px/1 Nunito,sans-serif;cursor:pointer;padding:0}
+.sp-portfolio.sp-layout-1:not(.sp-layout-detail):not(:has(.sp-andrea-report-page)) .sp-layout-shell{
+ grid-template-columns:clamp(62px,17vw,72px) minmax(0,1fr);align-items:stretch;gap:0;min-width:0;
+}
+.sp-portfolio.sp-layout-1 .sp-carnet-tabs{grid-template-rows:repeat(7,minmax(44px,1fr));min-height:332px;max-height:510px;gap:3px;align-self:stretch}
+.sp-portfolio.sp-layout-1 .sp-carnet-tab{min-height:44px;padding:3px 1px;gap:2px;border-radius:10px 0 0 10px;box-shadow:none}
+.sp-portfolio.sp-layout-1 .sp-carnet-tab span{font-size:clamp(17px,4.7vw,21px);line-height:1}
+.sp-portfolio.sp-layout-1 .sp-carnet-tab small{font:550 clamp(9px,2.4vw,11px)/1.1 Nunito,sans-serif;white-space:normal;overflow-wrap:normal;word-break:normal}
+.sp-portfolio.sp-layout-1 .sp-layout-pane{min-height:332px;padding:8px 6px;border-radius:13px;border-width:1px;min-width:0;max-width:100%}
+.sp-portfolio .sp-mgr-welcome{margin:0 0 8px}
+.sp-portfolio .sp-mgr-welcome h3{font:500 17px/1.15 Fredoka,Nunito,sans-serif;margin:3px 0 4px}
+.sp-portfolio .sp-mgr-welcome p{font:500 11px/1.2 Nunito,sans-serif;margin:2px 0}
+.sp-portfolio .sp-grid,.sp-portfolio .sp-mgr-grid{gap:6px;margin-bottom:6px}
+.sp-portfolio .sp-layout-pane .sp-grid,.sp-portfolio .sp-layout-pane .sp-grid.sp-g3,.sp-portfolio .sp-layout-pane .sp-grid.sp-g4,.sp-portfolio .sp-layout-pane .sp-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sp-portfolio .sp-mgr-tile{min-height:77px;border-radius:10px;padding:6px 3px;gap:3px;box-shadow:0 1px 0 #ddd0e9}
+.sp-portfolio .sp-mgr-icon{font-size:20px;line-height:1}
+.sp-portfolio .sp-mgr-words{gap:2px}
+.sp-portfolio .sp-mgr-words strong,.sp-portfolio .sp-tile strong{font:500 clamp(11px,3vw,13px)/1.15 Fredoka,Nunito,sans-serif;word-break:normal;overflow-wrap:normal}
+.sp-portfolio .sp-mgr-words small,.sp-portfolio .sp-tile small{font:500 11px/1.15 Nunito,sans-serif}
+.sp-portfolio .sp-tile b,.sp-portfolio .sp-mgr-count{font:550 19px/1.05 Fredoka,Nunito,sans-serif}
+.sp-portfolio .sp-tile{border-radius:11px;padding:6px 3px;gap:3px}
+.sp-portfolio .sp-tile .sp-e{font-size:20px;line-height:1}
+.sp-portfolio .sp-sub,.sp-portfolio .sp-h3,.sp-portfolio .sp-mgr-heading{font:500 15px/1.2 Fredoka,Nunito,sans-serif;margin:5px 0}
+.sp-portfolio .sp-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.sp-portfolio .sp-cats .sp-tile{min-height:60px;padding:4px 2px}
+.sp-portfolio .sp-cats .sp-e{font-size:18px}
+.sp-portfolio .sp-steps{gap:5px;margin:2px 0 4px}
+.sp-portfolio .sp-steps i{width:22px;height:6px}
+.sp-portfolio .sp-btn,.sp-portfolio .sp-small{min-height:44px;font-weight:550;margin:5px 0;padding:5px 8px;border-radius:14px}
+.sp-portfolio .sp-note{font-weight:500;font-size:10px;margin:4px 0}
+.sp-portfolio .sp-root input,.sp-portfolio input,.sp-portfolio select{min-height:44px!important;font-size:16px!important;font-weight:500}
+.sp-portfolio .sp-card{padding:8px;margin:0 0 6px;border-radius:12px}
+.sp-portfolio .sp-andrea-st-title{font:500 17px/1.1 Fredoka,Nunito,sans-serif;margin:3px 0 5px}
+.sp-portfolio .sp-andrea-st-field{font:500 11px/1.1 Nunito,sans-serif;margin:5px 0}
+.sp-portfolio .sp-andrea-st-field select{margin-top:2px}
+.sp-portfolio .sp-andrea-st-kpis .sp-andrea-st-card,.sp-portfolio .sp-andrea-st-groups .sp-tile{min-height:55px;gap:2px;padding:4px 2px}
+.sp-portfolio .sp-andrea-st-section{font:500 15px/1.15 Fredoka,Nunito,sans-serif;margin:5px 0}
+.sp-portfolio .sp-andrea-report-open{min-height:53px;margin:3px 0}
+.sp-portfolio .sp-andrea-report-page .sp-andrea-st-back,.sp-portfolio.sp-layout-detail .sp-layout-pane>div>button.sp-small:first-child{display:none!important}
+.sp-portfolio .sp-mgr-list .sp-tile,.sp-portfolio .sp-mgr-folders .sp-tile{min-height:60px;padding:5px 3px}
+@media(min-width:390px){.sp-portfolio .sp-cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:700px){
+ main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp-portfolio)>header.app-head,main.member-space:has(#admin:not([hidden]) .sp-portfolio)>header.app-head{height:80px;min-height:80px}
+ main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp-portfolio)>header.app-head>img,main.member-space:has(#admin:not([hidden]) .sp-portfolio)>header.app-head>img{width:155px!important;height:80px!important}
+}
+main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp-portfolio) #memberArea{top:0!important;margin:0!important;padding:0!important}
+.sp-portfolio:has(.sp-andrea-report-page) .sp-andrea-report-page .sp-andrea-st-title{display:none}

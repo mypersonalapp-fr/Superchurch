@@ -30,3 +30,6 @@ Ajouter `?effectif=1` à espace.html. Le profil fictif Sarah est désigné pour 
 
 ## Portefeuille anglais validé
 Le même carnet est ouvert pour Andrea, Afie et Ashley (administration) en ajoutant `portefeuille=1` et le profil fictif. La page d'administration ouvre directement Matériel via son vrai menu. Andrea donne son avis initial et gère factures/remboursements ; Afie décide après avis favorable ; l'administrateur observe sans décider ni rembourser. Les actions interdites sont refusées par le serveur simulé. Cette démonstration isolée ne configure aucun droit Supabase réel et ne doit pas être fusionnée dans main.
+
+### Ergonomie commune (révision 6)
+Un seul en-tête et une seule flèche de retour au-dessus de la page, logo commun 180 × 104 px (155 × 80 px sur les écrans courts), onglets 62–72 px de large et cibles d'au moins 44 px, cartes et typographie moins épaisses. Les écrans principaux tiennent sur un écran iPhone 428 × 730 ; les formulaires longs défilent verticalement si nécessaire. Aucun défilement horizontal. Les droits restent inchangés.
