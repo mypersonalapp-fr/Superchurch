@@ -36,3 +36,6 @@ Un seul en-tête et une seule flèche de retour au-dessus de la page, logo commu
 
 ### Tableau de bord n°2
 Le choix `tableau=1` ouvre la deuxième maquette sans onglets verticaux pour Andrea, Afie et l’administration. Les six cartes de suivi et les deux cartes personnelles utilisent les mêmes droits et données fictives que le carnet, avec le même en-tête et le retour supérieur. Le carnet reste uniquement disponible pour comparaison via `portefeuille=1`.
+
+## Abigaïl — gestion des effectifs
+Profil de démonstration `profil=abigail`, même espace moniteur et même interface Effectif. La permission fictive donne le sélecteur de groupe, les bilans, les retards, la régularisation, le registre, les fiches allergies, statistiques et exports. Aucun menu d'administration, planning Studio, validation matériel générale, suppression globale ni accès Supabase. Toutes les données d'enfants, les bilans et les informations médicales sont fictifs, les actions ne vivent qu'en mémoire.

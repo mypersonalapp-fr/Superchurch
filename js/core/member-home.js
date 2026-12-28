@@ -9,7 +9,7 @@ import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=mono-demo-3';
+import {initCounter} from './mono-counter.js?v=abigail-1';
 import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
 import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=tableau-1';
 import {askSheet} from './sheet.js';
@@ -69,7 +69,7 @@ async function load(){
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Non autorisé');
   const personal=await request('/rest/v1/member_personal?select=birth_date&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(personal)||personal.length!==1){await logout();return}
-  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);if(E.NS==='.demo')$('group').textContent+=window.__SC_DEMO__?.andreaScenario?' · Matériel · Démo':' · Démo';$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
+  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);if(E.NS==='.demo')$('group').textContent=window.__SC_DEMO__?.abigailScenario?'Référente effectifs · Démo':$('group').textContent+(window.__SC_DEMO__?.andreaScenario?' · Matériel · Démo':' · Démo');$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
   $('fullName').textContent=[m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ');
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Non renseigné';
@@ -104,7 +104,7 @@ async function load(){
    if(rights?.statistics)labels.push('Statistiques et exports');
    if(m.is_admin)labels.push('Administrateur : effectifs, statistiques, planning, absences reçues');
    else{if(m.can_view_stats)labels.push('Effectifs et statistiques');if(m.can_plan)labels.push('Planning Studio')}
-   if(m.can_export&&!rights?.statistics)labels.push('Export des données');
+   if(m.can_export&&!rights?.statistics)labels.push('Export des données');if(window.__SC_DEMO__?.abigailScenario)labels.push('Effectifs : tous les groupes, régularisation, fiches individuelles, statistiques et exports confidentiels');
    {const box=$('permissionList'),grid=document.createElement('div'),det=document.createElement('div');grid.className='pp-grid';det.className='pp-det';
    const ico=t=>/publication/i.test(t)?'📣':/admin/i.test(t)?'🛡️':/valid/i.test(t)?'✅':/planning/i.test(t)?'📅':/export/i.test(t)?'📤':/stat|effectif/i.test(t)?'📊':'🔑';
    const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);

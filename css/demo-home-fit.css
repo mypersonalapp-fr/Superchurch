@@ -245,3 +245,22 @@ main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp
 .sp-portfolio.sp-layout-2 .sp-andrea-st-section{font:500 14px/1.15 Fredoka,Nunito,sans-serif}
 .sp-portfolio.sp-layout-2 .sp-andrea-st-kpis .sp-andrea-st-card .sp-e,
 .sp-portfolio.sp-layout-2 .sp-andrea-report-open .sp-e{font-size:18px}
+
+/* Abigaïl : même logo et proportions que le tableau de bord matériel validé. */
+body[data-sc-demo-profile="abigail"] main.member-space:has(#view-counter:not([hidden])) > header.app-head{display:flex;align-items:center;justify-content:center;height:104px;min-height:104px;padding:0!important;margin:0!important}
+body[data-sc-demo-profile="abigail"] main.member-space:has(#view-counter:not([hidden])) > header.app-head > img{width:180px!important;height:104px!important;max-width:100%!important;max-height:none!important;object-fit:contain;margin:0!important}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-dashboard-grid{gap:8px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-start-grid{margin:5px 0 9px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-tile{min-height:76px;padding:7px 4px;gap:3px;border-radius:14px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-tile strong{font:500 14px/1.15 Fredoka,Nunito,sans-serif}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-tile small{font:500 11px/1.15 Nunito,sans-serif}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-tile .eff-icon{font-size:23px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-tile .eff-tile-count,body[data-sc-demo-profile="abigail"] #cntRoot .eff-tile .eff-kpi-value,body[data-sc-demo-profile="abigail"] #cntRoot .eff-tile strong.eff-late-kpi{font:550 19px/1.05 Fredoka,Nunito,sans-serif}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-section-title{font:500 17px/1.15 Fredoka,Nunito,sans-serif;margin:8px 0}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-page-title,body[data-sc-demo-profile="abigail"] #view-counter>h2{font:500 22px/1.15 Fredoka,Nunito,sans-serif;margin:5px 0 8px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-service-choice{min-height:62px;padding:6px 5px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-service-date{margin:8px 0}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-date-title{margin:6px 0;padding:6px;font-size:16px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-upcoming{background:#fffaf0;border:1px solid white;margin-top:8px;padding:8px;border-radius:14px}
+body[data-sc-demo-profile="abigail"] #cntRoot .eff-upcoming>summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:550 13px Nunito,sans-serif;color:#553679}
+@media(max-height:700px){body[data-sc-demo-profile="abigail"] main.member-space:has(#view-counter:not([hidden])) > header.app-head{height:80px;min-height:80px}body[data-sc-demo-profile="abigail"] main.member-space:has(#view-counter:not([hidden])) > header.app-head > img{width:155px!important;height:80px!important}}
