@@ -11,7 +11,7 @@ import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
 import {initCounter} from './mono-counter.js?v=mono-demo-3';
 import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
-import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-programme-1';
+import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=mono-demo-andrea-1';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
@@ -69,7 +69,7 @@ async function load(){
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Non autorisé');
   const personal=await request('/rest/v1/member_personal?select=birth_date&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(personal)||personal.length!==1){await logout();return}
-  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);if(E.NS==='.demo')$('group').textContent+=' · Démo';$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
+  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);if(E.NS==='.demo')$('group').textContent+=window.__SC_DEMO__?.andreaScenario?' · Matériel · Démo':' · Démo';$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
   $('fullName').textContent=[m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ');
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Non renseigné';

@@ -18,3 +18,6 @@ Recette navigateur : six largeurs (320,375,390,428,768,1024), ouverture de toute
 Ajouter `?effectif=1` à espace.html. Le profil fictif Sarah est désigné pour le SK1, dimanche matin simulé ; sans ce paramètre l’espace ordinaire approuvé demeure inchangé. Le composant réel mono-counter.js utilise un registre inventé en mémoire et une transmission locale idempotente, filtrée sur le service autorisé. Aucun appel réseau, fiche médicale historique, groupe sélectionnable ou droit de gestion globale. Le bilan ne peut pas être transmis tant que des enfants restent en attente.
 
 - Appel en deux colonnes sur mobile : filles à gauche, garçons à droite ; commandes Présent/Absent de 44 px minimum et marge intérieure contrôlée.
+
+## Profil Andrea
+`?profil=andrea` : espace moniteur identique avec habilitation fictive de gestion du matériel. Exemples inventés : demandes à traiter, avis favorable transmis à Afie (24 h par étape), achats autorisés, factures manquantes ou reçues, remboursement clôturé, refus et annulation archivés. Réponses serveur fictives : aucune notification réelle ni opération financière. Le profil n’obtient ni administration générale, ni accès aux effectifs globaux.

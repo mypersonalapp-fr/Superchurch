@@ -39,3 +39,10 @@ html.demo-home-fit,html.demo-home-fit body{overflow-y:hidden;overscroll-behavior
 #cntRoot .cnt-cols .cnt-kid>button.eff-presence{min-width:0;min-height:44px;padding:3px 1px;font-size:clamp(10px,2.9vw,12px);line-height:1.15;white-space:nowrap;border-radius:9px}
 #cntRoot .cnt-cols .cnt-kid>small{font-size:11px}
 @media(min-width:700px){#cntRoot .cnt-cols{gap:14px}#cntRoot .cnt-cols .cnt-col{padding:10px}#cntRoot .cnt-cols .cnt-kid{padding:10px}}
+
+/* Andrea : conserve les tuiles d’origine, cibles accessibles sur iPhone. */
+.sp-andrea .sp-q button{width:44px;height:44px;border-radius:22px;flex-shrink:0}
+.sp-andrea .sp-q{gap:3px}
+.sp-andrea .sp-small,.sp-andrea .sp-btn{min-height:44px}
+.sp-andrea .sp-andrea-prices .sp-tile{min-height:70px}
+@media(max-width:350px){.sp-andrea .sp-q{gap:2px}.sp-andrea .sp-q span{min-width:12px}}
