@@ -232,3 +232,16 @@ main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp
 .sp-portfolio.sp-layout-2 .sp-cats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sp-portfolio.sp-layout-2 .sp-andrea-st-kpis .sp-andrea-st-card,.sp-portfolio.sp-layout-2 .sp-andrea-st-groups .sp-tile{min-height:58px}
 @media(max-width:350px){.sp-portfolio.sp-layout-2 .sp-mgr-words strong{font-size:13px}.sp-portfolio.sp-layout-2 .sp-mgr-words small{font-size:11px}}
+
+/* Statistiques du tableau de bord : typographie réduite, sans toucher aux autres pages. */
+.sp-portfolio.sp-layout-2 .sp-andrea-st-kpis .sp-andrea-st-card b,
+.sp-portfolio.sp-layout-2 .sp-andrea-st-groups .sp-tile b{font:500 16px/1.1 Fredoka,Nunito,sans-serif}
+.sp-portfolio.sp-layout-2 .sp-andrea-st-kpis .sp-andrea-st-card strong,
+.sp-portfolio.sp-layout-2 .sp-andrea-st-groups .sp-tile strong,
+.sp-portfolio.sp-layout-2 .sp-andrea-report-open strong{font:500 11px/1.15 Fredoka,Nunito,sans-serif}
+.sp-portfolio.sp-layout-2 .sp-andrea-st-groups .sp-tile small,
+.sp-portfolio.sp-layout-2 .sp-andrea-report-open small{font:500 10px/1.15 Nunito,sans-serif}
+.sp-portfolio.sp-layout-2 .sp-andrea-st-title{font:500 15px/1.15 Fredoka,Nunito,sans-serif}
+.sp-portfolio.sp-layout-2 .sp-andrea-st-section{font:500 14px/1.15 Fredoka,Nunito,sans-serif}
+.sp-portfolio.sp-layout-2 .sp-andrea-st-kpis .sp-andrea-st-card .sp-e,
+.sp-portfolio.sp-layout-2 .sp-andrea-report-open .sp-e{font-size:18px}
