@@ -19,3 +19,6 @@ Le logo de l'accueil conserve une largeur de 200 px et une hauteur de 128 px, po
 
 ### Relief des lettres
 Faces dégradées colorées et contours arrondis, six couches de relief coloré ; les deux lignes conservent leur centrage. Le masque raster vérifie zéro débordement (marge intérieure d'une unité SVG) dans quatre configurations de police. La taille et la silhouette du logo sont inchangées.
+
+### Variante jouet 3D
+Lettres Fredoka arrondies converties en tracés vectoriels autonomes, reflets doux, faces bombées et extrusion colorée. La silhouette, le centrage, la palette et les dimensions de 200 × 128 px restent inchangés. Aucun pixel du texte ne sort de la zone de sécurité du masque. Le SVG réutilise les tracés pour limiter le poids.
