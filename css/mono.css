@@ -796,3 +796,6 @@ main.member-space.admin-view{padding-top:13.5px}
 #monoHome #verseCard{border:2px solid #c8b7ee;border-radius:40px;background:#f6eeff;padding:11px 15px;text-align:center;color:#30204f;margin: auto 8px 0}
 #monoHome #verseCard > small{display:none}
 #monoHome #verseCard p{font-size:14px;font-weight:800;line-height:1.55}
+/* SC-LOGO-COMMON : une dimension pour tous les accueils moniteur.
+   Le petit logo des rubriques et la cloche conservent leurs tailles. */
+html:not(.in-view) main.member-space:has(#home:not([hidden]) #memberArea:not([hidden]) #monoHome:not([hidden])) > header.app-head > img{width:200px!important;height:128px!important;max-width:100%!important;max-height:none!important;object-fit:contain}
