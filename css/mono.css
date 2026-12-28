@@ -785,3 +785,7 @@ main.member-space.admin-view{padding-top:13.5px}
 #cntRoot .eff-service-choice.eff-service-future:disabled{opacity:1;filter:none;background:#fff7e2;color:#776785}
 #cntRoot .eff-late-slot .eff-dashboard-grid:has(> :only-child)>*{grid-column:1/-1;justify-self:center;width:min(100%,240px)}
 #cntRoot .cnt-alnone{background:#fffcf8;border:2px solid #fff;border-radius:20px;padding:14px;box-shadow:0 3px 0 #d9c8e8;}
+
+/* SC-LOGO-COMMON : taille identique sur les accueils moniteur et administration, sans toucher aux rubriques internes. */
+main.member-space:has(#home:not([hidden]) #memberArea:not([hidden]) #monoHome:not([hidden])) > header.app-head > img,
+main.member-space:has(#home:not([hidden]) #admin:not([hidden]) #adBack[hidden]) > header.app-head > img{width:200px!important;height:128px!important;max-width:100%!important;max-height:none!important;object-fit:contain}
