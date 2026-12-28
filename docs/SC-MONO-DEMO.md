@@ -33,3 +33,6 @@ Le même carnet est ouvert pour Andrea, Afie et Ashley (administration) en ajout
 
 ### Ergonomie commune (révision 6)
 Un seul en-tête et une seule flèche de retour au-dessus de la page, logo commun 180 × 104 px (155 × 80 px sur les écrans courts), onglets 62–72 px de large et cibles d'au moins 44 px, cartes et typographie moins épaisses. Les écrans principaux tiennent sur un écran iPhone 428 × 730 ; les formulaires longs défilent verticalement si nécessaire. Aucun défilement horizontal. Les droits restent inchangés.
+
+### Tableau de bord n°2
+Le choix `tableau=1` ouvre la deuxième maquette sans onglets verticaux pour Andrea, Afie et l’administration. Les six cartes de suivi et les deux cartes personnelles utilisent les mêmes droits et données fictives que le carnet, avec le même en-tête et le retour supérieur. Le carnet reste uniquement disponible pour comparaison via `portefeuille=1`.

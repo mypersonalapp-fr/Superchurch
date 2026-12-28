@@ -216,3 +216,19 @@ main.member-space:has(#admin:not([hidden]) .sp-portfolio)>header.app-head>.mono-
 }
 main.member-space:has(#memberArea:not([hidden]) #view-supplies:not([hidden]) .sp-portfolio) #memberArea{top:0!important;margin:0!important;padding:0!important}
 .sp-portfolio:has(.sp-andrea-report-page) .sp-andrea-report-page .sp-andrea-st-title{display:none}
+
+/* Tableau de bord n°2, même en-tête commun : huit cartes compactes, sans rail. */
+.sp-portfolio.sp-layout-2 .sp-layout-shell{display:block;width:100%;min-width:0}
+.sp-portfolio.sp-layout-2 .sp-mgr-dashboard{display:block}
+.sp-portfolio.sp-layout-2 .sp-mgr-heading{margin:4px 0 7px;text-align:left;padding-left:4px;font:500 17px/1.1 Fredoka,Nunito,sans-serif}
+.sp-portfolio.sp-layout-2 .sp-mgr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 9px}
+.sp-portfolio.sp-layout-2 .sp-mgr-dashboard .sp-mgr-tile{min-height:77px;padding:8px 7px;gap:4px;border-radius:13px;border:1px solid #fff}
+.sp-portfolio.sp-layout-2 .sp-mgr-dashboard .sp-mgr-icon{font-size:23px}
+.sp-portfolio.sp-layout-2 .sp-mgr-dashboard .sp-mgr-count{font:550 17px/1 Fredoka,Nunito,sans-serif;top:7px;right:7px;min-width:22px;text-align:center;padding:4px 6px}
+.sp-portfolio.sp-layout-2 .sp-mgr-words strong{font-size:14px;font-weight:550}
+.sp-portfolio.sp-layout-2 .sp-mgr-words small{font-size:12px}
+.sp-portfolio.sp-layout-2 .sp-mgr-dashboard>.sp-mgr-grid:last-child .sp-mgr-tile{min-height:70px}
+.sp-portfolio.sp-layout-2.sp-layout-inner .sp-layout-pane{background:#fffaf0;border:1px solid #fff;padding:9px 10px;border-radius:14px;min-width:0}
+.sp-portfolio.sp-layout-2 .sp-cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sp-portfolio.sp-layout-2 .sp-andrea-st-kpis .sp-andrea-st-card,.sp-portfolio.sp-layout-2 .sp-andrea-st-groups .sp-tile{min-height:58px}
+@media(max-width:350px){.sp-portfolio.sp-layout-2 .sp-mgr-words strong{font-size:13px}.sp-portfolio.sp-layout-2 .sp-mgr-words small{font-size:11px}}

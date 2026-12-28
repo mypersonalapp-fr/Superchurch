@@ -184,8 +184,8 @@ export function attachSupplyStats(after,ctx){
 // ---------- Écran Matériel ----------
 export function mountSupplies(root,ctx){
  const rpc=makeRpc(ctx);
- const demoManager=window.__SC_DEMO__?.materialScenario===true;const chosen=demoManager&&new URLSearchParams(location.search).get('portefeuille')==='1';
- const requestedLayout=chosen?1:Number(new URLSearchParams(location.search).get('maquette'));const layoutPreview=demoManager&&[1,2,3,4,5].includes(requestedLayout);let layout=requestedLayout;
+ const demoManager=window.__SC_DEMO__?.materialScenario===true;const chosenDashboard=demoManager&&new URLSearchParams(location.search).get('tableau')==='1';const chosen=chosenDashboard||demoManager&&new URLSearchParams(location.search).get('portefeuille')==='1';
+ const requestedLayout=chosenDashboard?2:chosen?1:Number(new URLSearchParams(location.search).get('maquette'));const layoutPreview=demoManager&&[1,2,3,4,5].includes(requestedLayout);let layout=requestedLayout;
  const S={deskMode:'today',catOpen:null,tab:layoutPreview?'overview':demoManager?'check':'ask',role:undefined,items:null,sel:{},date:'',cal:false,off:0,step:1,err:'',autre:'',busy:false,
   my:null,got:{},amt:{},bought:null,queue:null,remark:{},remarkOpen:null,fold:null,pick:null,why:{},whyOther:{},reopenOpen:null,openReq:null,openPur:null,hist:{},badge:0,edit:null};
  const wrap=el('div',null,'sp-root'+(demoManager?' sp-andrea':''));root.replaceChildren(wrap);
