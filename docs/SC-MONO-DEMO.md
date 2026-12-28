@@ -23,3 +23,5 @@ Ajouter `?effectif=1` à espace.html. Le profil fictif Sarah est désigné pour 
 `?profil=andrea` : espace moniteur identique avec habilitation fictive de gestion du matériel. Exemples inventés : demandes à traiter, avis favorable transmis à Afie (24 h par étape), achats autorisés, factures manquantes ou reçues, remboursement clôturé, refus et annulation archivés. Réponses serveur fictives : aucune notification réelle ni opération financière. Le profil n’obtient ni administration générale, ni accès aux effectifs globaux.
 
 - Statistiques Andrea : quatre indicateurs en deux colonnes, répartition par groupe en cartes compactes, rapports sur écran distinct ; état vide démontrable via `?profil=andrea&vide=1`.
+
+- Cinq maquettes réellement navigables via `?profil=andrea&maquette=1…5` (carnet latéral, tableau de bord, classeur, parcours, bureau). Données et actions fictives partagées, onglets non répétés dans les sous-pages ; distinction factures à recevoir, remboursements prêts et archives.

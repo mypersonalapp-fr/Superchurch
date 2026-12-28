@@ -185,7 +185,8 @@ export function attachSupplyStats(after,ctx){
 export function mountSupplies(root,ctx){
  const rpc=makeRpc(ctx);
  const demoManager=window.__SC_DEMO__?.andreaScenario===true;
- const S={catOpen:null,tab:demoManager?'check':'ask',role:undefined,items:null,sel:{},date:'',cal:false,off:0,step:1,err:'',autre:'',busy:false,
+ const requestedLayout=Number(new URLSearchParams(location.search).get('maquette'));const layoutPreview=demoManager&&[1,2,3,4,5].includes(requestedLayout);let layout=requestedLayout;
+ const S={deskMode:'today',catOpen:null,tab:layoutPreview?'overview':demoManager?'check':'ask',role:undefined,items:null,sel:{},date:'',cal:false,off:0,step:1,err:'',autre:'',busy:false,
   my:null,got:{},amt:{},bought:null,queue:null,remark:{},remarkOpen:null,fold:null,pick:null,why:{},whyOther:{},reopenOpen:null,openReq:null,openPur:null,hist:{},badge:0,edit:null};
  const wrap=el('div',null,'sp-root'+(demoManager?' sp-andrea':''));root.replaceChildren(wrap);
  const say=m=>{S.err=m;draw()};
@@ -208,7 +209,7 @@ export function mountSupplies(root,ctx){
 
  function setTab(t){
   S.tab=t;S.err='';S.pick=null;S.openReq=null;S.openPur=null;S.edit=null;
-  if(t==='buy')loadMy();else if(t==='check')loadQueue();else if(t==='fold')loadFold();else draw();
+  if(t==='buy')loadMy();else if(t==='check'||t==='follow'||(layoutPreview&&t==='overview'))loadQueue();else if(['fold','invoice','reimburse','archive'].includes(t))loadFold();else draw();if(layoutPreview)window.scrollTo(0,0);
  }
 
 function tabs(){
@@ -426,6 +427,7 @@ function tabs(){
   const list=S.queue.requests.filter(mine),follow=demoManager?S.queue.requests.filter(x=>['to_control','approved'].includes(x.status)):[];
   const r=S.openReq?[...list,...follow].find(x=>x.id===S.openReq):null;
   if(S.openReq&&!r)S.openReq=null;
+  if(layoutPreview&&!r)return managerQueueCards(S.tab==='follow'?follow:list,S.tab==='follow');
   if(!r){
    if(!list.length&&!demoManager){const z=el('div',null,'sp-tile c5 sp-w');z.append(el('span','✅','sp-e'),el('strong','Rien à traiter'),el('small','Toutes les demandes sont à jour'));v.append(z);{const rbx=resetBtn();if(rbx)v.append(rbx)}return v}
    const np=S.queue.requests.filter(x=>x.status==='pending').length,nc=S.queue.requests.filter(x=>x.status==='to_control').length;
@@ -450,7 +452,7 @@ function tabs(){
    return v;
   }
   const after=async()=>{S.openReq=null;await loadQueue()};
-  v.append(backBtn('Toutes les demandes',()=>{S.openReq=null;S.edit=null;S.err='';draw()}));
+  v.append(backBtn(layoutPreview&&S.tab==='follow'?'Commandes en cours':'Toutes les demandes',()=>{S.openReq=null;S.edit=null;S.err='';draw();if(layoutPreview)window.scrollTo(0,0)}));
   v.append(el('h3',r.who+' · '+gname(r.group),'sp-h3 sp-c'),el('small','Pour le '+fr(r.needed_on),'sp-small-t sp-c'),el('span',demoManager&&r.status==='approved'?'Achat autorisé':demoManager&&r.status==='to_control'?'Afie : '+hoursLeft(r)+' h restantes':'Il reste '+hoursLeft(r)+' h pour répondre','sp-pill sp-mid'),r.status==='pending'?editItems(r):bigItems(r));
   if(r.status!=='pending'){const ed=(r.events||[]).filter(e=>String(e.text).startsWith('✏️')).pop();if(ed){const t=el('div',null,'sp-tile c3 sp-w sp-sep2');t.append(el('span','✏️','sp-e'),el('small',ed.text.replace(/^✏️\s*/,'')));v.append(t)}}
   if(r.note)v.append(el('p','💬 Remarque d\'Afie : '+r.note,'sp-note'));
@@ -487,7 +489,7 @@ function tabs(){
  function payBtn(r,today0){
   const ok=demoManager?r.invoice_received:(r.reopened||r.invoice_received||today0>=r.invoice_due);
   const b=el('button',demoManager?(ok?'💶 Clôturer après remboursement':'Remboursement : facture requise'):(ok?'💶 Remboursé':'💶 Remboursé · dès la facture reçue ou dimanche '+fr(r.invoice_due).slice(0,5)),'sp-btn '+(ok?'sp-ok':'sp-gy'));b.type='button';b.disabled=!ok||S.busy;
-  if(ok)b.onclick=()=>{if(!demoManager||confirm('Confirmer que la facture a été reçue et le remboursement réellement effectué ? (Simulation)'))act(()=>rpc('supply_reimburse',{p_id:r.id}),loadFold)};return b;
+  if(ok)b.onclick=()=>{if(!demoManager||confirm('Confirmer que la facture a été reçue et le remboursement réellement effectué ? (Simulation)'))act(()=>rpc('supply_reimburse',{p_id:r.id}),async()=>{if(layoutPreview)S.tab='archive';await loadFold()})};return b;
  }
  function reopenBox(r){
   const box=el('div',null,'sp-reopen');
@@ -521,9 +523,9 @@ function tabs(){
   if(canPay()){
    if(st==='bought'){
     if(r.invoice_received){const t=el('div',null,'sp-tile sp-w c5 sp-sep2');t.append(el('span','🧾','sp-e'),el('strong','Facture reçue'));d.append(t)}
-    else if(demoManager||(!r.reopened&&today0<r.invoice_due)){const f=el('button','🧾 J’ai reçu la facture','sp-btn sp-rq');f.type='button';f.disabled=S.busy;f.onclick=()=>act(()=>rpc('supply_invoice_received',{p_id:r.id}),loadFold);d.append(f)}
+    else if(demoManager||(!r.reopened&&today0<r.invoice_due)){const f=el('button','🧾 J’ai reçu la facture','sp-btn sp-rq');f.type='button';f.disabled=S.busy;f.onclick=()=>act(()=>rpc('supply_invoice_received',{p_id:r.id}),async()=>{if(layoutPreview)S.tab='reimburse';await loadFold()});d.append(f)}
     d.append(payBtn(r,today0));
-    if(demoManager&&!r.invoice_received){const no=el('button','Refuser le remboursement · pas de facture','sp-small sp-full');no.type='button';no.disabled=S.busy;no.onclick=()=>{if(confirm('Refuser le remboursement pour absence de facture ? Le moniteur sera informé (simulation).'))act(()=>rpc('supply_refuse_refund',{p_id:r.id}),loadFold)};d.append(no)}
+    if(demoManager&&!r.invoice_received){const no=el('button','Refuser le remboursement · pas de facture','sp-small sp-full');no.type='button';no.disabled=S.busy;no.onclick=()=>{if(confirm('Refuser le remboursement pour absence de facture ? Le moniteur sera informé (simulation).'))act(()=>rpc('supply_refuse_refund',{p_id:r.id}),async()=>{if(layoutPreview)S.tab='archive';await loadFold()})};d.append(no)}
    }
    if(st==='closed'){const o=el('button',S.reopenOpen===r.id?'Annuler':'🔓 Rouvrir ce dossier','sp-btn sp-no');o.type='button';o.onclick=()=>{S.reopenOpen=S.reopenOpen===r.id?null:r.id;draw()};d.append(o);if(S.reopenOpen===r.id)d.append(reopenBox(r))}
   }
@@ -578,12 +580,69 @@ function tabs(){
 
 
  function viewStats(){const v=el('div');renderSupplyStats(v,ctx,{compact:demoManager});return v}
- function draw(){
+
+ // Cinq organisations navigables, uniquement dans la démonstration isolée.
+ const layouts=[['1','Carnet à onglets'],['2','Tableau de bord'],['3','Classeur'],['4','Parcours de la demande'],['5','Bureau de gestion']];
+ const titles={overview:'Gestion du matériel',ask:'Demander du matériel',buy:'Mes demandes et achats',check:'Demandes à valider',follow:'Commandes en cours',fold:'Dossiers du matériel',invoice:'Factures à recevoir',reimburse:'Remboursements',archive:'Archives',stats:'Statistiques'};
+ const menuItems=()=>{const q=S.queue?.requests||[],f=S.fold?.requests||[],pending=q.filter(r=>r.status==='pending'),waiting=q.filter(r=>r.status==='to_control'),approved=q.filter(r=>r.status==='approved'),inv=f.filter(r=>r.status==='bought'&&!r.invoice_received),rb=f.filter(r=>r.status==='bought'&&r.invoice_received),arc=f.filter(r=>['reimbursed','closed','refused','cancelled','refund_refused'].includes(r.status));return [
+  {k:'check',e:'✅',title:'À valider',count:pending.length,sub:pending.length?'Réponse sous 24 h':'Tout est à jour',c:'c1'},
+  {k:'follow',e:'📦',title:'Commandes',count:waiting.length+approved.length,sub:waiting.length+' chez Afie · '+approved.length+' à acheter',c:'c4'},
+  {k:'invoice',e:'🧾',title:'Factures',count:inv.length,sub:'À réceptionner',c:'c2'},
+  {k:'reimburse',e:'💶',title:'Remboursements',count:rb.length,sub:eur(rb.reduce((a,r)=>a+Number(r.amount),0))+' à rembourser',c:'c5'},
+  {k:'archive',e:'🗂️',title:'Archives',count:arc.length,sub:'Dossiers terminés',c:'c6'},
+  {k:'stats',e:'📊',title:'Statistiques',sub:'Dépenses et rapports',c:'c3'},
+  {k:'ask',e:'🛍️',title:'Demander',sub:'Mon matériel',c:'c3'},
+  {k:'buy',e:'🛒',title:'Mes achats',sub:'Mes propres demandes',c:'c0'}
+ ]};
+ function layoutSelect(){const w=el('label','Comparer les maquettes','sp-layout-select');const select=el('select');select.setAttribute('aria-label','Maquette du matériel');for(const [v,t] of layouts){const o=el('option',v+' · '+t);o.value=v;select.append(o)}select.value=String(layout);select.onchange=()=>{layout=Number(select.value);S.tab='overview';S.openReq=S.openPur=null;S.pick=null;S.deskMode='today';draw();window.scrollTo(0,0)};w.append(select);return w}
+ function managerTile(x,step){const b=el('button',null,'sp-tile sp-mgr-tile '+x.c);b.type='button';b.dataset.managerPage=x.k;b.append(el('span',step?String(step):x.e,'sp-mgr-icon'));const words=el('span',null,'sp-mgr-words');words.append(el('strong',x.title),el('small',x.sub));b.append(words);if(x.count!=null)b.append(el('b',String(x.count),'sp-mgr-count'));b.onclick=()=>setTab(x.k);return b}
+ function managerDashboard(){
+  const v=el('div',null,'sp-mgr-dashboard');const items=menuItems(),mgr=items.slice(0,6),mine=items.slice(6);
+  if(layout===1){const note=el('div',null,'sp-mgr-welcome');note.append(el('span','📒','sp-e'),el('h3','Mon carnet du matériel'),el('p','Retrouve les demandes et les dossiers à gauche.'));v.append(note);const g=el('div',null,'sp-grid sp-mgr-grid');mgr.slice(0,4).forEach(x=>g.append(managerTile(x)));v.append(g)}
+  else if(layout===2){v.append(el('h3','À gérer','sp-mgr-heading'));const g=el('div',null,'sp-grid sp-mgr-grid');mgr.forEach(x=>g.append(managerTile(x)));v.append(g,el('h3','Mon espace personnel','sp-mgr-heading'));const own=el('div',null,'sp-grid sp-mgr-grid');mine.forEach(x=>own.append(managerTile(x)));v.append(own)}
+  else if(layout===3){v.append(el('h3','Mon classeur','sp-mgr-heading'),el('p','Ouvre un dossier pour le consulter.','sp-note'));const g=el('div',null,'sp-grid sp-mgr-grid sp-folder-grid');[...mgr,...mine].forEach(x=>g.append(managerTile(x)));v.append(g)}
+  else if(layout===4){v.append(el('h3','De la demande au remboursement','sp-mgr-heading'));const stages=el('div',null,'sp-mgr-stages');mgr.slice(0,5).forEach((x,i)=>stages.append(managerTile(x,i+1)));v.append(stages,el('h3','Consulter et demander','sp-mgr-heading'));const g=el('div',null,'sp-grid sp-mgr-grid');[mgr[5],...mine].forEach(x=>g.append(managerTile(x)));v.append(g)}
+  else{v.append(el('h3','Bureau du matériel','sp-mgr-heading'));const seg=el('div',null,'sp-desk-mode');for(const [k,t] of [['today','À traiter'],['follow','Suivi'],['own','Mon matériel']]){const b=el('button',t,'sp-small'+(S.deskMode===k?' chosen':''));b.type='button';b.setAttribute('aria-pressed',String(S.deskMode===k));b.onclick=()=>{S.deskMode=k;draw()};seg.append(b)}v.append(seg);const g=el('div',null,'sp-grid sp-mgr-grid');(S.deskMode==='today'?[mgr[0],mgr[2],mgr[3]]:S.deskMode==='follow'?[mgr[1],mgr[4],mgr[5]]:mine).forEach(x=>g.append(managerTile(x)));v.append(g)}
+  return v
+ }
+ function managerQueueCards(list,following){const v=el('div',null,'sp-mgr-list');v.append(el('p',following?'Les avis envoyés à Afie et les achats autorisés.':'Andrea dispose de 24 h pour donner son avis.','sp-note'));const g=el('div',null,'sp-grid sp-gap sp-mgr-grid');for(const q of list){const wait=q.status==='to_control',ok=q.status==='approved';g.append(caseTile(wait?'⏳':ok?'🛒':'📋',[q.who,gname(q.group),q.items.map(i=>i.name+' ×'+i.qty).join(' · '),wait?'Chez Afie · '+hoursLeft(q)+' h':ok?'Achat autorisé':hoursLeft(q)+' h restantes'],wait?'c4':ok?'c5':'c1',()=>{S.openReq=q.id;S.err='';draw();window.scrollTo(0,0)}))}if(!list.length)v.append(el('p',following?'Aucune commande en cours.':'Aucune demande à valider.','sp-note'));else v.append(g);return v}
+ function managerFolders(){
+  const v=el('div',null,'sp-mgr-folders');
+  if(S.fold==null){v.append(el('p','Chargement…','sp-note'));return v}
+  const all=S.fold.requests||[],today0=S.fold.today||today();const items=menuItems();
+  if(S.tab==='fold'){const g=el('div',null,'sp-grid sp-mgr-grid');items.filter(x=>['invoice','reimburse','archive'].includes(x.k)).forEach(x=>g.append(managerTile(x)));v.append(g);return v}
+  const detail=all.find(r=>r.id===S.openPur);
+  if(S.openPur&&detail){
+   v.append(backBtn(titles[S.tab],()=>{S.openPur=null;S.err='';draw();window.scrollTo(0,0)}));
+   if(['refused','cancelled','refund_refused'].includes(detail.status)){v.append(el('h3',detail.who+' · '+gname(detail.group),'sp-h3 sp-c'));const state=el('div',null,'sp-tile c2 sp-w');state.append(el('strong',detail.status==='refund_refused'?'Remboursement refusé':detail.status==='cancelled'?'Demande annulée':'Demande refusée'),el('small',detail.reason||'Motif non renseigné'));v.append(state,itemsGrid(detail));const h=hist(detail);if(h)v.append(h)}
+   else v.append(purDetail(detail,today0));
+   return v
+  }
+  S.openPur=null;
+  const list=all.filter(r=>S.tab==='invoice'?r.status==='bought'&&!r.invoice_received:S.tab==='reimburse'?r.status==='bought'&&r.invoice_received:['reimbursed','closed','refused','cancelled','refund_refused'].includes(r.status));
+  const sum=list.reduce((a,r)=>a+Number(r.amount||0),0);
+  const summary=el('div',null,'sp-tile sp-w '+(S.tab==='invoice'?'c2':S.tab==='reimburse'?'c5':'c3'));summary.append(el('b',S.tab==='archive'?String(list.length):eur(sum)),el('strong',S.tab==='invoice'?'Achats dont la facture manque':S.tab==='reimburse'?'Prêts à rembourser':'Dossiers archivés'),el('small',list.length+' dossier'+(list.length!==1?'s':'')));v.append(summary);
+  const g=el('div',null,'sp-grid sp-gap sp-mgr-grid');
+  for(const r of list){const state={bought:S.tab==='invoice'?'Facture attendue':'Facture reçue',reimbursed:'Remboursé',refused:'Demande refusée',cancelled:'Annulée',refund_refused:'Remboursement refusé',closed:'Fermé'}[r.status];g.append(caseTile(S.tab==='invoice'?'🧾':S.tab==='reimburse'?'💶':r.status==='reimbursed'?'✅':'🗂️',[r.who,gname(r.group),r.amount!=null?eur(r.amount):r.items.map(i=>i.name).join(' · '),state],S.tab==='invoice'?'c2':S.tab==='reimburse'?'c5':r.status==='reimbursed'?'c5':'c0',()=>{S.openPur=r.id;draw();window.scrollTo(0,0)}))}
+  if(!list.length)v.append(el('p','Aucun dossier dans cette rubrique.','sp-note'));else v.append(g);return v
+ }
+ function drawLayouts(){
+  wrap.replaceChildren();wrap.className='sp-root sp-andrea sp-layout sp-layout-'+layout;
+  const overview=S.tab==='overview',details=!!(S.openReq||S.openPur),rail=layout===1&&!details;
+  wrap.classList.toggle('sp-layout-detail',details);wrap.classList.toggle('sp-layout-inner',!overview);
+  if(overview)wrap.append(layoutSelect());const shell=el('div',null,'sp-layout-shell');wrap.append(shell);
+  if(rail){const nav=el('nav',null,'sp-carnet-tabs');nav.setAttribute('aria-label','Onglets du carnet');const list=[['overview','📒','Carnet'],['ask','🛍️','Demander'],['buy','🛒','Mes achats'],['check','✅','À valider'],['follow','📦','Commandes'],['fold','🗂️','Dossiers'],['stats','📊','Statistiques']];for(const [k,e,t] of list){const b=el('button',null,'sp-carnet-tab'+(S.tab===k||k==='fold'&&['invoice','reimburse','archive'].includes(S.tab)?' on':''));b.type='button';b.append(el('span',e),el('small',t));b.onclick=()=>setTab(k);nav.append(b)}shell.append(nav)}
+  const pane=el('div',null,'sp-layout-pane');shell.append(pane);
+  if(!overview&&!details){const b=backBtn('Matériel',()=>setTab('overview'));b.classList.add('sp-layout-back');pane.append(b);if(S.tab!=='stats')pane.append(el('h3',titles[S.tab]||'Matériel','sp-mgr-heading'))}
+  if(layout===4&&!overview&&!details){const map={check:1,follow:2,invoice:3,reimburse:4,archive:5};if(map[S.tab])pane.append(el('p','Étape '+map[S.tab]+' sur 5','sp-layout-stage'))}
+  const v=overview?managerDashboard():S.tab==='ask'?viewAsk():S.tab==='buy'?viewBuy():['check','follow'].includes(S.tab)?viewCheck():['fold','invoice','reimburse','archive'].includes(S.tab)?managerFolders():S.tab==='stats'?viewStats():managerDashboard();pane.append(v)
+ }
+ function draw(){if(layoutPreview){drawLayouts();return}
   wrap.replaceChildren(tabs());if(demoManager){const p=el('p','Espace Andrea · démonstration fictive','sp-note');wrap.prepend(p)}
   if(S.role===undefined){wrap.append(el('p','Chargement…','sp-note'));return}
   const view=S.tab==='ask'?viewAsk():S.tab==='buy'?viewBuy():S.tab==='check'?viewCheck():S.tab==='fold'?viewFold():S.tab==='stats'?viewStats():viewAsk();
   wrap.append(view);
  }
  boot();
- return {refresh(){S.step=S.step===3?3:S.step;if(S.tab==='buy')loadMy();else if(S.tab==='check')loadQueue();else if(S.tab==='fold')loadFold();else draw()}};
+ return {refresh(){S.step=S.step===3?3:S.step;if(S.tab==='buy')loadMy();else if(['check','follow','overview'].includes(S.tab))loadQueue();else if(['fold','invoice','reimburse','archive'].includes(S.tab))loadFold();else draw()}};
 }
