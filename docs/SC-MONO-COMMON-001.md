@@ -22,3 +22,6 @@ Faces dégradées colorées et contours arrondis, six couches de relief coloré 
 
 ### Variante jouet 3D
 Lettres Fredoka arrondies converties en tracés vectoriels autonomes, reflets doux, faces bombées et extrusion colorée. La silhouette, le centrage, la palette et les dimensions de 200 × 128 px restent inchangés. Aucun pixel du texte ne sort de la zone de sécurité du masque. Le SVG réutilise les tracés pour limiter le poids.
+
+### Correction visuelle de la variante
+Sur demande, la variante jouet est remplacée par les touches 3D classiques précédentes, avec une face et un relief légèrement plus épais. La tache, les couleurs des lettres, le dessin de la typographie, le centrage et les dimensions de 200 × 128 px sont conservés. Comparaison raster : aucun débordement dans les quatre configurations vérifiées.
