@@ -16,3 +16,5 @@ Recette navigateur : six largeurs (320,375,390,428,768,1024), ouverture de toute
 
 ## Moniteur désigné pour l’effectif
 Ajouter `?effectif=1` à espace.html. Le profil fictif Sarah est désigné pour le SK1, dimanche matin simulé ; sans ce paramètre l’espace ordinaire approuvé demeure inchangé. Le composant réel mono-counter.js utilise un registre inventé en mémoire et une transmission locale idempotente, filtrée sur le service autorisé. Aucun appel réseau, fiche médicale historique, groupe sélectionnable ou droit de gestion globale. Le bilan ne peut pas être transmis tant que des enfants restent en attente.
+
+- Appel en deux colonnes sur mobile : filles à gauche, garçons à droite ; commandes Présent/Absent de 44 px minimum et marge intérieure contrôlée.
