@@ -32,8 +32,11 @@ let token=null;let adminAllowed=false;let selectedMode="member";let counterAcces
 let verseRequest=0;
 async function refreshHomeVerse(){
  const id=++verseRequest,card=$('verseCard'),txt=$('verseTxt'),access=token;if(!card||!txt)return;
- card.hidden=true;txt.textContent='';if(!access)return;
- try{const value=await request('/rest/v1/rpc/current_published_verse','POST',{},access);if(id!==verseRequest||token!==access)return;if(typeof value==='string'&&value.trim()){txt.textContent=value;card.hidden=false}}catch{}
+ card.hidden=!access;if(!access){txt.textContent='';return}
+ const heading=card.querySelector('small');
+ heading.hidden=true;
+ txt.textContent='« Servez l’Éternel avec joie. »\nPsaume 100:2';
+ try{const value=await request('/rest/v1/rpc/current_published_verse','POST',{},access);if(id!==verseRequest||token!==access)return;if(typeof value==='string'&&value.trim()){heading.hidden=false;txt.textContent=value;card.hidden=false}}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHomeVerse()});
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===studio.frame?.contentWindow&&e.data?.type==='sc-planning-verse-changed')refreshHomeVerse()});
@@ -109,6 +112,7 @@ async function load(){
    box.replaceChildren(...(items.length?[grid,det]:[]));if(items.length)show(0)}
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
+initMemberProgramme();
 refreshHomeVerse();
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});initPush({API,KEY,getToken:()=>token,memberId:m.id});
@@ -212,3 +216,40 @@ $('teamSave').onclick=async()=>{
 function chooseMode(mode){if(!adminAllowed)return;selectedMode=mode;try{sessionStorage.setItem('sc.mode'+E.NS,mode)}catch{}$('modeChooser').hidden=true;$('modeSwitch').hidden=false;$('home').hidden=false;$('memberArea').hidden=mode==='admin';$('admin').hidden=mode!=='admin';if(mode==='admin'){adminSpace.open();}else{adminSpace.close();}window.scrollTo(0,0)}
 const spAll=[...document.querySelectorAll('.av-wrap')];const spClose=()=>spAll.forEach(w=>{w.querySelector('.av-menu').hidden=true;w.querySelector('.av-dot').setAttribute('aria-expanded','false')});spAll.forEach(w=>{const b=w.querySelector('.av-dot'),mn=w.querySelector('.av-menu');b.onclick=e=>{e.stopPropagation();const o=mn.hidden;spClose();mn.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')}});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.av-menu'))spClose()});document.querySelectorAll('.go-member').forEach(b=>b.onclick=()=>{spClose();chooseMode('member')});document.querySelectorAll('.go-admin').forEach(b=>b.onclick=()=>{spClose();chooseMode('admin')});document.querySelectorAll('.go-off').forEach(b=>{b.hidden=!E.IS_TEST;b.onclick=()=>{location.href='espace.html?test=0'}});document.querySelectorAll('.go-test').forEach(b=>b.onclick=()=>{spClose();$('chooseTest').click()});
 $('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>chooseMode('admin');$('modeSwitch').onclick=()=>{if(!adminAllowed)return;try{sessionStorage.removeItem('sc.mode'+E.NS)}catch{}adminSpace.close();$('admin').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('modeChooser').hidden=false;selectedMode='member';};
+
+function initMemberProgramme(){
+ const root=$('progList');
+ let month,sequence=0;
+ function add(parent,tag,value){
+  const node=document.createElement(tag);node.textContent=value;parent.append(node);return node;
+ }
+ function card(title){
+  const box=add(root,'article','');box.className='mono-card';add(box,'h3',title);return box;
+ }
+ async function render(){
+  const rev=++sequence,access=token;
+  $('progMonth').textContent=month.toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
+  root.replaceChildren();card('Chargement…');
+  try{
+   const data=await request('/rest/v1/rpc/member_published_programme','POST',{p_month:month.toISOString().slice(0,10)},access);
+   if(rev!==sequence||access!==token)return;
+   root.replaceChildren();
+   if(!data.has_planning){card('Aucun planning publié pour ce mois.');return}
+   if(data.verse?.trim())add(card('Verset du mois'),'p',data.verse);
+   for(const day of data.days){
+    const box=card(new Date(day.date+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}));
+    for(const [label,value] of [['Matin · Message à enseigner',day.message],['Après-midi · Activité',day.activity]]){
+     add(box,'strong',label);add(box,'p',value?.trim()||'À venir');
+    }
+   }
+  }catch{
+   if(rev!==sequence||access!==token)return;
+   root.replaceChildren();add(card('Programme indisponible'),'button','Réessayer').onclick=render;
+  }
+ }
+ document.querySelector('[data-open="programme"]').addEventListener('click',()=>{
+  const [m,y]=new Intl.DateTimeFormat('fr-FR',{month:'2-digit',year:'numeric',timeZone:'Europe/Paris'}).format(new Date()).split('/');
+  month=new Date(Date.UTC(+y,+m-1,1));render();
+ });
+ for(const [id,delta] of [['progPrev',-1],['progNext',1]])$(id).onclick=()=>{month.setUTCMonth(month.getUTCMonth()+delta);render()};
+}
