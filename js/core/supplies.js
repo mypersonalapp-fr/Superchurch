@@ -184,7 +184,7 @@ export function attachSupplyStats(after,ctx){
 // ---------- Écran Matériel ----------
 export function mountSupplies(root,ctx){
  const rpc=makeRpc(ctx);
- const demoManager=window.__SC_DEMO__?.materialScenario===true;const chosenDashboard=demoManager&&new URLSearchParams(location.search).get('tableau')==='1';const chosen=chosenDashboard||demoManager&&new URLSearchParams(location.search).get('portefeuille')==='1';
+ const demoManager=window.__SC_DEMO__?.materialScenario===true;const layoutParams=new URLSearchParams(location.search);const chosenDashboard=demoManager&&(layoutParams.get('tableau')==='1'||(!layoutParams.has('maquette')&&!layoutParams.has('portefeuille')));const chosen=chosenDashboard||demoManager&&new URLSearchParams(location.search).get('portefeuille')==='1';
  const requestedLayout=chosenDashboard?2:chosen?1:Number(new URLSearchParams(location.search).get('maquette'));const layoutPreview=demoManager&&[1,2,3,4,5].includes(requestedLayout);let layout=requestedLayout;
  const S={deskMode:'today',catOpen:null,tab:layoutPreview?'overview':demoManager?'check':'ask',role:undefined,items:null,sel:{},date:'',cal:false,off:0,step:1,err:'',autre:'',busy:false,
   my:null,got:{},amt:{},bought:null,queue:null,remark:{},remarkOpen:null,fold:null,pick:null,why:{},whyOther:{},reopenOpen:null,openReq:null,openPur:null,hist:{},badge:0,edit:null};
@@ -210,7 +210,7 @@ export function mountSupplies(root,ctx){
  async function loadFold(){try{S.fold=await rpc('supply_folders')}catch(e){S.fold={requests:[],today:today()};S.err=e.message}draw()}
 
  function setTab(t){
-  S.tab=t;S.err='';S.pick=null;S.openReq=null;S.openPur=null;S.edit=null;
+  S.tab=t;S.queuePage=0;S.err='';S.pick=null;S.openReq=null;S.openPur=null;S.edit=null;
   if(t==='buy')loadMy();else if(t==='check'||t==='follow'||(layoutPreview&&t==='overview'))loadQueue();else if(['fold','invoice','reimburse','archive'].includes(t))loadFold();else draw();if(layoutPreview)window.scrollTo(0,0);
  }
 
@@ -608,7 +608,21 @@ function tabs(){
   else{v.append(el('h3','Bureau du matériel','sp-mgr-heading'));const seg=el('div',null,'sp-desk-mode');for(const [k,t] of [['today','À traiter'],['follow','Suivi'],['own','Mon matériel']]){const b=el('button',t,'sp-small'+(S.deskMode===k?' chosen':''));b.type='button';b.setAttribute('aria-pressed',String(S.deskMode===k));b.onclick=()=>{S.deskMode=k;draw()};seg.append(b)}v.append(seg);const g=el('div',null,'sp-grid sp-mgr-grid');(S.deskMode==='today'?[mgr[0],mgr[2],mgr[3]]:S.deskMode==='follow'?[mgr[1],mgr[4],mgr[5]]:mine).forEach(x=>g.append(managerTile(x)));v.append(g)}
   return v
  }
- function managerQueueCards(list,following){const v=el('div',null,'sp-mgr-list');v.append(el('p',following?'Suivi des demandes et des achats autorisés.':S.role==='controller'?'Afie dispose de 24 h après l’avis favorable d’Andrea.':S.role==='admin'?'Consultation uniquement : Andrea et Afie décident.':'Andrea dispose de 24 h pour donner son avis.','sp-note'));const g=el('div',null,'sp-grid sp-gap sp-mgr-grid');for(const q of list){const wait=q.status==='to_control',ok=q.status==='approved';g.append(caseTile(wait?'⏳':ok?'🛒':'📋',[q.who,gname(q.group),q.items.map(i=>i.name+' ×'+i.qty).join(' · '),wait?'Chez Afie · '+hoursLeft(q)+' h':ok?'Achat autorisé':(S.role==='controller'||S.role==='admin'?'Chez Andrea · ':'')+hoursLeft(q)+' h restantes'],wait?'c4':ok?'c5':'c1',()=>{S.openReq=q.id;S.err='';draw();window.scrollTo(0,0)}))}if(!list.length)v.append(el('p',following?'Aucune commande en cours.':'Aucune demande à valider.','sp-note'));else v.append(g);return v}
+ function managerQueueCards(list,following){
+  const v=el('div',null,'sp-mgr-list sp-requests-compact');
+  const summary=el('div',null,'sp-requests-summary');summary.append(el('strong',String(list.length)+' demande'+(list.length!==1?'s':'')),el('small',following?'Suivi des commandes':S.role==='controller'?'Réponse sous 24 h après Andrea':S.role==='admin'?'Consultation uniquement':'Avis sous 24 h'));v.append(summary);
+  if(!list.length){v.append(el('p',following?'Aucune commande en cours.':'Aucune demande à traiter.','sp-note'));return v}
+  const pageSize=4,pages=Math.ceil(list.length/pageSize);S.queuePage=Math.max(0,Math.min(S.queuePage||0,pages-1));
+  const g=el('div',null,'sp-grid sp-gap sp-mgr-grid sp-requests-grid');
+  for(const q of list.slice(S.queuePage*pageSize,(S.queuePage+1)*pageSize)){
+   const wait=q.status==='to_control',ok=q.status==='approved',n=q.items.reduce((a,i)=>a+Number(i.qty||0),0);
+   const detail=wait?(S.role==='controller'?'À valider · ':'Chez Afie · ')+hoursLeft(q)+' h':ok?'Achat autorisé':(S.role==='manager'?'À traiter · ':'Chez Andrea · ')+hoursLeft(q)+' h';
+   const card=caseTile(wait?'⏳':ok?'🛒':'📋',[q.who,gname(q.group),n+' article'+(n!==1?'s':''),detail],wait?'c4':ok?'c5':'c1',()=>{S.openReq=q.id;S.err='';draw();window.scrollTo(0,0)});
+   card.dataset.requestId=q.id;g.append(card)
+  }v.append(g);
+  if(pages>1){const bar=el('div',null,'sp-requests-pager'),prev=el('button','‹'),next=el('button','›');prev.type=next.type='button';prev.disabled=S.queuePage===0;next.disabled=S.queuePage===pages-1;prev.setAttribute('aria-label','Page précédente');next.setAttribute('aria-label','Page suivante');prev.onclick=()=>{S.queuePage--;draw()};next.onclick=()=>{S.queuePage++;draw()};bar.append(prev,el('small',(S.queuePage+1)+' / '+pages),next);v.append(bar)}
+  return v
+ }
  function managerFolders(){
   const v=el('div',null,'sp-mgr-folders');
   if(S.fold==null){v.append(el('p','Chargement…','sp-note'));return v}

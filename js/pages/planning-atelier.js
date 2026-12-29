@@ -116,13 +116,43 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  if(!res.ok)throw Error('Requête refusée ('+res.status+').');
  const text=await res.text();return text?JSON.parse(text):null;
  }
+ let draftRows=[],draftMonth='',draftPage=0,draftMonthsPage=0,draftsBusy=false;
+ const draftCards=document.createElement('section');draftCards.className='sc-draft-cards';draftCards.id='scDraftCards';$('savedDrafts').closest('.studio-menu').append(draftCards);
+ $('draftChoices').hidden=true;$('draftChoices').style.display='none';
+ const monthName=v=>new Date(v+'-01T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+ const textDraft=(tag,t,cl)=>{const a=document.createElement(tag);a.textContent=t;if(cl)a.className=cl;return a};
+ const draftButton=(text,handler,cl)=>{const b=textDraft('button',text,cl);b.type='button';b.onclick=handler;return b};
+ function renderDraftCards(){
+  draftCards.replaceChildren();
+  const grouped=new Map();for(const d of draftRows){const key=d.month_start.slice(0,7);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(d)}
+  const months=[...grouped.keys()].sort().reverse();
+  if(draftMonth&&!grouped.has(draftMonth)){draftMonth='';draftPage=0}
+  const pager=(total,size,index,move)=>{const pages=Math.max(1,Math.ceil(total/size));if(pages===1)return;const row=textDraft('div','','sc-draft-pager'),prev=draftButton('‹',()=>move(index-1)),next=draftButton('›',()=>move(index+1));prev.disabled=index===0;next.disabled=index>=pages-1;prev.setAttribute('aria-label','Page précédente');next.setAttribute('aria-label','Page suivante');row.append(prev,textDraft('span',(index+1)+' / '+pages),next);draftCards.append(row)};
+  if(!months.length){draftCards.append(textDraft('p','Aucun brouillon enregistré.','sc-draft-empty'));return}
+  if(!draftMonth){
+   draftCards.append(textDraft('h2','Choisir un mois','sc-draft-heading'));const g=textDraft('div','','sc-draft-months');draftMonthsPage=Math.min(draftMonthsPage,Math.max(0,Math.ceil(months.length/4)-1));
+   for(const key of months.slice(draftMonthsPage*4,draftMonthsPage*4+4)){const b=draftButton('',()=>{draftMonth=key;draftPage=0;renderDraftCards()});b.dataset.draftMonth=key;b.append(textDraft('span','📁'),textDraft('strong',monthName(key)),textDraft('small',grouped.get(key).length+' brouillon(s)'));g.append(b)}draftCards.append(g);pager(months.length,4,draftMonthsPage,n=>{draftMonthsPage=n;renderDraftCards()});return
+  }
+  draftCards.append(textDraft('h2',monthName(draftMonth),'sc-draft-heading'));const back=draftButton('‹ Tous les mois',()=>{draftMonth='';draftPage=0;renderDraftCards()},'sc-draft-back');draftCards.append(back);
+  const arr=grouped.get(draftMonth),size=3;draftPage=Math.min(draftPage,Math.max(0,Math.ceil(arr.length/size)-1));
+  const grid=textDraft('div','','sc-draft-list');
+  for(const d of arr.slice(draftPage*size,draftPage*size+size)){const c=textDraft('article','','sc-draft-item');c.dataset.draftId=d.id;
+    const date=new Date(d.created_at),caption=Number.isNaN(date.getTime())?'Date inconnue':date.toLocaleDateString('fr-FR')+' · '+date.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    c.append(textDraft('strong','📄 Brouillon du '+caption));const actions=textDraft('div','','sc-draft-actions');
+    const resume=draftButton('Reprendre',async()=>{if(draftsBusy)return;draftsBusy=true;resume.disabled=del.disabled=true;try{$('savedDrafts').value=d.id;if(await openDraft())show('manual')}catch(e){$('feedback').textContent=e.message}finally{draftsBusy=false;resume.disabled=del.disabled=false}});
+    const del=draftButton('Supprimer',async()=>{if(draftsBusy)return;draftsBusy=true;resume.disabled=del.disabled=true;try{await removeDraft(d.id,monthName(draftMonth)+' · '+caption)}finally{draftsBusy=false;resume.disabled=del.disabled=false}},'sc-draft-delete');
+    actions.append(resume,del);c.append(actions);grid.append(c)
+  }draftCards.append(grid);pager(arr.length,size,draftPage,n=>{draftPage=n;renderDraftCards()})
+ }
  async function listDrafts(){
  await connectPlanning();
- const rows=await api('/rest/v1/planning_imports?select=id,month_start,created_at&status=eq.draft&order=created_at.desc&limit=100',null,'GET');
+ const rows=await api('/rest/v1/rpc/planning_studio_drafts',{});
+ if(!Array.isArray(rows))throw Error('Liste des brouillons indisponible.');
+ draftRows=rows.slice().sort((a,b)=>b.month_start.localeCompare(a.month_start)||b.created_at.localeCompare(a.created_at));
  const select=$('savedDrafts');select.replaceChildren();
- for(const row of rows){const o=document.createElement('option');o.value=row.id;o.textContent=row.month_start.slice(0,7)+' · '+new Date(row.created_at).toLocaleString('fr-FR');select.append(o)}
- $('openDraft').disabled=!rows.length; $('deleteDraft').disabled=!rows.length;
- $('feedback').textContent=rows.length?rows.length+' brouillon(s) disponible(s).':'Aucun brouillon serveur enregistré.';
+ for(const row of draftRows){const o=document.createElement('option');o.value=row.id;o.textContent=row.month_start.slice(0,7)+' · '+new Date(row.created_at).toLocaleString('fr-FR');select.append(o)}
+ $('openDraft').disabled=!rows.length; $('deleteDraft').disabled=!rows.length;renderDraftCards();
+ $('feedback').textContent='';
  }
  async function openDraft(){
  if(! $('savedDrafts').value) return;
@@ -138,7 +168,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  if(parts.length>1)nextMerges[k]=parts.length;
  (nextTeams[k]??=[]).push({id:a.member_id,teacher:a.teacher,counter:!!a.counter,training:nextPeople.find(m=>m.id===a.member_id)?.role==='Formation'});nextDates.push(a.service_date);
  }
- people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=d.assignments.some(a=>a.section==='TOPTEENS'&&a.slot==='morning');month=d.month_start.slice(0,7);programmeDays=Array.isArray(d.programme_days)?d.programme_days:[];day='';$('month').value=month;currentDraftId=d.id;archiveFile=null;$('verse').textContent='';$('importPanel').hidden=true;showComposer();savedClean=true;$('state').textContent='Brouillon serveur';$('feedback').textContent='Brouillon chargé. Enregistrer crée une nouvelle version ; aucune publication.';
+ people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=d.assignments.some(a=>a.section==='TOPTEENS'&&a.slot==='morning');month=d.month_start.slice(0,7);programmeDays=Array.isArray(d.programme_days)?d.programme_days:[];day='';$('month').value=month;currentDraftId=d.id;archiveFile=null;$('verse').textContent='';$('importPanel').hidden=true;showComposer();savedClean=true;$('state').textContent='Brouillon serveur';$('feedback').textContent='Brouillon chargé. Enregistrer crée une nouvelle version ; aucune publication.';return true;
  }
  function draftAction(button,fn){button.disabled=true;fn().catch(e=>{$('feedback').textContent=e.message}).finally(()=>{button.disabled=button.id==='openDraft'&&!$('savedDrafts').value})}
  $('listDrafts').onclick=()=>draftAction($('listDrafts'),listDrafts);
@@ -147,7 +177,8 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  deleteDraft.id='deleteDraft';deleteDraft.type='button';deleteDraft.textContent='Supprimer le brouillon sélectionné';deleteDraft.disabled=true;
  $('openDraft').after(deleteDraft);
  $('savedDrafts').addEventListener('change',()=>{deleteDraft.disabled=!$('savedDrafts').value});
- deleteDraft.onclick=async()=>{const id=$('savedDrafts').value;if(!id||!confirm('Supprimer définitivement ce brouillon enregistré ? Le planning publié ne sera pas modifié.'))return;deleteDraft.disabled=true;try{await connectPlanning();const deleted=await api('/rest/v1/planning_imports?id=eq.'+encodeURIComponent(id)+'&status=eq.draft',null,'DELETE',{Prefer:'return=representation'});if(!Array.isArray(deleted)||deleted.length!==1)throw Error('Aucun brouillon supprimé : vérifie tes autorisations.');if(currentDraftId===id){teams={};raw={};merges={};extra=[];programmeDays=[];imported=false;archiveFile=null;currentDraftId=null;savedClean=false;day='';localStorage.removeItem(SC_ENV.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2');dirty();render()}await listDrafts();$('feedback').textContent='Brouillon supprimé. '+$('savedDrafts').options.length+' restant(s).'}catch(e){$('feedback').textContent=e.message}finally{deleteDraft.disabled=!$('savedDrafts').value}};
+ async function removeDraft(id,label='ce brouillon'){if(!id||!confirm('Supprimer définitivement '+label+' ? Le planning publié et les autres brouillons ne seront pas modifiés.'))return;deleteDraft.disabled=true;try{await connectPlanning();const deleted=await api('/rest/v1/planning_imports?id=eq.'+encodeURIComponent(id)+'&status=eq.draft',null,'DELETE',{Prefer:'return=representation'});if(!Array.isArray(deleted)||deleted.length!==1)throw Error('Aucun brouillon supprimé : vérifie tes autorisations.');if(currentDraftId===id){teams={};raw={};merges={};extra=[];programmeDays=[];imported=false;archiveFile=null;currentDraftId=null;savedClean=false;day='';localStorage.removeItem(SC_ENV.IS_TEST?'sc-planning-carnet-test-v2':'sc-planning-carnet-demo-v2');dirty();render()}await listDrafts();$('feedback').textContent='Brouillon supprimé. '+$('savedDrafts').options.length+' restant(s).'}catch(e){$('feedback').textContent=e.message}finally{deleteDraft.disabled=!$('savedDrafts').value}}
+ deleteDraft.onclick=()=>removeDraft($('savedDrafts').value);
 
  const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
  async function saveReal(){
@@ -256,7 +287,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
   monthSelect.hidden=v==='home'||v==='draft'||v==='import';
   if(!monthSelect.hidden)content.append(displayMonth());else studioTop.before(monthSelect);
   if(v==='manual'){showComposer();withdrawBtn.hidden=true;programmePanel.hidden=true;render()}
-  if(v==='draft'){draft.open=true;listDrafts().catch(e=>{$('feedback').textContent=e.message})}
+  if(v==='draft'){draftMonth='';draftPage=0;draftMonthsPage=0;draft.open=true;draftCards.replaceChildren(textDraft('p','Chargement…'));listDrafts().catch(e=>{draftCards.replaceChildren(textDraft('p',e.message))})}
   if(v==='programme'){programmePanel.open=true;renderProgramme()}
   if(v==='verse'){verseBox.open=true;await loadVerse(true)}
   if(v==='published'||v==='withdraw'){
@@ -297,7 +328,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
   }
   window.scrollTo(0,0)
  }
- back.onclick=()=>{if(view!=='home'){show('home');return}if(window.parent!==window)window.parent.postMessage({type:'sc-planning-studio-close'},location.origin);else location.href='espace.html'};
+ back.onclick=()=>{if(view==='draft'&&draftMonth){draftMonth='';draftPage=0;renderDraftCards();return}if(view!=='home'){show('home');return}if(window.parent!==window)window.parent.postMessage({type:'sc-planning-studio-close'},location.origin);else location.href='espace.html'};
  const choices=[['📅','Saisir un planning','Composer les équipes','manual'],['📗','Importer Excel','Fichier .xlsx','import'],['📂','Mes brouillons','Reprendre ou supprimer','draft'],['🗓️','Planning publié','Consulter et modifier','published'],['📖','Verset du mois','Saisir ou modifier','verse'],['🗑️','Retirer un planning','Planning et verset','withdraw'],['🎨','Messages et activités','Programme pédagogique du mois','programme']];
  for(const [i,t,sub,v] of choices)grid.append(card(i,t,sub,()=>{if(['published','withdraw'].includes(v))browseMonth=month;show(v)}));
  const onMonth=$('month').onchange;$('month').onchange=e=>{onMonth(e);if(['published','withdraw','verse','programme'].includes(view))show(view)};

@@ -162,3 +162,22 @@ html body main .dchip small,html body main .dchip b{display:block;line-height:1.
 .sc-studio-common:not(.sc-planning-authorized) .sc-studio-grid{opacity:.80}
 @media(max-height:600px){.sc-studio-common .sc-studio-grid button{min-height:clamp(64px,calc((100dvh - 248px)/3),99px)}.sc-studio-common main>header{height:80px!important}.sc-studio-common main>header img{height:80px!important}}
 .sc-studio-common .sc-month-card label{display:grid;gap:6px;text-align:center;font-size:12px;font-weight:600}.sc-studio-common .sc-month-card label select{width:100%;min-height:44px;background:white;border-radius:20px;border:1px solid #e1d3f0;text-align:center;font-size:15px}
+/* Brouillons : navigation par mois, détail paginé avec suppression ciblée. */
+.sc-studio-common[data-studio-view=draft] .draft{padding:9px!important;border-radius:16px!important;background:#fff9e2dd!important;margin:0!important}
+.sc-studio-common[data-studio-view=draft] .draft>summary,.sc-studio-common[data-studio-view=draft] #draftChoices{display:none!important}
+.sc-studio-common .sc-draft-heading{font:500 17px/1.2 Fredoka,Nunito,sans-serif;text-align:center;margin:3px 0 12px;color:#48206f}
+.sc-studio-common .sc-draft-months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sc-studio-common .sc-draft-months>button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:110px;padding:8px 4px;background:#eee1fa;border:1px solid white;border-radius:15px;text-align:center}
+.sc-studio-common .sc-draft-months>button:nth-child(even){background:#e2efd9}
+.sc-studio-common .sc-draft-months span{font-size:25px}.sc-studio-common .sc-draft-months strong{font:500 14px/1.2 Fredoka,Nunito,sans-serif}.sc-studio-common .sc-draft-months small{font-size:11px}
+.sc-studio-common .sc-draft-list{display:grid;gap:10px}.sc-studio-common .sc-draft-item{background:#eee1fa;border:1px solid white;border-radius:14px;padding:10px;text-align:center}
+.sc-studio-common .sc-draft-item strong{display:block;font:500 13px/1.25 Nunito,sans-serif;margin:0 0 8px;overflow-wrap:anywhere}
+.sc-studio-common .sc-draft-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sc-studio-common .sc-draft-actions button{min-height:44px;background:white;border-radius:12px;font:600 12px Nunito,sans-serif;padding:6px}
+.sc-studio-common .sc-draft-actions .sc-draft-delete{background:#ffe5ec;color:#982440}
+.sc-studio-common .sc-draft-back{display:block;margin:0 auto 10px;min-height:40px;padding:6px 12px;background:#eee1fa;border-radius:12px}
+.sc-studio-common .sc-draft-pager{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:6px;margin-top:10px}
+.sc-studio-common .sc-draft-pager button{height:44px;padding:0!important;background:#eee1fa;border-radius:10px}
+.sc-studio-common .sc-draft-empty{text-align:center;padding:20px 6px}
+@media(max-height:650px){.sc-studio-common .sc-draft-months>button{min-height:93px}.sc-studio-common .sc-draft-item{padding:6px}.sc-studio-common .sc-draft-list{gap:6px}.sc-studio-common .sc-draft-heading{margin-bottom:6px}}
+.sc-studio-common[data-studio-view=draft] .draft{background:#fffaf0!important}
+.sc-studio-common .sc-draft-months>button:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 12px)/2);justify-self:center}
