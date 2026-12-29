@@ -1,15 +1,15 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=sc-swap-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-cases-4';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-cases-5';
 import './mono-nav.js?v=space-notifs-1';
 import {initPosts} from './mono-posts.js?v=sc-msg-mois-1';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=sc-cases-4';
-import {renderStatsTab} from './stats-tab.js?v=sc-cases-4';
-import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-cases-4';
+import {initCounter} from './mono-counter.js?v=sc-cases-5';
+import {renderStatsTab} from './stats-tab.js?v=sc-cases-5';
+import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-cases-5';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
@@ -117,7 +117,7 @@ refreshHomeVerse();
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(adminAllowed||position==='head'||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.notify_absences===true;$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
-{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true,canCommunicationReport:adminAllowed}))}}
+{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({statsOpts:{canExport:adminAllowed||m.can_export===true},API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true,canCommunicationReport:adminAllowed}))}}
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
  $('statsTile').addEventListener('click',()=>attachSupplyStats($('statsRoot'),sctx));
