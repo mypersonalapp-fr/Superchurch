@@ -9,7 +9,7 @@ import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
 import {initCounter} from './mono-counter.js?v=sc-eff-managers-1';
 import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
-import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-mat-haut-1';
+import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-mat-liste-1';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
