@@ -123,3 +123,22 @@ html{background:#fdf1b8}html body::before{top:calc(-1 * env(safe-area-inset-top,
 html body::after{bottom:0;height:min(95vw,50vh);background-position:center bottom;mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent);-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent)}
 }
 @media screen and (orientation:landscape){html body::after{display:none}html body::before{top:-140px;bottom:-140px;height:auto;background-size:contain;background-position:center;mask-image:none;-webkit-mask-image:none}}
+
+/* SC-PLN-DRAFTS-02 : cases compactes par mois, sans changer l'accès serveur. */
+#draftChoices[hidden]{display:none!important}
+#draftCards{margin:8px 0;min-width:0;color:#48206f}
+#draftCards .sc-draft-title{text-align:center;font:700 16px/1.2 Nunito,Arial,sans-serif;margin:7px 0 9px;text-transform:capitalize}
+#draftCards .sc-draft-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#draftCards :is(.sc-draft-month,.sc-draft-item){display:grid;place-items:center;align-content:center;gap:4px;box-sizing:border-box;min-width:0;width:100%;margin:0;padding:9px 5px;text-align:center;border:2px solid white;color:#48206f;background:linear-gradient(145deg,#fff,#eadcf9);border-radius:15px;box-shadow:0 3px 0 #c6b3db}
+#draftCards .sc-draft-month:nth-child(2n){background:linear-gradient(145deg,#fff,#ffeac9);box-shadow:0 3px 0 #dfc798}
+#draftCards .sc-draft-month{min-height:77px}
+#draftCards .sc-draft-icon{font-size:22px;line-height:1}
+#draftCards strong{font:700 13px/1.15 Nunito,Arial,sans-serif;text-transform:capitalize;text-align:center;max-width:100%;word-break:normal;overflow-wrap:normal}
+#draftCards small{font:700 11px/1.2 Nunito,Arial,sans-serif;color:#6b5382;text-align:center;max-width:100%}
+#draftCards :is(.sc-draft-resume,.sc-draft-delete,.sc-draft-nav){min-height:36px;width:100%;padding:5px 4px;margin:2px 0 0;border:2px solid #fff;background:#e4d7f6;color:#48206f;border-radius:11px;box-shadow:0 2px 0 #b8a0d4;font:700 12px/1.2 Nunito,Arial;text-align:center}
+#draftCards .sc-draft-delete{background:#ffdfdf;color:#973447;box-shadow:0 2px 0 #d9aaa9}
+#draftCards .sc-draft-pagination{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;text-align:center;gap:5px;margin:9px 0 3px}
+#draftCards .sc-draft-pagination .sc-draft-nav{min-height:36px}
+#draftCards .sc-draft-empty{text-align:center;color:#6b5382;font-size:12px;padding:8px}
+#draftCards button:disabled{opacity:.55}
+@media(max-height:650px){#draftCards .sc-draft-grid{gap:7px}#draftCards .sc-draft-item{padding:5px 3px;gap:3px}#draftCards .sc-draft-month{min-height:65px}#draftCards .sc-draft-title{margin:5px 0;font-size:15px}}
