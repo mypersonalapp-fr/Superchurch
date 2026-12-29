@@ -78,7 +78,7 @@
 /* SC-UI-TYPO : les statistiques utilisent la charte Effectif.
    Fredoka pour les titres et les chiffres mis en valeur, Nunito pour les précisions. */
 #memberArea #view-stats{font-family:Nunito,Arial,sans-serif}
-#memberArea #view-stats>h2{font:700 clamp(24px,6.5vw,30px) Fredoka,Arial,sans-serif;color:#3e1b68}
+#memberArea #view-stats:has(#statsRoot[data-stats-screen=hub])>h2{font:700 clamp(24px,6.5vw,30px) Fredoka,Arial,sans-serif;color:#3e1b68}
 #memberArea #view-stats :is(.st-tile,.sp-mgr-tile)>strong{
  font:600 15px/1.15 Fredoka,Nunito,sans-serif;margin:0;
 }
