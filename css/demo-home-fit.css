@@ -329,3 +329,4 @@ main.member-space:has(#view-counter:not([hidden]) .eff-compact-head) #memberArea
 #cntRoot .eff-compact-title{padding:5px 3px!important;border-radius:12px;background:#fff9e2e8!important}
 @media(min-height:700px){#cntRoot .eff-compact-kpi{min-height:79px}}
 @media(min-height:760px){#cntRoot .eff-compact-kpi{min-height:90px}}
+#cntRoot .eff-compact-head .eff-module-back{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
