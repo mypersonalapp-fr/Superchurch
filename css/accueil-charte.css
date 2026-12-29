@@ -140,3 +140,14 @@
 #msgList .post p{font-size:14px;line-height:1.45}
 #msgList .msg-empty{margin:0;text-align:center;background:#fffdf6;border:3px solid #fff;border-radius:22px;box-shadow:0 3px 0 #c9b0ea;padding:18px;font-size:14px;font-weight:800;color:#42166b}
 @keyframes msg-fondu{from{opacity:0}to{opacity:1}}
+/* SC-TEXTE-29 — titres comme « Mon planning », écrits en 14 px, logo plus grand */
+html.in-view header.app-head img{width:150px!important;height:auto!important}
+.member-space .mono-view>h2,#view-planning>h2{font-size:22px!important;line-height:1.2;margin:2px 0 7px!important}
+.member-space .plan-nav strong,#view-planning .plan-nav strong,#view-programme #progMonth{font-size:15px!important}
+.member-space .mono-view .ad-btn{font-size:14px!important}
+#view-messages #msgNew{min-height:44px;padding:9px}
+#msgList .msg-empty{font-size:14px;padding:13px}
+#view-programme .mono-card h3{font-size:14px!important;line-height:1.35;text-align:center;margin:0}
+#view-programme .mono-card p,#view-programme .mono-card strong{font-size:14px}
+#view-planning .day-detail p,#view-planning .day-detail>*:not(.mp-service){font-size:14px}
+#view-planning .mp-tabs button{font-size:14px}
