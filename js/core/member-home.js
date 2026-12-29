@@ -2,15 +2,15 @@ import {mountActivities} from './planning-activities.js';
 import {illustrationCategory} from './planning-programme.js';
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=exceptional-dates-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-stats-hub-1';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-demandes-cases-2';
 import './mono-nav.js?v=mono-demo-3';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=abigail-3';
-import {renderStatsTab} from './stats-tab.js?v=sc-stats-hub-1';
+import {initCounter} from './mono-counter.js?v=sc-stats-mono-2';
+import {renderStatsTab} from './stats-moniteur.js?v=sc-stats-mono-2';
 import {mountSupplies,supplyBadge,renderSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
