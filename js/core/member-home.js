@@ -123,8 +123,11 @@ document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,mem
  // Un seul tableau de bord statistique, réservé aux habilitations serveur effectifs.
  let statsAllowed=false;try{statsAllowed=(await request('/rest/v1/rpc/effectif_can_manage','POST',{},token))===true}catch{}
  let materialStatsAllowed=false;try{materialStatsAllowed=['admin','controller','manager'].includes(await request('/rest/v1/rpc/supply_role','POST',{},token))}catch{}
- const st=$('statsTile');st.hidden=!statsAllowed;
- if(statsAllowed){const ctx={API,KEY,getToken:()=>token};st.onclick=()=>renderStatsTab($('statsRoot'),{...ctx,canExport:true,canMonitorReport:true,canCommunicationReport:adminAllowed||position==='head',canLegacyAllergies:adminAllowed,renderMaterial:materialStatsAllowed?box=>renderSupplyStats(box,ctx,{compact:true}):null})}
+ // La coordination générale seule dispose du tableau de bord transversal.
+ // Les gestionnaires d'effectifs (dont Abigaïl) ont les statistiques dans Effectif.
+ const globalStatsAllowed=statsAllowed&&(adminAllowed||position==='head');
+ const st=$('statsTile');st.hidden=!globalStatsAllowed;st.onclick=null;
+ if(globalStatsAllowed){const ctx={API,KEY,getToken:()=>token};st.onclick=()=>renderStatsTab($('statsRoot'),{...ctx,canExport:true,canMonitorReport:true,canCommunicationReport:adminAllowed||position==='head',canLegacyAllergies:adminAllowed,renderMaterial:materialStatsAllowed?box=>renderSupplyStats(box,ctx,{compact:true}):null})}
 }
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
