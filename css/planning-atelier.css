@@ -181,3 +181,76 @@ html body main .dchip small,html body main .dchip b{display:block;line-height:1.
 @media(max-height:650px){.sc-studio-common .sc-draft-months>button{min-height:93px}.sc-studio-common .sc-draft-item{padding:6px}.sc-studio-common .sc-draft-list{gap:6px}.sc-studio-common .sc-draft-heading{margin-bottom:6px}}
 .sc-studio-common[data-studio-view=draft] .draft{background:#fffaf0!important}
 .sc-studio-common .sc-draft-months>button:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 12px)/2);justify-self:center}
+
+/* SC-UI : charte tactile et typographique identique aux écrans Effectif et Statistiques.
+   Les boutons de sélection de date et de service conservent leur état actif. */
+html body.sc-studio-common{font:700 15px Nunito,system-ui,sans-serif;color:#3e1b68}
+html body.sc-studio-common main .sc-studio-title h1{
+ font:700 clamp(24px,6.5vw,30px) Fredoka,Arial,sans-serif;color:#3e1b68;
+ padding:0!important;background:none;line-height:1.15;overflow-wrap:normal;word-break:normal;
+}
+html body.sc-studio-common main :is(.sc-studio-grid>button,.sc-draft-months>button,.sc-date-cards>button,.sc-slot-cards>button,.sc-draft-actions>button,.sc-draft-back,.sc-draft-pager>button,.sc-studio-back,.sc-studio-results>button){
+ --key-top:#eadcfa;--key-bottom:#d0b4f0;--key-edge:#b196d8;
+ background:linear-gradient(180deg,var(--key-top),var(--key-bottom))!important;
+ border:0!important;border-radius:18px!important;
+ box-shadow:0 4px 0 var(--key-edge),inset 0 2px 0 #ffffffb3,0 6px 8px #5028781c!important;
+ color:#3a1c5e;font:600 15px/1.15 Fredoka,Nunito,sans-serif;
+ text-align:center;justify-items:center;align-items:center;
+ transition:transform .08s ease,box-shadow .08s ease
+}
+html body.sc-studio-common main .sc-studio-grid{gap:10px 12px}
+html body.sc-studio-common main .sc-studio-grid>button{
+ min-height:clamp(72px,calc((100dvh - 220px)/4),106px);padding:6px 4px;gap:4px;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center
+}
+html body.sc-studio-common main .sc-studio-grid>button:last-child{
+ grid-column:1/-1;width:calc((100% - 12px)/2);justify-self:center;grid-template-columns:none;
+ padding:6px 3px;min-height:clamp(72px,calc((100dvh - 220px)/4),106px)
+}
+html body.sc-studio-common main .sc-studio-grid>button :is(strong,small),html body.sc-studio-common main .sc-draft-months>button :is(strong,small){
+ display:block;width:100%;margin:0;text-align:center;overflow-wrap:normal;word-break:normal;hyphens:none
+}
+html body.sc-studio-common main :is(.sc-studio-grid,.sc-draft-months) strong{
+ font:600 15px/1.15 Fredoka,Nunito,sans-serif
+}
+html body.sc-studio-common main :is(.sc-studio-grid,.sc-draft-months) small{
+ font:600 11px/1.25 Nunito,sans-serif;color:#665377
+}
+html body.sc-studio-common main :is(.sc-studio-grid,.sc-draft-months)>button>span{font-size:25px;line-height:1.05}
+html body.sc-studio-common main :is(.sc-studio-grid>button:nth-child(2),.sc-studio-grid>button:nth-child(4),.sc-date-cards>button:nth-child(2n)){
+ --key-top:#d3eefd;--key-bottom:#9fd3f6;--key-edge:#7db5de
+}
+html body.sc-studio-common main :is(.sc-studio-grid>button:nth-child(3),.sc-studio-grid>button:nth-child(5),.sc-draft-months>button:nth-child(even)){
+ --key-top:#fff3b8;--key-bottom:#fde58a;--key-edge:#e3c565
+}
+html body.sc-studio-common main :is(.sc-studio-grid>button:nth-child(6),.sc-draft-actions>button.sc-draft-delete,.sc-draft-actions .sc-draft-delete,.sc-studio-results>button){
+ --key-top:#ffdbe9;--key-bottom:#f8aacb;--key-edge:#dc88ad
+}
+html body.sc-studio-common main :is(.sc-studio-grid>button:nth-child(7),.sc-draft-actions>button:first-child,.sc-slot-cards>button:nth-child(2)){
+ --key-top:#e2f6c8;--key-bottom:#bfe69a;--key-edge:#98c670
+}
+html body.sc-studio-common main :is(.sc-date-cards>button,.sc-slot-cards>button)[aria-pressed=true]{
+ background:linear-gradient(180deg,#a65bdc,#61239a)!important;color:white!important;
+ outline:3px solid white;outline-offset:-3px;--key-edge:#4c1b65
+}
+html body.sc-studio-common main :is(.sc-studio-grid>button,.sc-draft-months>button,.sc-date-cards>button,.sc-slot-cards>button,.sc-draft-actions>button,.sc-draft-back,.sc-draft-pager>button,.sc-studio-back,.sc-studio-results>button):not(:disabled):active{
+ transform:translateY(3px)!important;
+ box-shadow:0 1px 0 var(--key-edge),inset 0 2px 0 #ffffffb3!important
+}
+html body.sc-studio-common main .sc-studio-back{font:800 28px/1 Nunito,Arial,sans-serif}
+html body.sc-studio-common main :is(.sc-draft-heading,.sc-group-card h3){font:600 20px/1.15 Fredoka,Nunito,sans-serif;color:#3e1b68;text-align:center}
+html body.sc-studio-common main .sc-group-card h3{font-size:15px}
+html body.sc-studio-common main .sc-draft-item strong{font:600 15px/1.15 Fredoka,Nunito,sans-serif;text-align:center}
+html body.sc-studio-common main :is(.sc-person-cards span,.sc-draft-item small){font:600 11px/1.25 Nunito,sans-serif}
+html body.sc-studio-common main .sc-studio-grid>button:focus-visible{outline:3px solid #63379a;outline-offset:2px}
+@media(max-height:650px){
+ html body.sc-studio-common main .sc-studio-grid{gap:8px 10px}
+ html body.sc-studio-common main .sc-studio-grid>button,html body.sc-studio-common main .sc-studio-grid>button:last-child{
+  min-height:clamp(66px,calc((100dvh - 216px)/4),100px);padding:4px;gap:2px
+ }
+ html body.sc-studio-common main .sc-studio-grid>button:last-child{width:calc((100% - 10px)/2)}
+ html body.sc-studio-common main :is(.sc-studio-grid,.sc-draft-months) strong{font-size:12px;line-height:1.1}
+ html body.sc-studio-common main :is(.sc-studio-grid,.sc-draft-months) small{font-size:10px;line-height:1.15}
+ html body.sc-studio-common main :is(.sc-studio-grid,.sc-draft-months)>button>span{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){html body.sc-studio-common main button{transition:none!important}}
