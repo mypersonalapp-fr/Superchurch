@@ -1,0 +1,309 @@
+PASS Ashley planning_edit
+PASS Ashley directory_manage
+PASS Ashley directory_export
+PASS Ashley absence_global_read
+PASS Ashley effectif_full_read
+PASS Ashley effectif_group_selector
+PASS Ashley effectif_sensitive_read
+PASS Ashley effectif_export
+PASS Ashley effectif_history
+PASS Ashley effectif_correction
+PASS Ashley effectif_reset
+PASS Ashley statistics_global
+PASS Ashley messages_all
+PASS Ashley messages_moderate_all
+PASS Ashley swap_group_approve
+PASS Ashley swap_final_approve
+PASS Ashley gap_final_replace
+PASS Ashley head_holiday_manage
+PASS Ashley material_team_read
+PASS Ashley material_first_validate
+PASS Ashley material_final_validate
+PASS Ashley material_refund
+PASS Ashley material_receipt_all
+PASS Ashley effectif_group_read
+PASS Ashley effectif_group_remind
+PASS Afie planning_edit
+PASS Afie directory_manage
+PASS Afie directory_export
+PASS Afie absence_global_read
+PASS Afie effectif_full_read
+PASS Afie effectif_group_selector
+PASS Afie effectif_sensitive_read
+PASS Afie effectif_export
+PASS Afie effectif_history
+PASS Afie effectif_correction
+PASS Afie effectif_reset
+PASS Afie statistics_global
+PASS Afie messages_all
+PASS Afie messages_moderate_all
+PASS Afie swap_group_approve
+PASS Afie swap_final_approve
+PASS Afie gap_final_replace
+PASS Afie head_holiday_manage
+PASS Afie material_team_read
+PASS Afie material_first_validate
+PASS Afie material_final_validate
+PASS Afie material_refund
+PASS Afie material_receipt_all
+PASS Afie effectif_group_read
+PASS Afie effectif_group_remind
+PASS Abigail planning_edit
+PASS Abigail directory_manage
+PASS Abigail directory_export
+PASS Abigail absence_global_read
+PASS Abigail effectif_full_read
+PASS Abigail effectif_group_selector
+PASS Abigail effectif_sensitive_read
+PASS Abigail effectif_export
+PASS Abigail effectif_history
+PASS Abigail effectif_correction
+PASS Abigail effectif_reset
+PASS Abigail statistics_global
+PASS Abigail messages_all
+PASS Abigail messages_moderate_all
+PASS Abigail swap_group_approve
+PASS Abigail swap_final_approve
+PASS Abigail gap_final_replace
+PASS Abigail head_holiday_manage
+PASS Abigail material_team_read
+PASS Abigail material_first_validate
+PASS Abigail material_final_validate
+PASS Abigail material_refund
+PASS Abigail material_receipt_all
+PASS Abigail effectif_group_read
+PASS Abigail effectif_group_remind
+PASS Andrea planning_edit
+PASS Andrea directory_manage
+PASS Andrea directory_export
+PASS Andrea absence_global_read
+PASS Andrea effectif_full_read
+PASS Andrea effectif_group_selector
+PASS Andrea effectif_sensitive_read
+PASS Andrea effectif_export
+PASS Andrea effectif_history
+PASS Andrea effectif_correction
+PASS Andrea effectif_reset
+PASS Andrea statistics_global
+PASS Andrea messages_all
+PASS Andrea messages_moderate_all
+PASS Andrea swap_group_approve
+PASS Andrea swap_final_approve
+PASS Andrea gap_final_replace
+PASS Andrea head_holiday_manage
+PASS Andrea material_team_read
+PASS Andrea material_first_validate
+PASS Andrea material_final_validate
+PASS Andrea material_refund
+PASS Andrea material_receipt_all
+PASS Andrea effectif_group_read
+PASS Andrea effectif_group_remind
+PASS Charlene planning_edit
+PASS Charlene directory_manage
+PASS Charlene directory_export
+PASS Charlene absence_global_read
+PASS Charlene effectif_full_read
+PASS Charlene effectif_group_selector
+PASS Charlene effectif_sensitive_read
+PASS Charlene effectif_export
+PASS Charlene effectif_history
+PASS Charlene effectif_correction
+PASS Charlene effectif_reset
+PASS Charlene statistics_global
+PASS Charlene messages_all
+PASS Charlene messages_moderate_all
+PASS Charlene swap_group_approve
+PASS Charlene swap_final_approve
+PASS Charlene gap_final_replace
+PASS Charlene head_holiday_manage
+PASS Charlene material_team_read
+PASS Charlene material_first_validate
+PASS Charlene material_final_validate
+PASS Charlene material_refund
+PASS Charlene material_receipt_all
+PASS Charlene effectif_group_read
+PASS Charlene effectif_group_remind
+PASS Gladys planning_edit
+PASS Gladys directory_manage
+PASS Gladys directory_export
+PASS Gladys absence_global_read
+PASS Gladys effectif_full_read
+PASS Gladys effectif_group_selector
+PASS Gladys effectif_sensitive_read
+PASS Gladys effectif_export
+PASS Gladys effectif_history
+PASS Gladys effectif_correction
+PASS Gladys effectif_reset
+PASS Gladys statistics_global
+PASS Gladys messages_all
+PASS Gladys messages_moderate_all
+PASS Gladys swap_group_approve
+PASS Gladys swap_final_approve
+PASS Gladys gap_final_replace
+PASS Gladys head_holiday_manage
+PASS Gladys material_team_read
+PASS Gladys material_first_validate
+PASS Gladys material_final_validate
+PASS Gladys material_refund
+PASS Gladys material_receipt_all
+PASS Gladys effectif_group_read
+PASS Gladys effectif_group_remind
+PASS Fortunat planning_edit
+PASS Fortunat directory_manage
+PASS Fortunat directory_export
+PASS Fortunat absence_global_read
+PASS Fortunat effectif_full_read
+PASS Fortunat effectif_group_selector
+PASS Fortunat effectif_sensitive_read
+PASS Fortunat effectif_export
+PASS Fortunat effectif_history
+PASS Fortunat effectif_correction
+PASS Fortunat effectif_reset
+PASS Fortunat statistics_global
+PASS Fortunat messages_all
+PASS Fortunat messages_moderate_all
+PASS Fortunat swap_group_approve
+PASS Fortunat swap_final_approve
+PASS Fortunat gap_final_replace
+PASS Fortunat head_holiday_manage
+PASS Fortunat material_team_read
+PASS Fortunat material_first_validate
+PASS Fortunat material_final_validate
+PASS Fortunat material_refund
+PASS Fortunat material_receipt_all
+PASS Fortunat effectif_group_read
+PASS Fortunat effectif_group_remind
+PASS Sarah planning_edit
+PASS Sarah directory_manage
+PASS Sarah directory_export
+PASS Sarah absence_global_read
+PASS Sarah effectif_full_read
+PASS Sarah effectif_group_selector
+PASS Sarah effectif_sensitive_read
+PASS Sarah effectif_export
+PASS Sarah effectif_history
+PASS Sarah effectif_correction
+PASS Sarah effectif_reset
+PASS Sarah statistics_global
+PASS Sarah messages_all
+PASS Sarah messages_moderate_all
+PASS Sarah swap_group_approve
+PASS Sarah swap_final_approve
+PASS Sarah gap_final_replace
+PASS Sarah head_holiday_manage
+PASS Sarah material_team_read
+PASS Sarah material_first_validate
+PASS Sarah material_final_validate
+PASS Sarah material_refund
+PASS Sarah material_receipt_all
+PASS Sarah effectif_group_read
+PASS Sarah effectif_group_remind
+PASS Other planning_edit
+PASS Other directory_manage
+PASS Other directory_export
+PASS Other absence_global_read
+PASS Other effectif_full_read
+PASS Other effectif_group_selector
+PASS Other effectif_sensitive_read
+PASS Other effectif_export
+PASS Other effectif_history
+PASS Other effectif_correction
+PASS Other effectif_reset
+PASS Other statistics_global
+PASS Other messages_all
+PASS Other messages_moderate_all
+PASS Other swap_group_approve
+PASS Other swap_final_approve
+PASS Other gap_final_replace
+PASS Other head_holiday_manage
+PASS Other material_team_read
+PASS Other material_first_validate
+PASS Other material_final_validate
+PASS Other material_refund
+PASS Other material_receipt_all
+PASS Other effectif_group_read
+PASS Other effectif_group_remind
+PASS Helper planning_edit
+PASS Helper directory_manage
+PASS Helper directory_export
+PASS Helper absence_global_read
+PASS Helper effectif_full_read
+PASS Helper effectif_group_selector
+PASS Helper effectif_sensitive_read
+PASS Helper effectif_export
+PASS Helper effectif_history
+PASS Helper effectif_correction
+PASS Helper effectif_reset
+PASS Helper statistics_global
+PASS Helper messages_all
+PASS Helper messages_moderate_all
+PASS Helper swap_group_approve
+PASS Helper swap_final_approve
+PASS Helper gap_final_replace
+PASS Helper head_holiday_manage
+PASS Helper material_team_read
+PASS Helper material_first_validate
+PASS Helper material_final_validate
+PASS Helper material_refund
+PASS Helper material_receipt_all
+PASS Helper effectif_group_read
+PASS Helper effectif_group_remind
+PASS LeaderSK1 planning_edit
+PASS LeaderSK1 directory_manage
+PASS LeaderSK1 directory_export
+PASS LeaderSK1 absence_global_read
+PASS LeaderSK1 effectif_full_read
+PASS LeaderSK1 effectif_group_selector
+PASS LeaderSK1 effectif_sensitive_read
+PASS LeaderSK1 effectif_export
+PASS LeaderSK1 effectif_history
+PASS LeaderSK1 effectif_correction
+PASS LeaderSK1 effectif_reset
+PASS LeaderSK1 statistics_global
+PASS LeaderSK1 messages_all
+PASS LeaderSK1 messages_moderate_all
+PASS LeaderSK1 swap_group_approve
+PASS LeaderSK1 swap_final_approve
+PASS LeaderSK1 gap_final_replace
+PASS LeaderSK1 head_holiday_manage
+PASS LeaderSK1 material_team_read
+PASS LeaderSK1 material_first_validate
+PASS LeaderSK1 material_final_validate
+PASS LeaderSK1 material_refund
+PASS LeaderSK1 material_receipt_all
+PASS LeaderSK1 effectif_group_read
+PASS LeaderSK1 effectif_group_remind
+PASS Inactive inactive or formation denied
+PASS Training inactive or formation denied
+PASS anonymous denied
+PASS absence alerts only Afie and own responsible, admin no notification
+PASS Charlene directory allowed
+PASS Gladys cannot import planning even if deputy
+PASS Gladys planning editor denied
+PASS ordinary cannot publish
+PASS responsible cannot message other group
+PASS responsible cannot broadcast
+PASS minutes cannot bypass group rights
+PASS Gladys can message everyone without vacation
+PASS Gladys cannot publish general minutes by default
+PASS Gladys cannot edit another author
+PASS Gladys cannot delete another author
+PASS Gladys denied reading status for another author
+PASS Charlene cannot finalize an emergency replacement simply because planning permitted
+PASS Gladys cannot finalize outside Afie holiday
+PASS Gladys cannot declare Afie holiday
+PASS admin cannot impersonate Afie holiday declaration
+PASS Afie declares vacation
+PASS Afie final validation paused on vacation
+PASS Gladys final rights only during vacation
+PASS vacation does not grant planner, confidential or global statistics rights
+PASS Aide cannot replace teacher/counter mission
+PASS authorized replacement changes the exact service
+PASS Afie ends vacation
+PASS Gladys loses final replacement immediately
+PASS assigned monitor cannot overwrite existing medical file
+PASS original medical entry unchanged
+PASS legacy view direct update revoked
+PASS legacy view anonymous read revoked
+PASS anonymous verse edit disabled
+PASS 308 assertions

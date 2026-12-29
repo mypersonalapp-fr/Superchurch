@@ -1,0 +1,63 @@
+# Superchurch — référentiel des droits, 29 décembre 2026
+
+**Périmètre :** autorisations côté serveur uniquement. Claude conserve les choix et les fichiers de présentation. Aucun compte de test supplémentaire, aucune création de données réelles lors de la recette locale. Les droits dépendent de l'identité authentifiée et du service publié, pas d'un bouton ou d'un mode visuel.
+
+## Arbre des responsabilités
+
+- Admin / Ashley (même identité authentifiée ; espaces visuels distincts) : administration générale.
+- Afie : responsable du département.
+  - Gladys : adjointe ; en permanence messages à tous, remplacements finaux uniquement durant les vacances déclarées par Afie.
+- Charlène : Planning Studio, verset du mois et responsable de son groupe.
+- Abigaïl : effectifs complets, données confidentielles, historiques, exports.
+- Andrea : matériel et factures, indépendamment de ses services de monitrice.
+- Fortunat et responsables : leur groupe uniquement ; effectifs agrégés en lecture seule.
+- Moniteur standard : son espace individuel, équipe, services publiés et demande personnelle.
+
+## Matrice
+
+| Action | Admin/Ashley | Afie | Gladys | Charlène | Abigaïl | Andrea | Responsable | Mono |
+|---|---|---|---|---|---|---|---|---|
+| Planning, import, retrait, verset | Oui | Oui | Non | Oui | Non | Non | Non | Non |
+| Annuaire / gestion des affectations | Gestion | Gestion | Lecture | Lecture | Lecture | Lecture | Lecture | Lecture |
+| Messages à tous | Oui | Oui | Oui | Non | Non | Non | Non | Non |
+| Messages au groupe | Oui | Oui | Oui | Son groupe | Non | Non | Son groupe | Non |
+| Absences reçues | Tous | Toutes | Son groupe | Son groupe | Non | Non | Son groupe | Les siennes |
+| Effectifs de son groupe, consultation agrégée | Global | Global | Son groupe | Son groupe | Global | Si service | Son groupe | Si service |
+| Relance du responsable du groupe | Direction | Direction | Son groupe | Son groupe | Gestion effectif | Non | Son groupe | Non |
+| Effectifs complets, fiches, allergies, historiques, exports | Oui | Oui | Non | Non | Oui | Non | Non | Non |
+| Saisie d'un effectif attribué | Oui | Oui | Si désignée | Si désignée | Oui | Si désignée | Si désigné | Si désigné |
+| Régularisation d'un effectif manquant | Oui | Oui | Non | Non | Oui, habilitation effectif | Non | Non | Non hors service |
+| Correction d'un bilan transmis / réinitialisation | Admin seulement actuellement | À confirmer pour correction | Non | Non | À confirmer pour correction | Non | Non | Non |
+| Demande échange personnelle | Oui | Oui | Oui | Oui | Oui | Oui | Oui | Oui |
+| Validation responsable d'un échange | Non au titre admin | Non (direction finale) | Son groupe hors délégation finale | Son groupe | Non | Non | Son groupe | Non |
+| Validation finale d'un échange | Non au seul titre admin | Oui hors vacances | Uniquement vacances d'Afie | Non | Non | Non | Non | Non |
+| Déclarer/terminer vacances d'Afie | Non | Oui | Non | Non | Non | Non | Non | Non |
+| Demande matériel personnelle | Oui | Oui | Oui | Oui | Oui | Oui | Oui | Oui |
+| Dossiers matériel de toute l'équipe / statistiques matériel | Consultation | Consultation + contrôle | Non | Non | Non | Gestion | Non | Non |
+| Première validation matériel | Non | Non | Non | Non | Non | Oui | Non | Non |
+| Seconde validation matériel | Non | Oui | Non | Non | Non | Non | Non | Non |
+| Facture, remboursement, clôture | Consultation | Consultation | Non | Non | Non | Oui | Non | Non |
+| Photo de facture | Toutes autorisées | Toutes autorisées | La sienne | La sienne | La sienne | Toutes autorisées | La sienne | La sienne |
+
+Les droits de responsable s'ajoutent à ceux du moniteur lorsque cette personne est désignée pour le service concerné. Le groupe de l'effectif est nécessairement celui du planning ; les groupes mélangés ne donnent pas accès aux fiches confidentielles des autres groupes. Une consultation de données individuelles n'est pas nécessaire pour compter le groupe. Les chefs de groupe peuvent publier dans leur groupe ; les comptes rendus généraux sont réservés à la direction (pas de diffusion générale par un responsable de groupe).
+
+## Circuits
+
+1. **Échanges** : demande du moniteur → acceptation par le moniteur sollicité → responsable du groupe → Afie ou Gladys pendant vacances. L'échange de volontariat ne modifie les affectations qu'après les validations. Le module d'urgence (absence constatée en service) est distinct : responsabilité de signaler/consulter dans le groupe, remplacement final direct réservé à la direction (administrateur / Afie hors vacances / Gladys en vacances), sans passer outre une absence déclarée ni attribuer une mission d'enseignement ou effectif à un aide.
+2. **Matériel** : demande personnelle → Andrea 24 h → Afie 24 h → achat et justificatif privé → Andrea récupère la facture originale → remboursement et clôture. Expiration sans réponse = refus. Admin et Ashley consultent, ne valident pas ni ne remboursent en tant qu'admin. Photos privées supprimées 30 jours après clôture, métadonnées et archives conservées.
+3. **Effectifs** : le mono désigné saisit l'appel et le bilan ; responsable de groupe consulte le total du groupe et relance les personnes chargées. Si toujours manquant 24 h après cette relance, Afie/admin sont alertés. Les fiches confidentielles restent limitées aux trois profils. Une première information médicale peut être recueillie à l'accueil d'un enfant par le mono de service, mais une fiche existante ne peut pas être écrasée par une personne sans droit confidentiel.
+
+## Contrat API pour Claude (aucun changement de présentation)
+- `public.sc_my_permissions()` : renvoie des booléens calculés côté serveur pour masquer/afficher les actions, jamais en remplacement des contrôles serveur des RPC métier.
+- `public.sc_head_holidays()`, `public.sc_head_holiday_set(p_start date,p_end date)`, `public.sc_head_holiday_cancel(p_id uuid)` : Afie seule. Un départ en vacances peut être prévu ; un retour anticipé retire la délégation immédiatement.
+- `public.planning_editor_month(p_month date)` et `planning_import_directory()` : seuls les trois profils planning.
+- `sc_group_effectif_list(p_month date)`, `sc_group_effectif_remind(p_date,p_slot,p_section)` : consultation agrégée et relance du groupe. Les 3 profils effectif complet utilisent les RPC existants du registre, historique et exports.
+- `effectif_duties()` indique les services actuellement attribués, périodes de saisie et statuts ; le droit de saisir est dynamique.
+- `sc_swap_list()`, `sc_swap_request()`, `sc_swap_action()` : états du circuit et autorisations. `supply_role()`, `supply_my()`, `supply_queue()`, `supply_folders()`, `supply_receipt()` : droit et dossier du matériel. Tous les contrôles métier existent côté serveur.
+
+## Recette et état
+- Migration complète `docs/sql/sc_rights_04.sql` ; 308 assertions sur 11 profils actifs fictifs et deux accès non actifs, restrictions de groupe, mandats vacances, confidentialité, droits et actions interdites. PGlite 0.3.14. Reproduction : installer cette version de PGlite dans un espace isolé, puis lancer `node tests/sc-rights-04/test_rights.mjs`.
+- Sous-ensemble commun `docs/sql/sc_rights_04_test.sql` installé dans la base TEST, car son schéma ne contient pas l'ancien module urgence ni les trois anciennes tables/vue effectif. ACL des RPC contrôlées ; lecture du nouvel endpoint pour Ashley sur TEST réussie. Pas de compte TEST supplémentaire.
+- La migration complète de ce chantier est proposée, PAS appliquée en production. La présentation est indépendante et non modifiée.
+- Vérification réelle: seuls Ashley et Abigaïl ont un compte lié parmi les profils nommés sur la base officielle lors de l'audit. Les autres fiches sont présentes mais leurs comptes devront être associés avant la mise en service collective.
+- Clarification de règle : la correction d'un bilan déjà transmis est pour l'instant réservée à l'admin. La régularisation des effectifs manquants reste accessible aux trois gestionnaires effectif. Toute extension de la correction historique à Abigaïl/Afie dépend de la validation de la règle.
