@@ -41,4 +41,16 @@ ALTER POLICY planning_archive_insert ON storage.objects
 WITH CHECK (bucket_id='planning-archive' AND (storage.foldername(name))[1]=(SELECT auth.uid())::text AND private.can_plan());
 ALTER POLICY planning_archive_read ON storage.objects
 USING (bucket_id='planning-archive' AND private.can_plan());
+-- Published imports are never presented as deletable drafts, even if an old status remained 'draft'.
+CREATE OR REPLACE FUNCTION private.planning_studio_drafts() RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=''
+AS $$ BEGIN
+ IF auth.uid() IS NULL OR NOT COALESCE(private.can_plan(),false) THEN RAISE EXCEPTION 'Accès interdit' USING ERRCODE='42501'; END IF;
+ RETURN (SELECT COALESCE(jsonb_agg(jsonb_build_object('id',d.id,'month_start',d.month_start,'created_at',d.created_at) ORDER BY d.month_start DESC,d.created_at DESC),'[]'::jsonb) FROM public.planning_imports d WHERE d.status='draft' AND NOT EXISTS(SELECT 1 FROM public.planning_services s WHERE s.import_id=d.id));
+END $$;
+CREATE OR REPLACE FUNCTION public.planning_studio_drafts() RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $$ SELECT private.planning_studio_drafts() $$;
+REVOKE ALL ON FUNCTION private.planning_studio_drafts() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.planning_studio_drafts() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.planning_studio_drafts() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.planning_studio_drafts() TO authenticated;
 COMMIT;

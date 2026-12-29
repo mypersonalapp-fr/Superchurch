@@ -1,4 +1,6 @@
 BEGIN;
+DROP FUNCTION IF EXISTS public.planning_studio_drafts();
+DROP FUNCTION IF EXISTS private.planning_studio_drafts();
 DROP FUNCTION IF EXISTS public.planning_studio_snapshot(date);
 DROP FUNCTION IF EXISTS private.planning_studio_snapshot(date);
 CREATE OR REPLACE FUNCTION private.can_plan() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
