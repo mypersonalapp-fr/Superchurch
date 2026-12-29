@@ -216,7 +216,7 @@ export function mountSupplies(root,ctx){
  async function loadFold(){if(!privileged())return;try{S.fold=await rpc('supply_folders');if(!Array.isArray(S.fold?.requests))throw Error('Données indisponibles');S.managerError=''}catch(e){S.fold=null;S.managerError='Impossible de charger les dossiers. Réessaie.'}draw()}
  function setTab(t){
   if(!privileged()&&!['ask','buy'].includes(t))return;
-  S.tab=t;S.err='';S.openReq=null;S.openPur=null;S.edit=null;S.reopenOpen=null;
+  S.tab=t;S.queuePage=0;S.err='';S.openReq=null;S.openPur=null;S.edit=null;S.reopenOpen=null;
   if(t==='buy'){S.my=null;draw();loadMy()}else if(['check','follow','overview'].includes(t)){draw();loadQueue()}else if(['invoice','reimburse','archive'].includes(t)){draw();loadFold()}else draw();
   if(privileged())window.scrollTo(0,0);
  }
@@ -505,7 +505,21 @@ export function mountSupplies(root,ctx){
   const items=menuItems(),mgr=items.slice(0,6),ownItems=items.slice(6);
   v.append(el('h3',S.role==='admin'?'À consulter':'À gérer','sp-mgr-heading'));const g=el('div',null,'sp-grid sp-mgr-grid');mgr.forEach(x=>g.append(managerTile(x)));v.append(g,el('h3','Mon espace personnel','sp-mgr-heading'));const own=el('div',null,'sp-grid sp-mgr-grid');ownItems.forEach(x=>own.append(managerTile(x)));v.append(own);return v
  }
- function managerQueueCards(list,following){const v=el('div',null,'sp-mgr-list');v.append(el('p',following?'Suivi des demandes et des achats autorisés.':S.role==='controller'?'Afie dispose de 24 h après l’avis favorable d’Andrea.':S.role==='admin'?'Consultation uniquement : Andrea et Afie décident.':'Andrea dispose de 24 h pour donner son avis.','sp-note'));const g=el('div',null,'sp-grid sp-gap sp-mgr-grid');for(const q of list){const wait=q.status==='to_control',ok=q.status==='approved';g.append(caseTile(wait?'⏳':ok?'🛒':'📋',[q.who,gname(q.group),q.items.map(i=>i.name+' ×'+i.qty).join(' · '),wait?'Chez Afie · '+hoursLeft(q)+' h':ok?'Achat autorisé':(S.role==='controller'||S.role==='admin'?'Chez Andrea · ':'')+hoursLeft(q)+' h restantes'],wait?'c4':ok?'c5':'c1',()=>{S.openReq=q.id;S.err='';draw();window.scrollTo(0,0)}))}if(!list.length)v.append(el('p',following?'Aucune commande en cours.':S.role==='admin'?'Aucune demande à suivre.':'Aucune demande à valider.','sp-note'));else v.append(g);return v}
+ function managerQueueCards(list,following){
+  const v=el('div',null,'sp-mgr-list sp-requests-compact');
+  const summary=el('div',null,'sp-requests-summary');summary.append(el('strong',String(list.length)+' demande'+(list.length!==1?'s':'')),el('small',following?'Suivi des commandes':S.role==='controller'?'Réponse sous 24 h après Andrea':S.role==='admin'?'Consultation uniquement':'Avis sous 24 h'));v.append(summary);
+  if(!list.length){v.append(el('p',following?'Aucune commande en cours.':'Aucune demande à traiter.','sp-note'));return v}
+  const pageSize=4,pages=Math.ceil(list.length/pageSize);S.queuePage=Math.max(0,Math.min(S.queuePage||0,pages-1));
+  const g=el('div',null,'sp-grid sp-gap sp-mgr-grid sp-requests-grid');
+  for(const q of list.slice(S.queuePage*pageSize,(S.queuePage+1)*pageSize)){
+   const wait=q.status==='to_control',ok=q.status==='approved',n=q.items.reduce((a,i)=>a+Number(i.qty||0),0);
+   const detail=wait?(S.role==='controller'?'À valider · ':'Chez Afie · ')+hoursLeft(q)+' h':ok?'Achat autorisé':(S.role==='manager'?'À traiter · ':'Chez Andrea · ')+hoursLeft(q)+' h';
+   const card=caseTile(wait?'⏳':ok?'🛒':'📋',[q.who,gname(q.group),n+' article'+(n!==1?'s':''),detail],wait?'c4':ok?'c5':'c1',()=>{S.openReq=q.id;S.err='';draw();window.scrollTo(0,0)});
+   card.dataset.requestId=q.id;g.append(card)
+  }v.append(g);
+  if(pages>1){const bar=el('div',null,'sp-requests-pager'),prev=el('button','‹'),next=el('button','›');prev.type=next.type='button';prev.disabled=S.queuePage===0;next.disabled=S.queuePage===pages-1;prev.setAttribute('aria-label','Page précédente');next.setAttribute('aria-label','Page suivante');prev.onclick=()=>{S.queuePage--;draw()};next.onclick=()=>{S.queuePage++;draw()};bar.append(prev,el('small',(S.queuePage+1)+' / '+pages),next);v.append(bar)}
+  return v
+ }
  function managerFolders(){
   const v=el('div',null,'sp-mgr-folders');
   if(S.managerError){v.append(el('p',S.managerError,'sp-err'),backBtn('Réessayer',loadFold));return v}

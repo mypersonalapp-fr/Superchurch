@@ -275,3 +275,14 @@ main.member-space:has(#admin:not([hidden]) .sp-portfolio) :is(#logout,#modeSwitc
 .sp-root .sp-small.sp-full{min-height:44px}
 .sp-portfolio .sp-x{width:44px;height:44px;top:-7px;left:-7px;line-height:40px;border-color:transparent;background:transparent;isolation:isolate}
 .sp-portfolio .sp-x::before{content:'';position:absolute;inset:7px;background:#d4562f;border:2px solid #fff;border-radius:50%;z-index:-1}
+
+/* Demandes : aperçu court en cases, détails à l'ouverture et pagination. */
+.sp-requests-compact{display:grid;gap:12px;padding:4px 2px}
+.sp-requests-summary{display:grid;gap:4px;text-align:center;background:#fff9e2;border:1px solid white;padding:9px;border-radius:14px}
+.sp-requests-summary strong{font-size:15px;font-weight:600}.sp-requests-summary small{font-size:11px;color:#60437a}
+.sp-requests-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.sp-requests-grid .sp-tile{min-height:105px!important;display:grid!important;justify-items:center;align-content:center;gap:4px!important;padding:9px 5px!important;text-align:center;min-width:0}
+.sp-requests-grid .sp-tile .sp-e{font-size:23px!important;line-height:1}.sp-requests-grid .sp-tile strong{font-size:13px!important;font-weight:600!important}.sp-requests-grid .sp-tile small{font-size:10px!important;line-height:1.2;overflow-wrap:anywhere}
+.sp-requests-pager{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px}.sp-requests-pager button{height:44px;border-radius:12px;border:1px solid white;background:#eee1fa;color:#4e2d71;font-size:23px}
+@media(max-height:650px){.sp-requests-grid .sp-tile{min-height:92px!important}.sp-requests-compact{gap:9px}}
+.sp-requests-grid>.sp-tile:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 12px)/2);justify-self:center}
