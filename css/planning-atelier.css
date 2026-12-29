@@ -150,3 +150,30 @@ html body main .dchip small,html body main .dchip b{display:block;line-height:1.
 .charlene-demo-studio .cl-title-row h1{margin:0!important;padding:5px!important}
 .charlene-demo-studio .cl-title-back{display:flex!important;align-items:center;justify-content:center;width:44px;height:44px;background:#eee1fa!important;border:1px solid white!important;border-radius:13px;font-size:28px!important;padding:0!important}
 .charlene-demo-studio .cl-studio-back{display:none!important}
+
+/* Charlène – accueil du Studio : utiliser la hauteur disponible sans tasser la grille. */
+.charlene-demo-studio main:has(.cl-studio-nav:not([hidden])){
+  min-height:100dvh!important; display:flex; flex-direction:column;
+  justify-content:center; padding:clamp(8px,2.4dvh,22px) 16px!important;
+}
+.charlene-demo-studio main:has(.cl-studio-nav:not([hidden])) header{height:104px!important;flex:none;margin-bottom:clamp(6px,1.8dvh,16px)!important}
+.charlene-demo-studio main:has(.cl-studio-nav:not([hidden])) header img{height:104px!important;width:180px!important}
+.charlene-demo-studio .cl-title-row{flex:none;margin-bottom:clamp(12px,2.4dvh,23px)}
+.charlene-demo-studio .cl-studio-menu{gap:clamp(12px,2.7dvh,22px) 12px}
+.charlene-demo-studio .cl-studio-menu button{
+  min-height:clamp(80px,calc((100dvh - 230px)/3),132px);
+  gap:5px;padding:8px 5px;border-radius:17px;
+}
+.charlene-demo-studio .cl-studio-menu span{font-size:25px}
+.charlene-demo-studio .cl-studio-menu strong{font:500 13px/1.2 Fredoka,Nunito,sans-serif}
+.charlene-demo-studio .cl-studio-menu small{font:500 10px/1.2 Nunito,sans-serif}
+.charlene-demo-studio .cl-demo-notice{margin:clamp(12px,2.4dvh,20px) 0 0;padding:7px 5px;line-height:1.25}
+@media(max-height:700px){
+  .charlene-demo-studio main:has(.cl-studio-nav:not([hidden])){padding:8px 12px!important}
+  .charlene-demo-studio main:has(.cl-studio-nav:not([hidden])) header{height:88px!important;margin-bottom:4px!important}
+  .charlene-demo-studio main:has(.cl-studio-nav:not([hidden])) header img{height:88px!important;width:170px!important}
+  .charlene-demo-studio .cl-title-row{margin-bottom:10px}
+  .charlene-demo-studio .cl-studio-menu{gap:10px}
+  .charlene-demo-studio .cl-studio-menu button{min-height:clamp(72px,calc((100dvh - 235px)/3),118px)}
+  .charlene-demo-studio .cl-demo-notice{margin-top:10px}
+}
