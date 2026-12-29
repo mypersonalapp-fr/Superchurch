@@ -1,0 +1,12 @@
+/* Revue uniquement. On ne change ni les dimensions du logo, ni les menus ni les droits de production. */
+#memberArea #monoHome .mono-tile .ad-ico img{transform:scale(1.62);transform-origin:center;object-fit:contain;display:block}
+#memberArea #monoHome .mono-tile[data-open=minutes] .ad-ico img{transform:translateX(15%) scale(1.62)}
+#memberArea #monoHome .mono-tile[data-open=supplies] .ad-ico img{transform:scale(1.78)}
+#memberArea #monoHome .mono-tile[data-open=counter] .ad-ico img{transform:scale(1.62)}
+#memberArea #monoHome .mono-tile[data-open=programme] .ad-ico{font-size:calc(var(--sc-home-programme-icon-base) + 3.5px)!important;line-height:1}
+#memberArea #monoHome .mono-tile strong,#memberArea #monoHome .mono-tile small{min-width:0;width:100%;max-width:100%;white-space:normal!important;text-align:center;overflow-wrap:normal;word-break:normal;line-height:1.16}
+#memberArea #monoHome .mono-tile small{font-size:10.8px!important;display:block;margin:0;text-overflow:clip;overflow:visible}
+#memberArea #monoHome .mono-tile strong{font-size:14px!important}
+#memberArea #monoHome .mono-tile{padding-inline:6px;gap:4px;overflow:visible}
+#admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico img{transform:scale(1.28);transform-origin:center}
+@media(max-width:350px){#memberArea #monoHome .mono-tile strong{font-size:12px!important}#memberArea #monoHome .mono-tile small{font-size:10px!important}}
