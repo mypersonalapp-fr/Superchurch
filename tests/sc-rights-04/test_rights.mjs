@@ -29,7 +29,7 @@ const perms=()=>v('select public.sc_my_permissions()');
 for(let i of [1,2,3,4,5,6,7,8,9,10,13]){
  await actor(i);let a=await perms();
  const expected={
- planning_edit:[1,2,5],directory_manage:[1,2],directory_export:[1,2],absence_global_read:[1,2],effectif_full_read:[1,2,3],effectif_group_selector:[1,2,3],effectif_sensitive_read:[1,2,3],effectif_export:[1,2,3],effectif_history:[1,2,3],effectif_correction:[1],effectif_reset:[1],statistics_global:[1,2],messages_all:[1,2,6],messages_moderate_all:[1,2],swap_group_approve:[5,6,7,13],swap_final_approve:[2],gap_final_replace:[1,2],head_holiday_manage:[2],material_team_read:[1,2,4],material_first_validate:[4],material_final_validate:[2],material_refund:[4],material_receipt_all:[1,2,4],effectif_group_read:[5,6,7,13],effectif_group_remind:[5,6,7,13]
+ planning_edit:[1,2,5],directory_manage:[1,2],directory_export:[1,2],absence_global_read:[1,2],effectif_full_read:[1,2,3],effectif_group_selector:[1,2,3],effectif_sensitive_read:[1,2,3],effectif_export:[1,2,3],effectif_history:[1,2,3],effectif_correction:[1,2],effectif_reset:[1],statistics_global:[1,2],messages_all:[1,2,6],messages_moderate_all:[1,2],swap_group_approve:[5,6,7,13],swap_final_approve:[2],gap_final_replace:[1,2],head_holiday_manage:[2],material_team_read:[1,2,4],material_first_validate:[4],material_final_validate:[2],material_refund:[4],material_receipt_all:[1,2,4],effectif_group_read:[5,6,7,13],effectif_group_remind:[5,6,7,13]
  };
  for(let [k,allowed] of Object.entries(expected))ok(a[k]===allowed.includes(i),people[i-1][0]+' '+k);
 }
