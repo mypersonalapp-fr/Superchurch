@@ -241,3 +241,6 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 .team-tiles>#teamReportsTile{background:#d6e9fb!important}.team-tiles>#teamStatsTile{background:#f1e2fc!important}
 .team-tiles .ad-ico{display:block!important;position:static!important;width:40px;height:40px;margin:0 auto!important;background:none!important;box-shadow:none!important;border:0!important;opacity:1!important}.team-tiles .ad-ico img{display:block!important;width:40px;height:40px;object-fit:contain;opacity:1!important}
 .team-tiles strong{font-size:14px!important;margin:0!important}.team-tiles small{font-size:11px!important;margin:0!important}
+.se-names div.away{background:#fffdf6;border:2px dashed #c6b3db;box-shadow:none;color:#6b5382}
+#teamStatsRoot .se{min-height:calc(100dvh - 290px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#teamStatsRoot .se.se-sheet{min-height:0}
+.se.se-sheet{flex-direction:row;gap:0}.se .se-kpi b{white-space:nowrap}

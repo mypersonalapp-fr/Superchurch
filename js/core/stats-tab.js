@@ -173,7 +173,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  const bar=(l,p,v,c,dark)=>h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},l),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.max(0,Math.min(100,Math.round(p)))+'%;background:'+c+(dark?';opacity:.95':'')})),h('span',{class:'ad-bar-n'},String(v)));
  const chip=(l,on,fn)=>h('button',{type:'button',class:'st-chip'+(on?' on':''),onclick:fn},l);
  const card=(...k)=>h('section',{class:'ad-card st-card'},...k);
- const back=()=>h('button',{type:'button',class:'st-back','aria-label':'Retour',onclick:()=>{if(onBack){onBack();return}scr='hub';doc=0;paint()}},'‹');
+ const back=()=>h('button',{type:'button',class:'st-back','aria-label':'Retour',onclick:()=>{if(scr==='eq'&&(eqSheet||eqOpen!=null)){if(eqSheet)eqSheet=null;else eqOpen=null;paint();return}if(onBack){onBack();return}scr='hub';doc=0;paint()}},'‹');
  const title=t=>h('div',{class:'st-head'},back(),h('h3',{},t));
  const monthNav=()=>{const nm=new Date(month+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return h('div',{class:'st-top'},h('button',{type:'button',class:'st-nav','aria-label':'Mois précédent',onclick:()=>{month=shift(month,-1);load()}},'‹'),h('strong',{},nm),h('button',{type:'button',class:'st-nav','aria-label':'Mois suivant',disabled:month>=today().slice(0,7),onclick:()=>{month=shift(month,1);load()}},'›'))};
  const sunChips=()=>h('div',{class:'st-chips'},dates().map(d=>chip(dlong(d),sun===d,()=>{sun=d;paint()})),chip('Mois',sun==='M',()=>{sun='M';paint()}));
@@ -195,16 +195,48 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  const head=t=>h('div',{class:'st-head'},back(),h('h3',{},t));
  const exportKeys=()=>grid(2,key('🖨 PDF',false,doPdf,!reportReady()),key('📥 Excel',false,doCsv,!reportReady()));
  const teamBoxes=(sel,pick,value)=>grid(5,[{k:'all',s:'Tous',c:'#EADCFA'},...reportTeams()].map(t=>{const e=sbox(value?value(t.k):t.s,value?t.s:null,'',()=>pick(t.k),sel===t.k);e.style.background=t.c;return e}));
- function vEq(c){
-  const P=persStats(),pc=r=>{const l=P.filter(x=>x.r===r),t=l.reduce((a,x)=>a+x.tot,0);return t?Math.round(l.reduce((a,x)=>a+x.pres,0)/t*100)+' %':'0 %'};
-  c.append(head('Équipe'),monthNav(),grid(3,sbox(pc('mono'),'monos présents','c3'),sbox(pc('aide'),'aides présentes','c4'),sbox(P.reduce((a,x)=>a+x.miss.length,0),'absences','c6')),
-   grid(2,TEAMS.map(t=>{const l=P.filter(x=>x.k===t.k),T=l.reduce((a,x)=>a+x.tot,0),p=l.reduce((a,x)=>a+x.pres,0);const e=sbox(p+' / '+T,t.n+' · présents / prévus');e.style.background=t.c;return e})));
-  const ab=P.filter(x=>x.miss.length).sort((a,b)=>fr(a.name,b.name));
-  if(ab.length)c.append(grid(2,ab.map(x=>sbox(x.name,x.miss.join(', '),'c2'))));
-  if(!canExport||!canMonitorReport)return;
-  reportScope='mono';grp='all';sun='M';
-  c.append(grid(3,OPS_KINDS.map(r=>key(r.n,doc===r.k,()=>{doc=r.k;paint()}))),exportKeys());
+ // Équipe : même présentation que les statistiques des enfants (jour ou mois, groupes, prénoms, PDF et Excel).
+ let eqSel=null,eqOpen=null,eqSheet=null;
+ const EQ=[['BBZ','BBK','#fcebb6','#e5be4a'],['SK1','SK1','#d6e9fb','#7fb2e4'],['SK2','SK2/Ch.','#ddefc6','#93c760'],['TT','TopT.','#f8d6e6','#e58ab5']];
+ const eqDay=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+ function eqRows(ds){
+  const seen=new Set(),out=[];
+  for(const d of ds)for(const p of D.plan){if(p.service_date!==d)continue;const k=teamOf(p.section),key=d+'|'+k+'|'+p.member_id;if(seen.has(key))continue;seen.add(key);
+   out.push({id:p.member_id,d,k,name:pname(p),aide:p.role==='Aide'||p.role==='Formation',away:absent(p.member_id,d),why:absKind(p.member_id,d).toLowerCase()})}
+  return out;
  }
+ function vEq(c){
+  const ds=[...new Set(D.plan.map(x=>x.service_date))].filter(d=>d<=today()).sort();if(eqSel&&!ds.includes(eqSel))eqSel=null;
+  const list=eqSel?[eqSel]:ds,nd=Math.max(1,list.length),rows=eqRows(list),of=k=>k==null?rows:rows.filter(r=>r.k===k);
+  const count=l=>({t:l.length,p:l.filter(r=>!r.away).length,m:l.filter(r=>!r.away&&!r.aide).length,a:l.filter(r=>!r.away&&r.aide).length,x:l.filter(r=>r.away).length});
+  const per=n=>fmt(Math.round(n/nd*10)/10),pct=x=>x.t?Math.round(x.p/x.t*100):0,when=eqSel?'présents le '+eqDay(eqSel):'présents en moyenne par dimanche';
+  const box=(...k)=>h('div',{class:'se-box'},...k),grid=(n,...k)=>h('div',{class:'se-g se-g'+n},...k);
+  const btn=(l,on,fn)=>h('button',{type:'button',class:'se-key'+(on?' on':''),onclick:fn},l);
+  const ring=(pc,col,txt)=>h('div',{class:'se-ring',style:'background:conic-gradient('+col+' '+pc+'%,#eee6f8 0)'},h('span',{},String(txt)));
+  const trio=x=>grid(3,...[[per(x.m),'monos','#dceefc'],[per(x.a),'aides','#f8e0ef'],[x.x,x.x>1?'absences':'absence','#fff0c4']].map(([v,l,col])=>h('div',{class:'se-box se-kpi',style:'background:'+col},h('b',{},String(v)),h('small',{},l))));
+  const kids=[monthNav()];
+  const days=h('div',{class:'se-days'},btn('Mois',!eqSel,()=>{eqSel=null;paint()}),ds.map(d=>btn(eqDay(d),eqSel===d,()=>{eqSel=d;paint()})));
+  kids.push(ds.length>5?h('details',{class:'sp-fold'},h('summary',{},eqSel?'Dimanche '+eqDay(eqSel):'Choisir un dimanche'),days):days);
+  if(!ds.length)kids.push(box(h('h3',{},'Aucun service passé'),h('small',{},'Les chiffres viennent du planning, dès qu’un dimanche est passé.')));
+  else if(eqOpen==null){
+   const x=count(rows);
+   kids.push(box(h('b',{class:'se-big'},String(per(x.p))),h('small',{},'monos et aides '+when)),trio(x),
+    h('div',{class:'se-g se-g2 se-grow'},EQ.map(([k,n,bg,col],i)=>{const y=count(of(k));return h('button',{type:'button',class:'se-box',style:'background:'+bg,onclick:()=>{eqOpen=i;paint()}},h('h3',{},n),ring(pct(y),col,per(y.p)),h('small',{},y.t?pct(y)+' % de présence':'personne de prévu'))})));
+  }else{
+   const [k,n,bg]=EQ[eqOpen],l=of(k),x=count(l);
+   kids.push(h('div',{class:'se-box',style:'background:'+bg},h('h3',{},n+' : '+per(x.p)+' '+when),h('small',{},pct(x)+' % de présence')),trio(x));
+   const people=new Map();for(const r of l){const o=people.get(r.id)||{name:r.name,aide:r.aide,t:0,p:0,why:''};o.t++;if(!r.away)o.p++;else o.why=r.why;people.set(r.id,o)}
+   kids.push(h('div',{class:'se-names'},[...people.values()].sort((a,b)=>fr(a.name,b.name)).map(o=>h('div',{class:o.p?'':'away',style:o.p?'background:'+(o.aide?'#f8d6e6':'#d6e9fb'):''},o.name,
+    h('small',{},(o.aide?'aide':'mono')+' · '+(eqSel?(o.p?'présent':'absent'+(o.why?' ('+o.why+')':'')):o.p+' sur '+o.t))))));
+  }
+  const exportable=canExport&&canMonitorReport&&ds.length;
+  if(exportable)kids.push(grid(2,btn('🖨 PDF',false,()=>{eqSheet='PDF';paint()}),btn('📥 Excel',false,()=>{eqSheet='Excel';paint()})));
+  c.append(head('Équipe'),h('div',{class:'se'},kids));
+  if(exportable&&eqSheet){const kind=eqSheet;reportScope='mono';grp='all';sun=eqSel||'M';
+   c.append(h('div',{class:'se se-sheet'},h('div',{class:'se-panel'},h('h3',{},'Toute l’équipe : quel document en '+kind+' ?'),
+    grid(2,OPS_KINDS.map(r=>btn(r.n,false,()=>{reportScope='mono';grp='all';sun=eqSel||'M';doc=r.k;kind==='PDF'?doPdf():doCsv()}))),btn('Fermer',false,()=>{eqSheet=null;paint()}))))}
+ }
+
  function vCom(c){
   reportScope='communication';
   c.append(head('Messages et activités'),monthNav(),grid(2,sbox('📖','Messages à enseigner, activités et verset du mois','c3')),exportKeys());
