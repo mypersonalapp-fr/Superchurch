@@ -102,7 +102,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
  accessToken=session.access_token;userId=session.user?.id||null;
  serverDirectory=await api('/rest/v1/rpc/planning_import_directory',{});
  if(!serverDirectory.length)throw Error('Annuaire indisponible ou droits insuffisants.');
- try{absences=await api('/rest/v1/absences?select=member_id,date_from,date_to,status&cancelled_at=is.null&limit=1000',null,'GET')||[]}catch{absences=[]}
+ absences=await api('/rest/v1/rpc/planning_availability',{});if(!Array.isArray(absences))throw Error('Indisponibilités non vérifiables : réessaie avant de modifier le planning.');
  }
  async function api(path,body,method='POST',extra={}){
  const res=await fetch(SC_ENV.API+''+path,{method,headers:{apikey:SC_ENV.KEY,'Content-Type':'application/json',...extra,...(accessToken?{Authorization:'Bearer '+accessToken}:{})},...(method==='GET'?{}:{body:JSON.stringify(body)})});
