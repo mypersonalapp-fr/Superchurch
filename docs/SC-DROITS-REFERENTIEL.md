@@ -5,13 +5,13 @@
 ## Arbre des responsabilités
 
 - Admin / Ashley (même identité authentifiée ; espaces visuels distincts) : administration générale.
-- Afie : responsable du département.
+- Afie : direction opérationnelle de tout le département, sous l'administration générale.
   - Gladys : adjointe ; en permanence messages à tous, remplacements finaux uniquement durant les vacances déclarées par Afie.
-- Charlène : Planning Studio, verset du mois et responsable de son groupe.
-- Abigaïl : effectifs complets, données confidentielles, historiques, exports.
-- Andrea : matériel et factures, indépendamment de ses services de monitrice.
-- Fortunat et responsables : leur groupe uniquement ; effectifs agrégés en lecture seule.
-- Moniteur standard : son espace individuel, équipe, services publiés et demande personnelle.
+  - Charlène : Planning Studio, verset du mois et responsable de son groupe.
+  - Abigaïl : effectifs complets, données confidentielles, historiques, exports.
+  - Andrea : matériel et factures, indépendamment de ses services de monitrice.
+  - Responsables de groupe (dont Fortunat, sans privilège distinct) : leur groupe uniquement ; effectifs agrégés en lecture seule.
+    - Moniteur standard : son espace individuel, équipe, services publiés et demande personnelle.
 
 ## Matrice
 
@@ -27,7 +27,8 @@
 | Effectifs complets, fiches, allergies, historiques, exports | Oui | Oui | Non | Non | Oui | Non | Non | Non |
 | Saisie d'un effectif attribué | Oui | Oui | Si désignée | Si désignée | Oui | Si désignée | Si désigné | Si désigné |
 | Régularisation d'un effectif manquant | Oui | Oui | Non | Non | Oui, habilitation effectif | Non | Non | Non hors service |
-| Correction d'un bilan transmis / réinitialisation | Admin seulement actuellement | À confirmer pour correction | Non | Non | À confirmer pour correction | Non | Non | Non |
+| Correction d'un bilan transmis (motif et historique obligatoires) | Oui | Oui, validé le 29 décembre | Non | Non | À confirmer | Non | Non | Non |
+| Réinitialisation des effectifs | Oui | Non | Non | Non | Non | Non | Non | Non |
 | Demande échange personnelle | Oui | Oui | Oui | Oui | Oui | Oui | Oui | Oui |
 | Validation responsable d'un échange | Non au titre admin | Non (direction finale) | Son groupe hors délégation finale | Son groupe | Non | Non | Son groupe | Non |
 | Validation finale d'un échange | Non au seul titre admin | Oui hors vacances | Uniquement vacances d'Afie | Non | Non | Non | Non | Non |
@@ -60,4 +61,5 @@ Les droits de responsable s'ajoutent à ceux du moniteur lorsque cette personne 
 - Sous-ensemble commun `docs/sql/sc_rights_04_test.sql` installé dans la base TEST, car son schéma ne contient pas l'ancien module urgence ni les trois anciennes tables/vue effectif. ACL des RPC contrôlées ; lecture du nouvel endpoint pour Ashley sur TEST réussie. Pas de compte TEST supplémentaire.
 - La migration complète de ce chantier est proposée, PAS appliquée en production. La présentation est indépendante et non modifiée.
 - Vérification réelle: seuls Ashley et Abigaïl ont un compte lié parmi les profils nommés sur la base officielle lors de l'audit. Les autres fiches sont présentes mais leurs comptes devront être associés avant la mise en service collective.
-- Clarification de règle : la correction d'un bilan déjà transmis est pour l'instant réservée à l'admin. La régularisation des effectifs manquants reste accessible aux trois gestionnaires effectif. Toute extension de la correction historique à Abigaïl/Afie dépend de la validation de la règle.
+- Clarification du 29 décembre : correction d'un bilan transmis autorisée à Afie et à l'admin, motif obligatoire et historique conservé. Migration `docs/sql/sc_afie_correct_transmitted_effectifs_official.sql` installée en TEST et production ; garde serveur et ACL vérifiées. Recette de rôle en transaction annulée sur TEST : admin et Afie autorisés à accéder au traitement, autres profils refusés ; aucun compte ni bilan ajouté. Afie n'a pas encore activé son compte nominatif. La correction historique par Abigaïl reste à confirmer.
+- Les droits officiels d'Afie incluent les notifications d'absence et les RPC de vacances, installées en production le 29 décembre. La réinitialisation générale reste réservée à l'admin. La gestion des affectations reste à implémenter côté serveur pour Afie.
