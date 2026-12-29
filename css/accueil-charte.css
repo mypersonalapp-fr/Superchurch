@@ -231,3 +231,13 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 .se .se-kpi b{font-size:18px}
 .se-bars{height:clamp(100px,18vh,200px)}
 .se{min-height:calc(100dvh - 232px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}.se>.se-grow{flex:1 0 auto}.se .se-g.se-grow{grid-auto-rows:1fr}
+/* Équipe : Statistiques en face de Rapports */
+.team-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.team-tiles[hidden],#teamStatsRoot[hidden],#view-group>.mono-card[hidden]{display:none!important}
+.team-tiles>.mono-tile{width:auto!important;margin:0!important;grid-column:auto!important}
+.team-tiles>.mono-tile[hidden]{display:none!important}
+.team-tiles>.mono-tile:only-child,.team-tiles>[hidden]+.mono-tile:not([hidden]),.team-tiles>.mono-tile:not([hidden]):has(+[hidden]){grid-column:1/-1!important}
+.team-tiles>#teamReportsTile,.team-tiles>#teamStatsTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:132px!important;height:auto!important;padding:10px 6px!important;border:3px solid #fff!important;border-radius:22px!important;box-shadow:0 3px 0 #c9b0ea!important;text-align:center}
+.team-tiles>#teamReportsTile{background:#d6e9fb!important}.team-tiles>#teamStatsTile{background:#f1e2fc!important}
+.team-tiles .ad-ico{display:block!important;position:static!important;width:40px;height:40px;margin:0 auto!important;background:none!important;box-shadow:none!important;border:0!important;opacity:1!important}.team-tiles .ad-ico img{display:block!important;width:40px;height:40px;object-fit:contain;opacity:1!important}
+.team-tiles strong{font-size:14px!important;margin:0!important}.team-tiles small{font-size:11px!important;margin:0!important}

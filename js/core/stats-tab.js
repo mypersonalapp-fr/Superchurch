@@ -38,8 +38,8 @@ const cap=t=>String(t||'').charAt(0).toUpperCase()+String(t||'').slice(1);
 const pname=p=>cap(p.first_name)+(p.last_name?' '+p.last_name.charAt(0).toUpperCase()+'.':'');
 
 
-export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=false,canMonitorReport=false,canCommunicationReport=false,only=null}){
- let rng=null,month=today().slice(0,7),scr=only||'hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
+export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=false,canMonitorReport=false,canCommunicationReport=false,only=null,onBack=null}){
+ let rng=null,month=today().slice(0,7),scr=only==='eq'?'eq':'hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
  const A=()=>({apikey:KEY,Authorization:'Bearer '+getToken()});
  async function load(){
   D=null;err=false;paint();
@@ -173,7 +173,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  const bar=(l,p,v,c,dark)=>h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},l),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.max(0,Math.min(100,Math.round(p)))+'%;background:'+c+(dark?';opacity:.95':'')})),h('span',{class:'ad-bar-n'},String(v)));
  const chip=(l,on,fn)=>h('button',{type:'button',class:'st-chip'+(on?' on':''),onclick:fn},l);
  const card=(...k)=>h('section',{class:'ad-card st-card'},...k);
- const back=()=>h('button',{type:'button',class:'st-back','aria-label':'Retour',onclick:()=>{scr='hub';doc=0;paint()}},'‹');
+ const back=()=>h('button',{type:'button',class:'st-back','aria-label':'Retour',onclick:()=>{if(onBack){onBack();return}scr='hub';doc=0;paint()}},'‹');
  const title=t=>h('div',{class:'st-head'},back(),h('h3',{},t));
  const monthNav=()=>{const nm=new Date(month+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return h('div',{class:'st-top'},h('button',{type:'button',class:'st-nav','aria-label':'Mois précédent',onclick:()=>{month=shift(month,-1);load()}},'‹'),h('strong',{},nm),h('button',{type:'button',class:'st-nav','aria-label':'Mois suivant',disabled:month>=today().slice(0,7),onclick:()=>{month=shift(month,1);load()}},'›'))};
  const sunChips=()=>h('div',{class:'st-chips'},dates().map(d=>chip(dlong(d),sun===d,()=>{sun=d;paint()})),chip('Mois',sun==='M',()=>{sun='M';paint()}));
@@ -183,8 +183,8 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
   svg.append(c('#F3D6D6'),c('#4CAF7A',(C*pct/100).toFixed(1)));const t=document.createElementNS(NS,'text');t.setAttribute('x',50);t.setAttribute('y',57);t.setAttribute('text-anchor','middle');t.setAttribute('class','st-ring-t');t.textContent=pct+' %';svg.append(t);return svg}
  function vHub(c){
   const al=alertsData(),nal=al.bad.length+al.miss.length+al.late.length;
-  const tile=(i,l,s,k,bg)=>h('button',{type:'button',class:'st-tile','data-k':k,style:'background:'+bg,onclick:()=>{scr=k;if(k==='eq'){doc='bord';reportScope='mono'}paint()}},h('span',{class:'st-ti'},i),h('strong',{},l),h('small',{},s));
-  c.append(h('div',{class:'st-tiles'},tile('🧑‍🏫','Équipe','Monos et aides','eq','#D6E9FB'),tile('🥜','Allergies',((D.fic||[]).length)+' fiches','ga','#FFE3D6'),tile('⚠️','Alertes',nal?nal+' à voir':'Aucune','al','#F8D6E6'),canExport&&canCommunicationReport?tile('📖','Activités','PDF, Excel','com','#FFE680'):null,comptes?tile('👥','Comptes','Accès','cpt','#DDEFC6'):null));
+  const tile=(i,l,s,k,bg)=>h('button',{type:'button',class:'st-tile','data-k':k,style:'background:'+bg,onclick:()=>{scr=k;paint()}},h('span',{class:'st-ti'},i),h('strong',{},l),h('small',{},s));
+  c.append(h('div',{class:'st-tiles'},tile('🥜','Allergies',((D.fic||[]).length)+' fiches','ga','#FFE3D6'),tile('⚠️','Alertes',nal?nal+' à voir':'Aucune','al','#F8D6E6'),canExport&&canCommunicationReport?tile('📖','Activités','PDF, Excel','com','#FFE680'):null,comptes?tile('👥','Comptes','Accès','cpt','#DDEFC6'):null));
  }
  const f2=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');
  function tbl(head,rows,foot,hi){return h('div',{class:'st-tblw'},h('table',{class:'st-tbl'},h('thead',{},h('tr',{},head.map((x,i)=>h('th',{class:i?'n':''},x)))),h('tbody',{},rows.map(r=>h('tr',{class:r.hi?'hi':''},r.c.map((x,i)=>h('td',{class:i?'n':''},x))))),h('tfoot',{},foot.map(r=>h('tr',{},r.map((x,i)=>h('td',{class:i?'n':''},x)))))))}
@@ -251,5 +251,6 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  if(only==='export')return{
   async period(from,to){rng=[from,to];month=from.slice(0,7);sun='M';await load();return !err},
   run(kind,d,date,team_){reportScope='children';doc=d;sun=date||'M';grp=team_||'all';if(kind==='PDF')doPdf();else doCsv()}};
+ if(only==='eq'){doc='bord';reportScope='mono'}
  load();
 }

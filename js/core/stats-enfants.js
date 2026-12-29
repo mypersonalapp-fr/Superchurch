@@ -1,5 +1,5 @@
 // Effectif › Statistiques : par mois ou par dimanche, par groupe, avec comparaison et PDF / Excel.
-import {renderStatsTab,splitEffectifReport} from './stats-tab.js?v=sc-enf-1';
+import {renderStatsTab,splitEffectifReport} from './stats-tab.js?v=sc-eq-1';
 import {PRINT_CSS,printHead,histSvg} from './print-style.js';
 import {makeXlsx} from './xlsx-lite.js?v=sc-ops-reports-1';
 
