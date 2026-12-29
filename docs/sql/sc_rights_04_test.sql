@@ -204,7 +204,7 @@ BEGIN
  'planning_edit',private.can_plan(),'monthly_verse_edit',private.can_plan(),'directory_manage',isadm OR lead,'directory_export',private.contact_report_allowed(),
  'absence_self',true,'absence_group_read',group_lead,'absence_global_read',isadm OR lead,
  'effectif_group_read',group_lead,'effectif_group_remind',group_lead,'effectif_full_read',full_eff,'effectif_group_selector',public.effectif_can_select_group(),
- 'effectif_sensitive_read',full_eff,'effectif_export',full_eff,'effectif_history',full_eff,'effectif_late_manage',full_eff,'effectif_correction',isadm,'effectif_reset',isadm,
+ 'effectif_sensitive_read',full_eff,'effectif_export',full_eff,'effectif_history',full_eff,'effectif_late_manage',full_eff,'effectif_correction',isadm OR lead,'effectif_reset',isadm,
  'statistics_global',private.can_department_stats(),
  'messages_group',group_lead OR isadm OR lead OR coalesce(pos='deputy',false),'messages_all',private.can_publish_to('all'),'messages_moderate_all',isadm OR lead,
  'swap_request',true,'swap_group_approve',private.can_group_approve(me.group_code),
