@@ -1,6 +1,6 @@
 import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
 import {PRINT_CSS,printHead} from './print-style.js';
-import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-programme-1';
+import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-mat-fact-001';
 import {askSheet} from './sheet.js';
 // Espace Administration : rubriques courtes (accueil, membres, fiche, ajout, annuaire, responsables, statistiques).
 // Les droits sont contrôlés par Supabase ; cette page ne fait qu'afficher et appeler les fonctions serveur.
@@ -333,3 +333,4 @@ export function initAdmin({API,KEY,getToken,openEffectif,closeEffectif}){
  function close(){closeEffectif?.();document.querySelector('.member-space').classList.remove('admin-view');dir=[];root().replaceChildren();view='home'}
  return {open,close};
 }
+

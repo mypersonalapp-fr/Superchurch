@@ -1,0 +1,112 @@
+/* SC-REVUE-01 : accueil validé (22 / 14 / 11 px), pictogrammes +1,1 px.
+   La disposition, les droits et les autres pages ne changent pas. */
+:root{--sc-home-icon-delta:1.1px;--sc-home-icon-base:46px;--sc-home-programme-icon-base:30px}
+#memberArea .mono-hero #greeting{font:700 22px/1.15 Fredoka,Arial,sans-serif}
+#memberArea #monoHome .mono-tile strong{font:600 clamp(11px,3.55vw,14px)/1.15 Fredoka,Nunito,system-ui,sans-serif;text-align:center}
+#memberArea #monoHome .mono-tile small{font:700 11px/1.2 Nunito,system-ui,sans-serif;text-align:center}
+#memberArea #monoHome .mono-tile .ad-ico img{width:calc(var(--sc-home-icon-base) + var(--sc-home-icon-delta));height:calc(var(--sc-home-icon-base) + var(--sc-home-icon-delta));object-fit:contain}
+#memberArea #monoHome .mono-tile .ad-ico svg{width:calc(24px + var(--sc-home-icon-delta));height:calc(24px + var(--sc-home-icon-delta))}
+#memberArea #monoHome .mono-tile .ad-ico:not(:has(img,svg)){font-size:calc(15px + var(--sc-home-icon-delta))}
+#memberArea #monoHome .mono-tile[data-open=programme] .ad-ico{font-size:calc(var(--sc-home-programme-icon-base) + var(--sc-home-icon-delta))}
+#admin:has(#adView .ad-counters) #adTitle{font:700 22px/1.15 Fredoka,Arial,sans-serif}
+#admin #adView .ad-tiles .ad-tile strong{font:600 14px/1.15 Fredoka,Nunito,system-ui,sans-serif}
+#admin #adView .ad-tiles .ad-tile small{font:700 11px/1.2 Nunito,system-ui,sans-serif}
+#admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico{font-size:calc(20px + var(--sc-home-icon-delta));width:calc(36px + var(--sc-home-icon-delta));height:calc(36px + var(--sc-home-icon-delta))}
+#admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico img{width:calc(34px + var(--sc-home-icon-delta));height:calc(34px + var(--sc-home-icon-delta));object-fit:contain}
+@media(max-width:350px){#memberArea #monoHome .mono-tile strong{font-size:11px}}
+:root{--sc-home-icon-base:36px}
+
+/* Le TEST historique compacte déjà les pictogrammes Admin à 30px / 17px.
+   Conserver ce gabarit et appliquer exactement le même delta. */
+#admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico{
+ font-size:calc(17px + var(--sc-home-icon-delta))!important;
+ width:calc(30px + var(--sc-home-icon-delta))!important;
+ height:calc(30px + var(--sc-home-icon-delta))!important
+}
+#admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico img{
+ width:calc(34px + var(--sc-home-icon-delta));height:calc(34px + var(--sc-home-icon-delta))
+}
+#memberArea #monoHome .mono-tile .ad-ico:not(:has(img,svg)){font-size:calc(17px + var(--sc-home-icon-delta))!important}
+
+/* SC-REVUE-02 — accueil uniquement : centrage et véritables touches.
+   Conserve les dimensions d'icônes déjà validées, le nombre de colonnes,
+   les liens, le logo et les permissions. */
+#memberArea #monoHome .mono-tiles{gap:12px 10px!important}
+#memberArea #monoHome .mono-tile{
+ box-sizing:border-box;min-width:0;text-align:center;align-content:center;
+ align-items:center;justify-items:center;box-shadow:0 3px 0 #c6b3db,0 5px 8px #734c7322;
+}
+#memberArea #monoHome .mono-tile>:is(strong,small){
+ display:block;min-width:0;max-width:100%;width:100%;text-align:center;
+ overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.2;
+}
+#memberArea #monoHome .mono-tile>.ad-ico{justify-self:center;align-self:center}
+#memberArea #monoHome .mono-tile:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #c6b3db}
+#memberArea #monoHome .mono-tile:focus-visible,#admin #adView .ad-tiles .ad-tile:focus-visible{outline:2px solid #6638a3;outline-offset:2px}
+/* Mode Administration : aucune réorganisation de la grille ni des droits.
+   Seulement cohérence des intitulés et du relief. */
+#admin #adView .ad-tiles .ad-tile{min-width:0;text-align:center;justify-items:center;align-content:center;box-shadow:0 3px 0 #c6b3db,0 5px 8px #734c7322;padding-inline:12px 22px}
+#admin #adView .ad-tiles .ad-tile>:is(strong,small){text-align:center;width:100%;min-width:0;max-width:100%;overflow-wrap:normal;hyphens:none;word-break:normal}
+#admin #adView .ad-tiles .ad-tile:active{transform:translateY(2px);box-shadow:0 1px 0 #c6b3db}
+@media(min-width:390px){#memberArea #monoHome .mono-tiles{gap:14px 12px!important}}
+@media(max-width:350px){#memberArea #monoHome .mono-tiles{gap:10px 8px!important}#admin #adView .ad-tiles .ad-tile{padding-inline:7px 17px}}
+/* Le pictogramme WebP a une marge transparente intrinsèque, invisible au
+   calcul CSS. Agrandir uniquement le dessin, sans agrandir sa boîte ni
+   changer le gabarit d'origine ; les images et les badges restent indépendants. */
+#memberArea #monoHome .mono-tile .ad-ico img,
+#admin #adView .ad-tiles .ad-tile .ad-ico img{transform:scale(1.25);transform-origin:center}
+#memberArea:has(#monoHome:not([hidden])) .mono-hero{margin:4px 0 6px!important;padding:7px 10px;gap:8px}
+#memberArea #monoHome .home-cal{padding:5px 8px;gap:3px;margin:0 0 4px}
+#memberArea #monoHome .hc-day{padding:3px 1px}
+#memberArea #monoHome .mono-tiles{grid-auto-rows:minmax(65px,auto);margin:7px 0 6px!important}
+#memberArea #monoHome .mono-tile{min-height:65px;padding:4px 3px;gap:2px}
+#memberArea #monoHome .mono-tile small{margin-top:0}
+#memberArea #monoHome #verseCard{margin-block:5px;padding:7px 9px}
+@media(min-width:390px){#memberArea #monoHome .mono-tiles{gap:12px 12px!important}}
+/* Ne pas retirer les contrôles ni le verset : compacter seulement les marges
+   du pied sur l'accueil, plutôt que masquer les fonctionnalités. */
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) .pf-foot{margin:4px 0!important;gap:4px}
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) .pf-foot .btn{min-height:32px!important;padding:5px 10px!important;margin-block:3px!important;font-size:13px!important}
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{margin:3px 0!important;font-size:10px!important;line-height:1.2}
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])){padding-bottom:6px!important}
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{padding:5px 8px!important}
+
+/* SC-REVUE-03 : hauteur réellement disponible dans Safari iPhone.
+   Seulement accueil moniteur : les menus les plus fournis utilisent quatre
+   colonnes à largeur suffisante, sans enlever une rubrique ni toucher au logo. */
+@media(min-width:390px) and (max-height:800px){
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden]))>p:first-child{padding:3px 8px!important;margin:3px 0!important;font-size:12px!important;line-height:1.2}
+ #memberArea:has(#monoHome:not([hidden])) .mono-hero{margin:2px 0 4px!important;padding:5px 8px;gap:7px}
+ #memberArea:has(#monoHome:not([hidden])) .mono-hero .mono-avatar{width:42px;height:42px}
+ #memberArea #monoHome .home-cal{padding:4px 7px;gap:2px;margin:0 0 3px}
+ #memberArea #monoHome .hc-day{padding:2px 1px}
+ #memberArea #monoHome .mono-tiles{gap:7px 7px!important;margin:5px 0 4px!important;grid-auto-rows:minmax(60px,auto)}
+ #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden]))){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden]))) .mono-tile strong{font-size:clamp(11px,3vw,13px)}
+ #memberArea #monoHome .mono-tile{min-height:60px;padding:3px 2px;gap:1px}
+ #memberArea #monoHome .mono-tile small{font-size:11px;line-height:1.12}
+ #memberArea #monoHome #verseCard{margin-block:3px;padding:5px 8px}
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{padding:3px 6px!important;margin:2px 0!important}
+}
+@media(min-width:390px) and (max-height:800px){
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{padding:3px 6px!important;margin:1px 0!important;line-height:1.15!important}
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private br{display:none}
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private small{display:inline!important;font-size:10px!important}
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private small::before{content:" · "}
+ #memberArea #monoHome .home-cal{padding-block:3px}
+ #memberArea #monoHome .hc-day{padding-block:1px}
+}
+/* Dernière rangée centrée quand le compte a moins de rubriques. */
+@media(min-width:390px){
+ #memberArea #monoHome .mono-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #memberArea #monoHome .mono-tiles>.mono-tile{grid-column:span 2}
+ #memberArea #monoHome .mono-tiles>.mono-tile:nth-child(3n+1 of .mono-tile:not([hidden])):nth-last-child(1 of .mono-tile:not([hidden])){grid-column:3/5}
+ #memberArea #monoHome .mono-tiles>.mono-tile:nth-child(3n+1 of .mono-tile:not([hidden])):nth-last-child(2 of .mono-tile:not([hidden])){grid-column:2/4}
+}
+@media(min-width:390px) and (max-height:800px){
+ #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden]))){grid-template-columns:repeat(8,minmax(0,1fr))}
+ #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden])))>.mono-tile:not([hidden]){grid-column:span 2}
+ #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden])))>.mono-tile:nth-child(4n+1 of .mono-tile:not([hidden])):nth-last-child(1 of .mono-tile:not([hidden])){grid-column:4/6}
+ #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden])))>.mono-tile:nth-child(4n+1 of .mono-tile:not([hidden])):nth-last-child(2 of .mono-tile:not([hidden])){grid-column:3/5}
+ #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden])))>.mono-tile:nth-child(4n+1 of .mono-tile:not([hidden])):nth-last-child(3 of .mono-tile:not([hidden])){grid-column:2/4}
+}

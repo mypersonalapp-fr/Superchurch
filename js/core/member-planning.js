@@ -1,3 +1,4 @@
+import {initServiceSwap} from './service-swaps.js?v=sc-swap-1';
 import {askSheet} from './sheet.js';
 // Planning publié et notifications du moniteur connecté (lecture seule, droits vérifiés par Supabase).
 const $=id=>document.getElementById(id);
@@ -12,7 +13,9 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.te
 export async function loadMemberPlanning(request,token,member={}){
  let selectedDate=null,selectedMode='teams',selectedSlot='morning';let month=new Date();month=new Date(month.getFullYear(),month.getMonth(),1);
  const mine=$('myServices'),full=$('fullPlanning'),title=$('planningMonth');
+ const swap=initServiceSwap(request,token,member,async()=>{await render();await loadNext(request,token);await loadNotifications(request,token)});
  async function render(){
+  swap.setOwn([],null);
   title.textContent=month.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
   const start=iso(month),end=iso(new Date(month.getFullYear(),month.getMonth()+1,1));
   mine.replaceChildren(el('p','Chargement…'));full.replaceChildren();
@@ -24,6 +27,7 @@ export async function loadMemberPlanning(request,token,member={}){
   tabs.append(teamTab);tabs.style.gridTemplateColumns="1fr";
   const groupMeta=sec=>{const t=String(sec||'').toUpperCase();return t.includes('BAB')||t.includes('BBZ')?['🍼','#fff0b5']:t.includes('SK1')?['🚀','#dceeff']:t.includes('SK2')?['⭐','#e3f2d3']:t.includes('CHAMP')||t==='CK'?['🏆','#e3f2d3']:['🎯','#f9dced']};
   function showDay(k){
+   swap.setOwn(rowsM,k);
    selected=k;selectedDate=k;selectedMode=mode;detail.replaceChildren();detail.hidden=false;mine.hidden=true;full.parentElement.hidden=true;
    teamTab.classList.toggle('active',mode==='teams');myTab.classList.toggle('active',mode==='mine');
    teamTab.setAttribute('aria-pressed',String(mode==='teams'));myTab.setAttribute('aria-pressed',String(mode==='mine'));
@@ -50,7 +54,7 @@ export async function loadMemberPlanning(request,token,member={}){
   }
   teamTab.onclick=()=>{mode='teams';showDay(selected)};myTab.onclick=()=>{mode='mine';showDay(selected)};
   try{
-   const rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher,counter&service_date=gte.'+start+'&service_date=lt.'+end+'&order=service_date','GET',null,token);
+   const rows=await request('/rest/v1/planning_services?select=id,member_id,service_date,slot,group_code,section,teacher,counter&service_date=gte.'+start+'&service_date=lt.'+end+'&order=service_date','GET',null,token);
    let myAbs=[];try{const mid=document.body.dataset.memberId;if(mid)myAbs=await request('/rest/v1/absences?select=date_from,date_to,status&cancelled_at=is.null&member_id=eq.'+mid+'&date_to=gte.'+start+'&date_from=lt.'+end,'GET',null,token)}catch{}
    rowsM=rows;absM=myAbs;
    const all=await request('/rest/v1/rpc/planning_month','POST',{p_month:start},token);allRows=all;loaded=true;
@@ -137,3 +141,4 @@ async function loadNext(request,token){
    c.append(dt,m);box.append(c)});
  }catch{box.replaceChildren(el('h3','À venir'),el('p','Indisponible pour le moment.'))}
 }
+
