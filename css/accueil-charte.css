@@ -24,6 +24,6 @@
  height:calc(30px + var(--sc-home-icon-delta))!important
 }
 #admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico img{
- width:calc(30px + var(--sc-home-icon-delta));height:calc(30px + var(--sc-home-icon-delta))
+ width:calc(34px + var(--sc-home-icon-delta));height:calc(34px + var(--sc-home-icon-delta))
 }
 #memberArea #monoHome .mono-tile .ad-ico:not(:has(img,svg)){font-size:calc(17px + var(--sc-home-icon-delta))!important}
