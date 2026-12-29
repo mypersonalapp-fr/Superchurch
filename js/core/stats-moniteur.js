@@ -209,7 +209,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
   const cards=[
    ['stats','Vue d’ensemble','Indicateurs et évolution','ov','#F2E6FF'],
    ['effectif','Enfants','Effectifs par groupe','enf','#D6E9FB'],
-   ['stats','Effectifs','Présences · enfants uniques','eff','#E9DDF9'],
+   ['presence','Effectifs','Présences · enfants uniques','eff','#E9DDF9'],
    ['team','Moniteurs','Équipe et aides','eq','#DDEFC6'],
    ['alert','Alertes','Bilans et retards','al','#F8D6E6'],
    ['allergy','Allergies','Fiches confidentielles','ga','#FFE3D6'],
@@ -217,7 +217,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
    ...(renderMaterial?[['material','Matériel','Dépenses et remboursements','mat','#D6E9FB']]:[]),
    ...(comptes?[['team','Comptes','Actifs et inactifs','cpt','#DDEFC6']]:[])
   ];
-  const icons={stats:'statistiques',effectif:'effectif',team:'equipe',alert:'notifications',reports:'rapports',material:'materiel'};
+  const icons={stats:'statistiques',presence:'comptes-rendus',effectif:'effectif',team:'equipe',alert:'notifications',reports:'rapports',material:'materiel'};
   c.append(h('div',{class:'st-tiles st-hub-tiles'},cards.map(([i,l,sub,k,bg])=>h('button',{type:'button',class:'st-tile st-hub-tile',style:'background:'+bg,'data-stats-page':k,onclick:()=>{scr=k;paint();window.scrollTo(0,0)}},icons[i]?h('img',{src:'assets/icones/'+icons[i]+'.webp',alt:'',class:'st-hub-icon'}):h('span',{class:'st-hub-allergy','aria-hidden':'true'},'🥜'),h('strong',{},l),h('small',{},sub)))));
   if(err)c.append(h('p',{class:'ad-hint',role:'status'},'Les données d’effectifs sont temporairement indisponibles.'),h('button',{type:'button',class:'ad-btn ghost',onclick:load},'Réessayer'));
 

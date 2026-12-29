@@ -11,7 +11,7 @@ import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js';
 import {initPush} from './mono-push.js';
 import {initCounter} from './mono-counter.js?v=sc-stats-mono-2';
-import {renderStatsTab} from './stats-moniteur.js?v=sc-stats-mono-2';
+import {renderStatsTab} from './stats-moniteur.js?v=sc-stats-mono-3';
 import {mountSupplies,supplyBadge,renderSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;

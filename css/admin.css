@@ -95,8 +95,9 @@
 
 /* Statistiques : exclusivement l'espace moniteur, mode administration inchangé. */
 #view-stats:not([hidden]):has(#statsRoot[data-stats-screen=hub]){display:flex;flex-direction:column;min-height:calc(100svh - 105px)}
-#view-stats:has(#statsRoot[data-stats-screen=hub])>h2{font-size:clamp(20px,5.5vw,25px);font-weight:600;text-align:center;margin:3px 0 7px}
-#view-stats #statsRoot[data-stats-screen=hub]{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;flex:1;display:grid;align-content:center}
+#view-stats:has(#statsRoot[data-stats-screen=hub])>h2{font-size:clamp(20px,5.5vw,25px);font-weight:600;text-align:center;margin:auto 0 7px}
+#view-stats #statsRoot[data-stats-screen=hub]{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;flex:none;display:block;margin:0 0 auto}
+#view-stats:has(#statsRoot[data-stats-screen=hub])>button.mono-back{align-self:flex-start;width:auto;max-width:100%}
 #view-stats .st-hub-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px auto;max-width:640px;width:100%}
 #view-stats .st-hub-tile{min-width:0;min-height:clamp(78px,11.8svh,112px);padding:5px 4px;gap:3px;border:2px solid #fff;border-radius:18px;box-shadow:0 3px 7px #734c7322;overflow:hidden}
 #view-stats .st-hub-tile strong{font:650 clamp(13px,3.8vw,16px)/1.14 Nunito,Arial,sans-serif;overflow-wrap:normal;word-break:normal}
