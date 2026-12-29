@@ -2,7 +2,7 @@ import {mountActivities} from './planning-activities.js';
 import {illustrationCategory} from './planning-programme.js';
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=exceptional-dates-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-demandes-cases-2';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-admin-cases-1';
 import './mono-nav.js?v=mono-demo-3';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';

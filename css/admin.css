@@ -92,3 +92,15 @@
 .st-cap{margin:2px 0 4px;font-size:12px;font-weight:900;color:#6b5190;text-transform:uppercase;letter-spacing:.04em}.st-vs{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.st-vs small{color:#6b5190;font-weight:800;font-size:11px}
 .st-tblw{overflow-x:auto}.st-tbl{width:100%;border-collapse:collapse;font-size:13px;font-weight:800}.st-tbl th{background:#7B2D8E;color:#fff;padding:6px 4px;font-size:12px}.st-tbl th:first-child{border-radius:10px 0 0 0;text-align:left;padding-left:8px}.st-tbl th:last-child{border-radius:0 10px 0 0}.st-tbl td{padding:6px 4px;border-bottom:1px solid #EFE6F8}.st-tbl td:first-child{padding-left:8px;text-align:left}.st-tbl .n{text-align:right;padding-right:8px}.st-tbl tr.hi td{background:#F2E6FF}.st-tbl tfoot td{font-weight:900;background:#FBF7FF}.st-tbl tfoot tr:last-child td{color:#6b5190}.st-sm{display:block;font-size:11px;color:#6b5190;font-weight:800}
 .st-tbl{font-size:12px;table-layout:auto}.st-tbl th,.st-tbl td{padding:6px 2px}.st-tbl th:first-child,.st-tbl td:first-child{padding-left:6px;white-space:nowrap}.st-tbl .n{padding-right:5px}.st-card{overflow:hidden}
+
+/* Accueil d'administration : rubriques rangées, mêmes pictogrammes et pastels que le menu moniteur. */
+#adView .ad-menu-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,2.4vw,14px);margin:10px auto 12px;width:100%;max-width:640px}
+#adView .ad-menu-tile{min-width:0;min-height:clamp(94px,15svh,139px);padding:8px 5px;gap:3px;place-items:center;align-content:center;text-align:center;border-radius:20px;box-sizing:border-box}
+#adView .ad-menu-icon{width:clamp(48px,15vw,68px);height:clamp(48px,15vw,68px);object-fit:contain}
+#adView .ad-menu-tile strong{font:650 clamp(13px,3.8vw,16px)/1.14 Nunito,Arial,sans-serif;overflow-wrap:normal;word-break:normal}
+#adView .ad-menu-tile small{font:600 clamp(10px,2.9vw,12px)/1.16 Nunito,Arial,sans-serif;overflow-wrap:normal;word-break:normal}
+#adView .ad-menu-badge{position:absolute;top:7px;right:8px;border-radius:12px;padding:3px 6px;background:#fffdf5;font:650 12px/1.1 Nunito,Arial,sans-serif;color:#553479}
+#adView .ad-menu-cards:not(:has(>:nth-child(6)))>:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - clamp(7px,2.4vw,14px))/2);justify-self:center}
+#adminApp:has(.ad-menu-cards) #adTitle{font-size:clamp(20px,5.5vw,26px);font-weight:600;margin:6px 0}
+#adminApp:has(.ad-menu-cards) #adBack{min-height:44px;font-weight:650}
+@media(max-height:740px){#adView .ad-menu-cards{margin:5px auto;gap:7px}#adView .ad-menu-tile{min-height:clamp(76px,13svh,96px);border-radius:16px;padding:5px 3px}#adView .ad-menu-icon{width:44px;height:44px}}
