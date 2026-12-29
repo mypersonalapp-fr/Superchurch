@@ -28,6 +28,8 @@ with sync_playwright() as pw:
    actual=set(p.locator('[data-stats-page]').evaluate_all('(xs)=>xs.map(x=>x.dataset.statsPage)'))
    assert actual==expected,(role,mode,actual,expected)
    assert p.locator('.sp-stats-box').count()==0
+   assert p.locator('.st-hub-tile').evaluate_all("(xs)=>xs.every(x=>getComputedStyle(x).textAlign==='center'&&getComputedStyle(x).justifyContent==='center'&&getComputedStyle(x).alignItems==='center'&&[...x.querySelectorAll('strong,small')].every(e=>getComputedStyle(e).textAlign==='center'))")
+
    metrics=p.evaluate('''() => ({bottom:document.querySelector('.st-hub-tiles').getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,scroll:document.documentElement.scrollHeight})''')
    assert metrics['bottom']<=h+1 and metrics['width']<=w+1,(role,w,h,metrics)
    if w==428 and h==926:p.wait_for_timeout(1200);p.screenshot(path='/tmp/sc-stats-'+role+'-'+mode+'.png')
@@ -38,7 +40,12 @@ with sync_playwright() as pw:
     p.get_by_text('Rapports de dépenses',exact=False).first.wait_for();p.locator('.st-back').first.click();p.locator('.st-hub-tiles').wait_for()
    p.locator('#view-stats > button.mono-back').click()
    p.locator('#counterTile').click();p.locator('#cntRoot .eff-dashboard-grid').first.wait_for()
-   assert p.locator('#cntRoot .eff-tile strong').filter(has_text='Statistiques').count()==0
+   stats=p.locator('#cntRoot .eff-tile').filter(has=p.get_by_text('Statistiques',exact=True))
+   if role in ('admin','abigail'):
+    assert stats.count()==1
+    assert p.locator('#cntRoot .eff-tile').filter(has_text='Export Excel').count()==1
+    stats.click();p.locator('.eff-compact-kpi').first.wait_for();assert p.locator('.eff-compact-kpi').count()==6
+   else:assert stats.count()==0
    assert not errors,errors;p.close()
    print('PASS',role,mode,w,h,metrics,flush=True)
  p=br.new_page(viewport={'width':428,'height':926});p.route('**/*',lambda r:r.continue_() if urlparse(r.request.url).netloc==urlparse(base).netloc else r.abort());p.goto(base+'/espace.html?profil=admin&mode=admin');p.locator('#adView .ad-counters').wait_for();assert p.locator('#adView .ad-tiles .ad-tile').count()>=10;assert not p.locator('#adView .ad-menu-cards').count();print('PASS original Administration intact',flush=True);p.close()

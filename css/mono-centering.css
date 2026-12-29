@@ -1,0 +1,14 @@
+/* SC-UI-CENTRAGE : les cartes de l'espace moniteur ont un contenu centré.
+   Les formulaires, lignes de détail et Administration gardent leurs propres dispositions. */
+#memberArea :is(.mono-tile,.eff-tile,.st-hub-tile,.st-ef-kpi,.st-tile,.sp-mgr-tile,.sp-requests-grid>.sp-tile,.sp-andrea-st-card,.sp-andrea-report-open,.sp-andrea-report-choices>.sp-tile){
+ text-align:center!important;align-items:center!important;justify-items:center!important;justify-content:center!important;align-content:center!important;min-width:0;box-sizing:border-box
+}
+#memberArea :is(.mono-tile,.eff-tile,.st-hub-tile,.st-ef-kpi,.st-tile,.sp-mgr-tile,.sp-requests-grid>.sp-tile,.sp-andrea-st-card,.sp-andrea-report-open,.sp-andrea-report-choices>.sp-tile)>:is(strong,small,b,span.sp-mgr-words):not([hidden]){
+ display:block;max-width:100%;width:100%;min-width:0;text-align:center!important;margin-inline:auto;align-self:center;justify-self:center;overflow-wrap:normal;word-break:normal;hyphens:none
+}
+#memberArea .sp-mgr-words{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center!important;width:100%;min-width:0}
+#memberArea .sp-mgr-words>:is(strong,small):not([hidden]){display:block;width:100%;min-width:0;text-align:center!important}
+#memberArea :is(.mono-tile,.eff-tile,.st-hub-tile,.sp-mgr-tile) > :is(img,.ad-ico,.eff-icon,.st-hub-icon,.sp-mgr-icon){margin-inline:auto;align-self:center;justify-self:center}
+#memberArea #view-stats .st-hub-tile{padding-inline:7px;gap:4px}
+#memberArea #view-stats .st-hub-tile strong,#memberArea #view-stats .st-hub-tile small{line-height:1.2}
+@media(max-width:350px){#memberArea #view-stats .st-hub-tile{padding-inline:3px;gap:3px}}

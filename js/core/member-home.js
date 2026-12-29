@@ -9,7 +9,7 @@ import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=sc-stats-mono-2';
+import {initCounter} from './mono-counter.js?v=sc-centered-4';
 import {renderStatsTab} from './stats-moniteur.js?v=sc-stats-mono-3';
 import {mountSupplies,supplyBadge,renderSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
 import {askSheet} from './sheet.js';
