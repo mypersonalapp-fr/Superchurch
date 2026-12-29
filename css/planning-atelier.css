@@ -205,7 +205,7 @@ html body.sc-studio-common main .sc-studio-grid>button{
 }
 html body.sc-studio-common main .sc-studio-grid>button:last-child{
  grid-column:1/-1;width:calc((100% - 12px)/2);justify-self:center;grid-template-columns:none;
- padding:6px 3px;min-height:clamp(72px,calc((100dvh - 220px)/4),106px)
+ padding:6px 3px;min-height:clamp(72px,calc((100dvh - 220px)/4),106px);text-align:center;justify-items:center;align-items:center
 }
 html body.sc-studio-common main .sc-studio-grid>button :is(strong,small),html body.sc-studio-common main .sc-draft-months>button :is(strong,small){
  display:block;width:100%;margin:0;text-align:center;overflow-wrap:normal;word-break:normal;hyphens:none
