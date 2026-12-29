@@ -2,19 +2,19 @@
 
 ## Règle
 
-Le même composant `renderStatsTab` est utilisé par le mode moniteur et le mode administration. Chaque famille statistique est une case ouvrant son propre écran. Aucun ajout automatique de graphique financier à la suite d'une page d'effectifs en erreur. La case Matériel appelle exactement le composant `renderSupplyStats` déjà utilisé dans le module Matériel ; il ne s'agit pas d'une copie des données.
+Le composant `stats-moniteur.js` est partagé par les profils moniteurs habilités. Le menu Administration et son ancien composant Statistiques sont maintenus à l'identique, conformément à la correction d'Ashley du 29 décembre. Chaque famille statistique est une case ouvrant son propre écran. Aucun ajout automatique de graphique financier à la suite d'une page d'effectifs en erreur. La case Matériel appelle exactement le composant `renderSupplyStats` déjà utilisé dans le module Matériel ; il ne s'agit pas d'une copie des données.
 
 | Profil | Statistiques générales | Matériel | Actions / confidentialité |
 |---|---|---|---|
-| Ashley, mode moniteur | Vue d'ensemble, Enfants, Équipe, Alertes, Allergies, Exports, Matériel | même composant | supervision ; aucun droit de validation financière accordé par cet écran |
-| Ashley, mode administration | mêmes cases + Comptes | même composant | administration des comptes et droits existants |
-| Afie | mêmes sept cases qu'Ashley monitrice | même composant | validation du matériel après Andrea, conformément à son rôle |
-| Abigaïl | six cases sans Matériel | demandes personnelles uniquement | gestion, consultation, export des effectifs confidentiels habilités |
+| Ashley, mode moniteur | Vue d'ensemble, Enfants, Effectifs, Moniteurs, Alertes, Allergies, Exports, Matériel | même composant | supervision ; aucun droit de validation financière accordé par cet écran |
+| Ashley, mode administration | inchangé : interface existante | inchangé pour ce chantier | administration des comptes et droits existants ; aucune refonte du menu admin |
+| Afie | mêmes huit cases qu'Ashley monitrice | même composant | validation du matériel après Andrea, conformément à son rôle |
+| Abigaïl | sept cases sans Matériel | demandes personnelles uniquement | gestion, consultation, export des effectifs confidentiels habilités |
 | Andrea | pas de statistiques générales sans habilitation supplémentaire | statistiques du matériel dans son espace de gestion | validation initiale, factures et remboursements |
 | Mono standard | aucune statistique globale | demandes personnelles uniquement | aucun accès à la statistique confidentielle |
 | Responsable de groupe / adjointe | aucune statistique confidentielle globale sans habilitation spécifique | selon mission | seuls agrégats autorisés de son groupe ; circuit de relance et autres droits à traiter séparément |
 
-La case Statistiques globale côté moniteur dépend de la réponse serveur `effectif_can_manage` ; la case Matériel dans Statistiques dépend de `supply_role`. Les fichiers médicaux ne sont chargés qu'à l'ouverture du dossier Allergies. La fonction de lecture proposée `effectif_stats_allergies` est refusée hors des gestionnaires habilités. Les données indisponibles ne valent pas zéro ; un incident effectifs ne masque pas les intitulés ni la consultation indépendante du matériel. La consultation n'accorde aucun nouveau droit de décision.
+La case Statistiques globale côté moniteur dépend de la réponse serveur `effectif_can_manage` ; la case Matériel dans Statistiques dépend de `supply_role`. Les fichiers médicaux ne sont chargés qu'à l'ouverture du dossier Allergies. La fonction de lecture proposée `effectif_stats_allergies` est refusée hors des gestionnaires habilités. Les données indisponibles ne valent pas zéro ; un incident effectifs ne masque pas les intitulés ni la consultation indépendante du matériel. La consultation n'accorde aucun nouveau droit de décision. La case Statistiques des effectifs est retirée du menu Effectif côté moniteur lorsqu'elle existe dans le tableau de bord Statistiques. Le composant administratif original conserve sa case et sa navigation. Le nouvel endpoint effectif_stats_overview reproduit le calcul existant, avec habilitation effectif_can_manage au lieu de is_admin, sans modifier l'endpoint réservé à l'administration. Les tables Enfants sont opaques et le menu Statistiques est centré.
 
 ## Limites de mise en service
 

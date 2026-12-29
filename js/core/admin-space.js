@@ -1,6 +1,6 @@
 import {configureTestWorkspaceLink} from './test-workspace-link.js';
-import {renderStatsTab} from './stats-tab.js?v=sc-stats-hub-1';
-import {mountSupplies,renderSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
+import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
+import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
 // Espace Administration : rubriques courtes (accueil, membres, fiche, ajout, annuaire, responsables, statistiques).
 // Les droits sont contrôlés par Supabase ; cette page ne fait qu'afficher et appeler les fonctions serveur.
 const GROUPS=[['BBZ','BabyKidz','#ffe59c'],['SK1','SuperKids 1','#cce5ff'],['SK2/CK','SuperKids 2 / Champions','#d9efbf'],['TTF/TTG','TopTeens','#f8cfe4'],['Superchurch','Direction','#e8d8fb']];
@@ -46,50 +46,31 @@ export function initAdmin({API,KEY,getToken,openEffectif,closeEffectif}){
  }
  async function load(){dir=await call('/rest/v1/rpc/admin_member_list','POST',{})}
  const root=()=>$('adView');
- const titles={home:'Administration',teamMenu:'Membres et équipes',effectifMenu:'Effectifs',members:'Membres',fiche:'Fiche membre',add:'Ajouter un membre',annuaire:'Annuaire',leaders:'Responsables',stats:'Statistiques',reports:'Rapports',supplies:'Matériel',effectifReset:'Réinitialiser les effectifs',effectif:'Effectif'};
+ const titles={home:'Administration',members:'Membres',fiche:'Fiche membre',add:'Ajouter un membre',annuaire:'Annuaire',leaders:'Responsables',stats:'Statistiques',reports:'Rapports',supplies:'Matériel',effectifReset:'Réinitialiser les effectifs',effectif:'Effectif'};
  function go(v,p=null,msg='',record=true){if(record&&(v!==view||p!==param))previous.push({view,param});view=v;param=p;flash=msg;render();window.scrollTo(0,0)}
  function render(){
   $('adTitle').textContent=titles[view]||'Administration';
   $('adBack').hidden=view==='home';
   $('adStatus').textContent=flash;$('adStatus').hidden=!flash;
   const r=root();closeEffectif?.();r.replaceChildren();
-  ({home:renderHome,teamMenu:renderTeamMenu,effectifMenu:renderEffectifMenu,members:renderMembers,fiche:renderFiche,add:renderAdd,annuaire:renderAnnuaire,leaders:renderLeaders,stats:renderStats,reports:r=>renderContactReport(r,{API,KEY,getToken}),supplies:renderSupplies,effectifReset:renderEffectifReset,effectif:r=>openEffectif?.(r)}[view]||renderHome)(r);
+  ({home:renderHome,members:renderMembers,fiche:renderFiche,add:renderAdd,annuaire:renderAnnuaire,leaders:renderLeaders,stats:renderStats,reports:r=>renderContactReport(r,{API,KEY,getToken}),supplies:renderSupplies,effectifReset:renderEffectifReset,effectif:r=>openEffectif?.(r)}[view]||renderHome)(r);
  }
  $('adBack').onclick=()=>{const prior=previous.pop();go(prior?.view||'home',prior?.param??null,'',false)};
 
  // ---------- Accueil ----------
- const adminIcons={team:'equipe',plan:'planning-studio',material:'materiel',effectif:'effectif',stats:'statistiques',reports:'rapports',pending:'notifications'};
- function adminTile({title,sub,icon,color,action,href,badge}){
-  const attrs={class:'ad-tile ad-menu-tile '+color,...(href?{href}:{type:'button',onclick:action})};
-  return h(href?'a':'button',attrs,h('img',{src:'assets/icones/'+adminIcons[icon]+'.webp',alt:'',class:'ad-menu-icon'}),h('strong',{},title),h('small',{},sub),badge!==undefined?h('span',{class:'ad-menu-badge'},String(badge)):null);
- }
- function adminMenu(r,tiles){r.append(h('div',{class:'ad-tiles ad-menu-cards'},tiles.map(adminTile)))}
  function renderHome(r){
-  const tiles=[
-   {title:'Membres et équipes',sub:'Annuaire · Responsables',icon:'team',color:'t1',action:()=>go('teamMenu')},
-   {title:'Planning Studio',sub:'Importer · Publier',icon:'plan',color:'t6',href:'planning-atelier.html'},
-   {title:'Matériel',sub:'Demandes · Achats',icon:'material',color:'t2',action:()=>go('supplies')},
-   {title:'Effectifs',sub:'Saisie · Registre',icon:'effectif',color:'t3',action:()=>go('effectifMenu')},
-   {title:'Statistiques',sub:'Comptes · Groupes',icon:'stats',color:'t5',action:()=>go('stats')},
-   {title:'Rapports',sub:'Contacts · Exports',icon:'reports',color:'t4',action:()=>go('reports')}
-  ];
-  adminMenu(r,tiles.filter(t=>t.icon!=='effectif'||!!openEffectif));
- }
- function renderTeamMenu(r){
   const pending=dir.filter(m=>m.account_status==='Activation en attente').length;
-  adminMenu(r,[
-   {title:'Membres',sub:'Fiches · Modifier',icon:'team',color:'t1',badge:dir.length,action:()=>{filters={q:'',group:'all',status:'all',shown:12};go('members')}},
-   {title:'Ajouter',sub:'Nouveau membre',icon:'team',color:'t2',action:()=>go('add')},
-   {title:'Annuaire',sub:'Par équipe',icon:'team',color:'t3',badge:new Set(dir.filter(m=>m.active&&GROUPS.some(g=>g[0]===m.group_code&&g[0]!=='Superchurch')).map(m=>m.group_code)).size,action:()=>go('annuaire')},
-   {title:'Responsables',sub:'Rôles et affectations',icon:'team',color:'t4',badge:dir.filter(m=>m.active&&m.role==='Responsable').length,action:()=>go('leaders')},
-   {title:'Activations en attente',sub:'Suivre les invitations',icon:'pending',color:'t5',badge:pending,action:()=>{filters={q:'',group:'all',status:'pending',shown:12};go('members')}}
-  ]);
- }
- function renderEffectifMenu(r){
-  adminMenu(r,[
-   {title:'Gérer les effectifs',sub:'Appel · Bilans · Registre',icon:'effectif',color:'t3',action:()=>go('effectif')},
-   {title:'Réinitialisation',sub:'Outil réservé à l’admin',icon:'stats',color:'t5',action:()=>go('effectifReset')}
-  ]);
+  const counters=[['👥','Membres',dir.length,()=>go('members')],['✉️','En attente',pending,()=>{filters={q:'',group:'all',status:'pending',shown:12};go('members')}],['▱','Groupes',new Set(dir.filter(m=>m.active&&GROUPS.some(g=>g[0]===m.group_code&&g[0]!=='Superchurch')).map(m=>m.group_code)).size,()=>go('annuaire')],['⛨','Responsables',dir.filter(m=>m.active&&m.role==='Responsable').length,()=>go('leaders')]];
+  r.append(h('div',{class:'ad-counters'},counters.map(([i,l,n,f])=>h('button',{type:'button',class:'ad-counter',onclick:f},h('span',{class:'ad-ico'},i),h('small',{},l),h('strong',{},String(n))))));
+  const IC3={'📊':'statistiques','📑':'rapports','📅':'planning-studio','🛍️':'materiel','🧪':'espace-test'};const ico=i=>IC3[i]?h('img',{src:'assets/icones/'+IC3[i]+'.webp',alt:'',width:'30',height:'30'}):i;
+  const tiles=[['👥','Membres','Fiches, modifier, inviter','members','t1'],['➕','Ajouter','Nouveau membre','add','t2'],['📖','Annuaire','Par groupe','annuaire','t3'],['⛨','Responsables','Rôles importants','leaders','t4'],['📊','Statistiques','Comptes et groupes','stats','t5'],['📑','Rapports','Contacts · E-mails · Exports','reports','t6']];
+  const grid=h('div',{class:'ad-tiles'},tiles.map(([i,t,s,v,c])=>h('button',{type:'button',class:'ad-tile '+c,onclick:()=>{if(v==='members')filters={q:'',group:'all',status:'all',shown:12};go(v)}},h('span',{class:'ad-ico'},ico(i)),h('strong',{},t),h('small',{},s),h('span',{class:'ad-chev'},'›'))));
+  grid.append(h('a',{class:'ad-tile t6',href:'planning-atelier.html'},h('span',{class:'ad-ico'},ico('📅')),h('strong',{},'Planning Studio'),h('small',{},'Importer · Créer · Publier'),h('span',{class:'ad-chev'},'›')));
+  grid.append(h('button',{type:'button',class:'ad-tile t2',onclick:()=>go('supplies')},h('span',{class:'ad-ico'},ico('🛍️')),h('strong',{},'Matériel'),h('small',{},'Demandes, achats, dépenses'),h('span',{class:'ad-chev'},'›')));
+  if(window.SC_ENV?.IS_TEST)grid.append(configureTestWorkspaceLink(h('a',{class:'ad-tile t1',id:'adminTestWorkspaceLink'},h('span',{class:'ad-ico','aria-hidden':'true'},ico('🧪')),h('strong',{},'Espace test'),h('small',{},'Import et diffusion'),h('span',{class:'ad-chev'},'›'))));
+  if(openEffectif)grid.append(h('button',{type:'button',class:'ad-tile t3',onclick:()=>go('effectif')},h('span',{class:'ad-ico'},h('img',{src:'assets/icones/effectif.webp',alt:'',width:'30',height:'30'})),h('strong',{},'Effectif'),h('small',{},'Saisie · Registre des enfants'),h('span',{class:'ad-chev'},'›')));
+  grid.append(h('button',{type:'button',class:'ad-tile t6',onclick:()=>go('effectifReset')},h('span',{class:'ad-ico'},ico('📊')),h('strong',{},'Réinitialisation Effectif'),h('small',{},'Appels et bilans · Registre complet'),h('span',{class:'ad-chev'},'›')));
+  r.append(grid);
  }
  function renderEffectifReset(r){
   const card=h('section',{class:'ad-card'},h('h3',{},'Réinitialisation des effectifs'),h('p',{class:'ad-hint'},'Réservé à l’administrateur. Une sauvegarde confidentielle est conservée 7 jours pour permettre une restauration technique. Aucun planning, membre ou dossier d’absence ne sera modifié.'));
@@ -317,7 +298,7 @@ export function initAdmin({API,KEY,getToken,openEffectif,closeEffectif}){
   bars.append(h('p',{class:'ad-hint'},'Barre foncée : comptes actifs sur le total du groupe.'));
   r.append(bars);
  }
- function renderStats(r){const rep=h('section',{class:'ad-stats-shared'});r.append(rep);const ctx={API,KEY,getToken};renderStatsTab(rep,{...ctx,comptes:renderComptes,canExport:true,canMonitorReport:true,canCommunicationReport:true,canLegacyAllergies:true,renderMaterial:box=>renderSupplyStats(box,ctx,{compact:true})})}
+ function renderStats(r){const rep=h('section',{class:'ad-card'});r.append(rep);renderStatsTab(rep,{API,KEY,getToken,comptes:renderComptes,canExport:true,canMonitorReport:true,canCommunicationReport:true});attachSupplyStats(rep,{API,KEY,getToken})}
  function renderSupplies(r){const box=h('div',{class:'sp-box'});r.append(box);mountSupplies(box,{API,KEY,getToken})}
 
 
