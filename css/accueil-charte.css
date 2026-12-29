@@ -1,0 +1,17 @@
+/* SC-REVUE-01 : accueil validé (22 / 14 / 11 px), pictogrammes +1,1 px.
+   La disposition, les droits et les autres pages ne changent pas. */
+:root{--sc-home-icon-delta:1.1px;--sc-home-icon-base:46px;--sc-home-programme-icon-base:30px}
+#memberArea .mono-hero #greeting{font:700 22px/1.15 Fredoka,Arial,sans-serif}
+#memberArea #monoHome .mono-tile strong{font:600 clamp(11px,3.55vw,14px)/1.15 Fredoka,Nunito,system-ui,sans-serif;text-align:center}
+#memberArea #monoHome .mono-tile small{font:700 11px/1.2 Nunito,system-ui,sans-serif;text-align:center}
+#memberArea #monoHome .mono-tile .ad-ico img{width:calc(var(--sc-home-icon-base) + var(--sc-home-icon-delta));height:calc(var(--sc-home-icon-base) + var(--sc-home-icon-delta));object-fit:contain}
+#memberArea #monoHome .mono-tile .ad-ico svg{width:calc(24px + var(--sc-home-icon-delta));height:calc(24px + var(--sc-home-icon-delta))}
+#memberArea #monoHome .mono-tile .ad-ico:not(:has(img,svg)){font-size:calc(15px + var(--sc-home-icon-delta))}
+#memberArea #monoHome .mono-tile[data-open=programme] .ad-ico{font-size:calc(var(--sc-home-programme-icon-base) + var(--sc-home-icon-delta))}
+#admin:has(#adView .ad-counters) #adTitle{font:700 22px/1.15 Fredoka,Arial,sans-serif}
+#admin #adView .ad-tiles .ad-tile strong{font:600 14px/1.15 Fredoka,Nunito,system-ui,sans-serif}
+#admin #adView .ad-tiles .ad-tile small{font:700 11px/1.2 Nunito,system-ui,sans-serif}
+#admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico{font-size:calc(20px + var(--sc-home-icon-delta));width:calc(36px + var(--sc-home-icon-delta));height:calc(36px + var(--sc-home-icon-delta))}
+#admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico img{width:calc(34px + var(--sc-home-icon-delta));height:calc(34px + var(--sc-home-icon-delta));object-fit:contain}
+@media(max-width:350px){#memberArea #monoHome .mono-tile strong{font-size:11px}}
+:root{--sc-home-icon-base:36px}
