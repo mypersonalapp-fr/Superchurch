@@ -21,7 +21,7 @@ const studio={box:null,frame:null,
   const bk=document.createElement('button');bk.type='button';bk.className='mono-back';bk.textContent='‹ Accueil';bk.onclick=()=>this.close();
   const f=document.createElement('iframe');f.title='Planning Studio';f.setAttribute('loading','eager');
   b.append(bk,f);document.body.append(b);this.box=b;this.frame=f},
- load(){this.make();if(!this.frame.getAttribute('src'))this.frame.setAttribute('src','planning-atelier.html?embed=1')},
+ load(){this.make();if(!this.frame.getAttribute('src'))this.frame.setAttribute('src','planning-atelier.html?embed=1'+(window.__SC_DEMO__?.charleneScenario?'&profil=charlene':''))},
  open(){this.load();this.box.hidden=false;document.documentElement.classList.add('studio-open');window.scrollTo(0,0);this.frame?.contentWindow?.postMessage({type:'sc-planning-refresh-verse'},location.origin)},
  close(){if(!this.box)return;this.box.hidden=true;document.documentElement.classList.remove('studio-open');refreshHomeVerse()}};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="planning-atelier"]');if(a){e.preventDefault();studio.open()}},true);
@@ -41,7 +41,7 @@ async function refreshHomeVerse(){
  try{const value=await request('/rest/v1/rpc/current_published_verse','POST',{},access);if(id!==verseRequest||token!==access)return;if(typeof value==='string'&&value.trim()){heading.hidden=false;txt.textContent=value;card.hidden=false}}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHomeVerse()});
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===studio.frame?.contentWindow&&e.data?.type==='sc-planning-verse-changed')refreshHomeVerse()});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===studio.frame?.contentWindow){if(e.data?.type==='sc-planning-verse-changed')refreshHomeVerse();if(window.__SC_DEMO__?.charleneScenario&&e.data?.type==='sc-charlene-studio-close')studio.close()}});
 
 function unmountAdminEffectif(){const root=$('cntRoot'),original=$('view-counter');if(root&&original&&root.parentElement!==original)original.append(root)}
 function mountAdminEffectif(container){if(!adminAllowed)return;const root=$('cntRoot');if(!root)return;container.append(root);counterAccess?.open()}
@@ -69,7 +69,7 @@ async function load(){
   if(!Array.isArray(rows)||rows.length!==1||!rows[0].active||rows[0].role==='Formation')throw Error('Non autorisé');
   const personal=await request('/rest/v1/member_personal?select=birth_date&user_id=eq.'+encodeURIComponent(user.id),'GET',null,token);
   if(!Array.isArray(personal)||personal.length!==1){await logout();return}
-  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);if(E.NS==='.demo')$('group').textContent=window.__SC_DEMO__?.abigailScenario?'Référente effectifs · Démo':$('group').textContent+(window.__SC_DEMO__?.andreaScenario?' · Matériel · Démo':' · Démo');$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
+  const m=rows[0];myGroup=m.group_code;$('greeting').textContent='Bonjour '+niceName(m.first_name)+' !';$('group').textContent=m.group_code+' · '+roleWord(m.role,m.first_name,m.gender);if(E.NS==='.demo')$('group').textContent=window.__SC_DEMO__?.charleneScenario?'Référente planning · Démo':window.__SC_DEMO__?.abigailScenario?'Référente effectifs · Démo':$('group').textContent+(window.__SC_DEMO__?.andreaScenario?' · Matériel · Démo':' · Démo');$('monoAvatar').textContent=(niceName(m.first_name)[0]||'')+(niceName(m.last_name)[0]||'');
   $('fullName').textContent=[m.first_name,m.last_name].filter(Boolean).map(niceName).join(' ');
   $('email').textContent=user.email||'';
   $('phone').textContent=m.phone||'Non renseigné';
@@ -103,7 +103,7 @@ async function load(){
    if(rights?.publish_targets?.length)labels.push('Publication : '+rights.publish_targets.map(x=>({all:'Tous',responsables:'Responsables',moniteurs:'Moniteurs',aides:'Aides'}[x]||x)).join(', '));
    if(rights?.statistics)labels.push('Statistiques et exports');
    if(m.is_admin)labels.push('Administrateur : effectifs, statistiques, planning, absences reçues');
-   else{if(m.can_view_stats)labels.push('Effectifs et statistiques');if(m.can_plan)labels.push('Planning Studio')}
+   else{if(m.can_view_stats)labels.push('Effectifs et statistiques');if(m.can_plan)labels.push(window.__SC_DEMO__?.charleneScenario?'Planning Studio : saisir, importer, modifier, publier, retirer, verset du mois':'Planning Studio')}
    if(m.can_export&&!rights?.statistics)labels.push('Export des données');if(window.__SC_DEMO__?.abigailScenario)labels.push('Effectifs : tous les groupes, régularisation, fiches individuelles, statistiques et exports confidentiels');
    {const box=$('permissionList'),grid=document.createElement('div'),det=document.createElement('div');grid.className='pp-grid';det.className='pp-det';
    const ico=t=>/publication/i.test(t)?'📣':/admin/i.test(t)?'🛡️':/valid/i.test(t)?'✅':/planning/i.test(t)?'📅':/export/i.test(t)?'📤':/stat|effectif/i.test(t)?'📊':'🔑';
@@ -118,7 +118,7 @@ initMemberProgramme();
 refreshHomeVerse();
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});if(E.NS!=='.demo')initPush({API,KEY,getToken:()=>token,memberId:m.id});else $('pushMsg').textContent='Notifications réelles désactivées dans la démonstration.';
-{const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
+{const recv=!window.__SC_DEMO__?.charleneScenario&&(adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true);$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
 {const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true,canCommunicationReport:adminAllowed}))}}
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});

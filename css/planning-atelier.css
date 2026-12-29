@@ -127,3 +127,26 @@ html body::after{bottom:0;height:min(95vw,50vh);background-position:center botto
 html body main .dchip{min-height:88px!important;height:auto!important;overflow:visible!important;justify-content:center!important;gap:2px}
 html body main .dchip small,html body main .dchip b{display:block;line-height:1.15!important;white-space:nowrap}
 
+/* Démonstration du rôle planning : menu court, actions séparées. */
+.charlene-demo-studio main{max-width:520px;box-sizing:border-box;padding:4px 12px 10px!important;background:transparent!important;min-height:0!important}
+.charlene-demo-studio main header{height:94px!important;min-height:0!important;display:flex;align-items:center;justify-content:center;gap:0;padding:0!important}
+.charlene-demo-studio main header img{height:94px!important;width:170px!important;object-fit:contain}
+.charlene-demo-studio main header .circle{display:none!important}
+.charlene-demo-studio main h1{font:500 21px/1.1 Fredoka,Nunito,sans-serif;text-align:center;margin:3px 0 10px!important;background:#fff9e2;border-radius:14px;padding:8px}
+.charlene-demo-studio main h1 span{display:none}.charlene-demo-studio main h1 small{font:inherit}
+.charlene-demo-studio .cl-studio-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.charlene-demo-studio .cl-studio-menu button{min-height:72px;display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 3px;border:1px solid white;border-radius:15px;background:#eee1fa;color:#4e2d71;text-align:center}
+.charlene-demo-studio .cl-studio-menu button:nth-child(2n){background:#e2efd9}.charlene-demo-studio .cl-studio-menu button:nth-child(3n){background:#ffebda}
+.charlene-demo-studio .cl-studio-menu span{font-size:23px;line-height:1}.charlene-demo-studio .cl-studio-menu strong{font:550 13px/1.15 Fredoka,Nunito,sans-serif}.charlene-demo-studio .cl-studio-menu small{font:500 10px/1.1 Nunito,sans-serif}
+.charlene-demo-studio .cl-demo-notice{margin:8px 0;text-align:center;font-size:11px;color:#52366d;background:#fff9e2;padding:6px;border-radius:10px}
+.charlene-demo-studio .cl-studio-back{min-height:44px!important;margin:0 0 5px!important;padding:5px 12px!important;font:600 13px Nunito,sans-serif!important;border-radius:12px!important;background:#eee1fa!important}
+.charlene-demo-studio [hidden]{display:none!important}
+.charlene-demo-studio .cl-studio-detail{background:#fffcf6;border:1px solid white;border-radius:14px;padding:9px;min-width:0;margin:5px 0}.charlene-demo-studio .cl-month{display:grid;gap:4px;font-size:12px;font-weight:600}.charlene-demo-studio .cl-month select,.charlene-demo-studio .cl-result select{width:100%;min-height:44px;font-size:16px;box-sizing:border-box}
+.charlene-demo-studio .cl-result{display:grid;gap:6px;text-align:center;font-size:12px}.charlene-demo-studio .cl-result button{min-height:44px;background:#eee1fa;border-radius:12px;padding:6px}.charlene-demo-studio .cl-planning-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.charlene-demo-studio .cl-planning-list section{min-width:0;border-radius:10px;padding:5px;background:#e8e2fa}.charlene-demo-studio .cl-planning-list h3{margin:4px 0;font-size:13px}.charlene-demo-studio .cl-planning-list p{margin:5px 0;font-size:11px;overflow-wrap:anywhere}
+.charlene-demo-studio .verseBox[open]{position:static!important;padding:8px!important;margin:6px 0!important;box-shadow:none!important;background:#fffaf0!important}.charlene-demo-studio .verseBox summary{font-size:14px!important}.charlene-demo-studio .verseBox summary::before{display:none!important}
+@media(min-height:650px){.charlene-demo-studio .cl-studio-menu button{min-height:83px}}
+.charlene-demo-studio main header img{display:block!important}
+.charlene-demo-studio .cl-title-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center;margin-bottom:8px}
+.charlene-demo-studio .cl-title-row h1{margin:0!important;padding:5px!important}
+.charlene-demo-studio .cl-title-back{display:flex!important;align-items:center;justify-content:center;width:44px;height:44px;background:#eee1fa!important;border:1px solid white!important;border-radius:13px;font-size:28px!important;padding:0!important}
+.charlene-demo-studio .cl-studio-back{display:none!important}

@@ -8,12 +8,12 @@ window.SC_ENV={API,KEY:'DEMO-SANS-CLE',IS_TEST:true,NS,TEST:{API,KEY:'DEMO-SANS-
 try{sessionStorage.setItem('superchurch.auth.tab.v1'+NS,JSON.stringify({refresh_token:'demo-only'}))}catch{}
 try{Object.defineProperty(window,'Notification',{configurable:true,value:{permission:'denied',requestPermission:async()=>'denied'}})}catch{}
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
-const demoParams=new URLSearchParams(location.search);const demoProfile=demoParams.get('profil');const abigailScenario=demoProfile==='abigail';const andreaScenario=demoProfile==='andrea',afieScenario=demoProfile==='afie',adminScenario=demoProfile==='admin',materialScenario=andreaScenario||afieScenario||adminScenario;const materialRole=andreaScenario?'manager':afieScenario?'controller':adminScenario?'admin':null;const effectifScenario=!materialScenario&&!abigailScenario&&demoParams.get('effectif')==='1';
+const demoParams=new URLSearchParams(location.search);const demoProfile=demoParams.get('profil');const abigailScenario=demoProfile==='abigail',charleneScenario=demoProfile==='charlene';const andreaScenario=demoProfile==='andrea',afieScenario=demoProfile==='afie',adminScenario=demoProfile==='admin',materialScenario=andreaScenario||afieScenario||adminScenario;const materialRole=andreaScenario?'manager':afieScenario?'controller':adminScenario?'admin':null;const effectifScenario=!materialScenario&&!abigailScenario&&demoParams.get('effectif')==='1';
 const sunday=new Date(today()+'T12:00:00Z');sunday.setUTCDate(sunday.getUTCDate()-sunday.getUTCDay());const serviceDate=sunday.toISOString().slice(0,10);
 const current=new Date(today()+'T12:00:00Z'),ymd=(y,m,d)=>[y,String(m+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
 const monthKey=(y,m)=>ymd(y,m,1),month0=monthKey(current.getUTCFullYear(),current.getUTCMonth()),next=new Date(Date.UTC(current.getUTCFullYear(),current.getUTCMonth()+1,1)),prev=new Date(Date.UTC(current.getUTCFullYear(),current.getUTCMonth()-1,1)),months=[monthKey(prev.getUTCFullYear(),prev.getUTCMonth()),month0,monthKey(next.getUTCFullYear(),next.getUTCMonth())];
 const person={id:'demo-sarah',auth_user_id:'demo-user',first_name:'Sarah',last_name:'Exemple',gender:'F',group_code:'SK1',role:'Moniteur',active:true,is_admin:false,can_plan:false,can_view_stats:false,can_export:false,notify_absences:false,phone:null,email:'sarah@example.invalid'};
-if(abigailScenario)Object.assign(person,{id:'demo-abigail',first_name:'Abigaïl',email:'abigail@example.invalid',group_code:'Superchurch'});if(andreaScenario)Object.assign(person,{id:'demo-andrea',first_name:'Andrea',email:'andrea@example.invalid'});if(afieScenario)Object.assign(person,{id:'demo-afie',first_name:'Afie',email:'afie@example.invalid',can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});if(adminScenario)Object.assign(person,{id:'demo-admin',first_name:'Ashley',email:'admin@example.invalid',is_admin:true,can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});
+if(charleneScenario)Object.assign(person,{id:'demo-charlene',first_name:'Charlène',email:'charlene@example.invalid',can_plan:true});if(abigailScenario)Object.assign(person,{id:'demo-abigail',first_name:'Abigaïl',email:'abigail@example.invalid',group_code:'Superchurch'});if(andreaScenario)Object.assign(person,{id:'demo-andrea',first_name:'Andrea',email:'andrea@example.invalid'});if(afieScenario)Object.assign(person,{id:'demo-afie',first_name:'Afie',email:'afie@example.invalid',can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});if(adminScenario)Object.assign(person,{id:'demo-admin',first_name:'Ashley',email:'admin@example.invalid',is_admin:true,can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});
 let birth='1990-01-01',absence=[],orders=[],notifs=[],readPosts=new Set(),counter=0;
 const directory=[
  ['demo-sarah','Sarah','Exemple','SK1','Moniteur','F'],['demo-lea','Léa','Démo','SK1','Responsable','F'],['demo-david','David','Démo','SK1','Moniteur','H'],
@@ -21,7 +21,7 @@ const directory=[
  ['demo-nina','Nina','Démo','SK2/CK','Responsable','F'],['demo-noah','Noah','Démo','SK2/CK','Moniteur','H'],
  ['demo-ines','Inès','Démo','TTF/TTG','Moniteur','F'],['demo-sam','Samuel','Démo','TTF/TTG','Moniteur','H']
 ].map(([id,first_name,last_name,group_code,role_marker,gender])=>({id,first_name,last_name,group_code,role_marker,gender,phone:null,email:null,birth_date:null}));
-if(materialScenario||abigailScenario)directory.push({id:person.id,first_name:person.first_name,last_name:'Exemple',group_code:'SK1',role_marker:'Moniteur',gender:'F',phone:null,email:null,birth_date:null});
+if(materialScenario||abigailScenario||charleneScenario)directory.push({id:person.id,first_name:person.first_name,last_name:'Exemple',group_code:'SK1',role_marker:'Moniteur',gender:'F',phone:null,email:null,birth_date:null});
 const dates=months.flatMap(k=>{const [y,m]=k.split('-').map(Number),a=[];for(let i=1;i<=new Date(Date.UTC(y,m,0)).getUTCDate();i++)if(new Date(Date.UTC(y,m-1,i)).getUTCDay()===0)a.push(ymd(y,m-1,i));return a});
 let planning=[];
 for(let i=0;i<dates.length;i++){
@@ -87,6 +87,11 @@ const supplyEvent=(r,text)=>{r.events.push({at:now(),text});};
 function expireSupply(){for(const r of supplyFixtures){if(['pending','to_control'].includes(r.status)&&Date.parse(r.decision_due_at)<=Date.now()){r.reason='Absence de validation dans les 24 h';r.status='refused';supplyEvent(r,'Refus automatique : délai dépassé')}}}
 const posts=[{id:'msg-1',kind:'message',title:'Préparer le prochain service',body:'Pensez à consulter les activités et messages du dimanche avant votre service. Merci à toute l’équipe !',audience:'group',group_code:'SK1',author_id:'demo-lea',author_name:'Léa Démo',created_at:today()+'T10:00:00Z',meeting_date:null},{id:'minutes-1',kind:'minutes',title:'Réunion d’équipe — organisation',body:'Nous avons rappelé les consignes d’accueil, la préparation des activités et la communication des absences.',audience:'all',group_code:null,author_id:'demo-lea',author_name:'Léa Démo',created_at:today()+'T10:00:00Z',meeting_date:today()}];
 const verse='« Servez l’Éternel avec joie. »\nPsaume 100:2';
+const planKey='sc.charlene.planning-demo.v1';
+function planState(){try{return JSON.parse(sessionStorage.getItem(planKey))||{drafts:[],published:{},verses:{}}}catch{return {drafts:[],published:{},verses:{}}}}
+function savePlanState(x){sessionStorage.setItem(planKey,JSON.stringify(x))}
+function demoPlanning(){if(!charleneScenario)return planning;const p=planState().published;return [...planning.filter(r=>!Object.hasOwn(p,r.service_date.slice(0,7)+'-01')),...Object.values(p).flatMap(d=>d?.rows||[])]}
+const demoVerse=k=>charleneScenario?(Object.hasOwn(planState().verses,k)?planState().verses[k]:(demoPlanning().some(r=>r.service_date.startsWith(k.slice(0,7)))?verse:'')):verse;
 const response=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
 const refused=()=>response({message:'Action non autorisée dans la démonstration.'},403);
 function dateFilter(rows,u,key){
@@ -104,13 +109,21 @@ async function demoFetch(input,options={}){
  // Never delegate to native fetch. All calls outside the invalid demo origin fail closed.
  if(u.origin!==API)return refused();
  const method=String(options.method||'GET').toUpperCase(),path=u.pathname,name=path.split('/').pop();
+ if(path.startsWith('/storage/v1/object/planning-archive/')&&method==='POST')return charleneScenario?response({Key:'demo-file'}):refused();
  let body={};try{body=options.body?JSON.parse(options.body):{}}catch{return response({message:'Requête de démonstration invalide.'},400)}
- if(path==='/auth/v1/token'&&method==='POST')return response({access_token:'demo-only',refresh_token:'demo-only'});
+ if(path==='/auth/v1/token'&&method==='POST')return response({access_token:'demo-only',refresh_token:'demo-only',user:{id:'demo-user'}});
  if(path==='/auth/v1/user'&&method==='GET')return response({id:'demo-user',email:person.email,email_confirmed_at:'2026-01-01'});
  if(path==='/auth/v1/logout')return response({});
  if(path==='/rest/v1/members'&&method==='GET')return response([person]);
  if(path==='/rest/v1/member_personal'&&method==='GET')return response([{birth_date:birth}]);
- if(path==='/rest/v1/planning_services'&&method==='GET')return response(dateFilter(planning.filter(r=>r.first_name===person.first_name).sort((a,b)=>a.service_date.localeCompare(b.service_date)),u,'service_date'));
+ if(path==='/rest/v1/planning_services'&&method==='GET')return response(dateFilter(demoPlanning().filter(r=>r.first_name===person.first_name).sort((a,b)=>a.service_date.localeCompare(b.service_date)),u,'service_date'));
+ if(path==='/rest/v1/monthly_verses'&&method==='GET'){if(!charleneScenario)return refused();const k=(u.searchParams.get('month_start')||'').replace(/^eq\./,'');return response([{text:demoVerse(k)}])}
+ if(path==='/rest/v1/planning_import_files'&&method==='POST')return charleneScenario?response({}):refused();
+ if(path==='/rest/v1/planning_imports'){if(!charleneScenario)return refused();const x=planState(),id=(u.searchParams.get('id')||'').replace(/^eq\./,'');
+  if(method==='GET')return response(x.drafts.filter(d=>(!id||d.id===id)&&d.status==='draft'));
+  if(method==='POST'){if(!Array.isArray(body.assignments)||!body.assignments.length)return refused();const d={...body,id:crypto.randomUUID(),status:'draft',created_at:new Date().toISOString()};x.drafts.unshift(d);savePlanState(x);return response([d]);}
+  if(method==='DELETE'){const d=x.drafts.find(d=>d.id===id&&d.status==='draft');if(!d)return response([]);x.drafts=x.drafts.filter(a=>a.id!==id);savePlanState(x);return response([d])}return refused();
+ }
  if(path==='/rest/v1/absences'&&method==='GET'){
   let a=[...absence];if(u.searchParams.get('cancelled_at')==='is.null')a=a.filter(x=>!x.cancelled_at);
   a=dateFilter(dateFilter(a,u,'date_from'),u,'date_to');return response(a);
@@ -127,8 +140,12 @@ async function demoFetch(input,options={}){
  switch(name){
  case 'my_department_permissions':return response({position:afieScenario?'head':null,group_approval:false,final_approval_available:afieScenario,publish_targets:afieScenario?['all']:[],statistics:afieScenario||adminScenario});
  case 'admin_member_list':return adminScenario?response(directory.map(d=>({...d,role:d.role_marker,active:true,account_status:'Actif'}))):refused();
- case 'current_published_verse':return response(verse);
- case 'planning_month':return response(planning.filter(x=>x.service_date.startsWith(String(body.p_month||'').slice(0,7))));
+ case 'current_published_verse':return response(charleneScenario&& !demoPlanning().some(r=>r.service_date.startsWith(month0.slice(0,7)))?'':demoVerse(month0));
+ case 'planning_import_directory':return charleneScenario?response(directory.map(d=>({...d,role:d.role_marker,active:true}))):refused();
+ case 'set_monthly_verse':{if(!charleneScenario||!/^\d{4}-\d{2}-01$/.test(body.p_month)||typeof body.p_text!=='string'||body.p_text.length>400)return refused();const x=planState();x.verses[body.p_month]=body.p_text;savePlanState(x);return response({})}
+ case 'publish_planning':{if(!charleneScenario)return refused();const x=planState(),d=x.drafts.find(d=>d.id===body.p_import&&d.status==='draft');if(!d||(!body.p_replace&&demoPlanning().some(r=>r.service_date.startsWith(d.month_start.slice(0,7)))))return refused();const rows=d.assignments.map(a=>{const m=directory.find(m=>m.id===a.member_id);return {...a,first_name:m?.first_name||a.training_name||'Exemple',role:m?.role_marker||'Formation',attendance:a.counter}});x.published[d.month_start]={rows,days:d.programme_days||[]};d.status='published';savePlanState(x);return response({services:rows.length,notifications:0})}
+ case 'withdraw_planning_month':{if(!charleneScenario)return refused();const n=demoPlanning().filter(r=>r.service_date.startsWith(String(body.p_month).slice(0,7))).length,x=planState();x.published[body.p_month]=null;x.verses[body.p_month]='';savePlanState(x);return response(n)}
+ case 'planning_month':return response(demoPlanning().filter(x=>x.service_date.startsWith(String(body.p_month||'').slice(0,7))));
  case 'team_directory':return response(directory);
  case 'editable_team_assignments':return response([]);
  case 'contact_report_allowed':return response(false);case 'effectif_can_manage':case 'effectif_can_select_group':return response(abigailScenario);
@@ -160,7 +177,7 @@ async function demoFetch(input,options={}){
  case 'effectif_allergies':case 'effectif_allergy_fiches':case 'service_gaps_open':return response([]);
  case 'my_service_today':case 'my_open_gap':return response(null);
  case 'member_published_programme':{
-  const k=String(body.p_month||'').slice(0,7),ds=dates.filter(d=>d.startsWith(k));return response({has_planning:ds.length>0,verse:ds.length?verse:'',days:ds.map(d=>({date:d,message:['Servir avec joie','Le bon Samaritain','La foi au quotidien','Aimer son prochain','La prière','Le pardon','Jésus, le plus beau cadeau','La reconnaissance','Marcher dans la lumière','Les fruits de l’Esprit'][dates.indexOf(d)%10],activity:['Atelier créatif : carte de gratitude','Jeux collectifs','Goûter partagé','Atelier crêpes','Activité : coloriage et dessin','Atelier chocolat','Spectacle de Noël','Jeux de mémoire','Atelier créatif : marque-page','Cinéma et popcorn'][dates.indexOf(d)%10]}))});}
+  const k=String(body.p_month||'').slice(0,7);if(charleneScenario){const state=planState(),key=k+'-01';if(Object.hasOwn(state.published,key)){const pub=state.published[key];return response({has_planning:!!pub?.rows?.length,verse:pub?demoVerse(key):'',days:pub?.days||[]})}}const ds=dates.filter(d=>d.startsWith(k));return response({has_planning:ds.length>0,verse:ds.length?demoVerse(k+'-01'):'',days:ds.map(d=>({date:d,message:['Servir avec joie','Le bon Samaritain','La foi au quotidien','Aimer son prochain','La prière','Le pardon','Jésus, le plus beau cadeau','La reconnaissance','Marcher dans la lumière','Les fruits de l’Esprit'][dates.indexOf(d)%10],activity:['Atelier créatif : carte de gratitude','Jeux collectifs','Goûter partagé','Atelier crêpes','Activité : coloriage et dessin','Atelier chocolat','Spectacle de Noël','Jeux de mémoire','Atelier créatif : marque-page','Cinéma et popcorn'][dates.indexOf(d)%10]}))});}
  case 'declare_absence':{
   const {p_kind,p_from,p_to}=body;if(!['Vacances','Maladie','Indisponibilité','Imprévu'].includes(p_kind)||!/^\d{4}-\d{2}-\d{2}$/.test(p_from)||!/^\d{4}-\d{2}-\d{2}$/.test(p_to)||p_from<today()||p_to<p_from)return response({message:'Vérifie le type et les dates.'},400);
   const lead_days=dayDifference(p_from,today()),status=lead_days<=7&&p_kind!=='Maladie'?'unjustified':'normal';
@@ -191,6 +208,6 @@ async function demoFetch(input,options={}){
  }
 }
 window.fetch=demoFetch;
-window.__SC_DEMO__=Object.freeze({isolated:true,profile:abigailScenario?'Abigaïl · Référente effectifs':andreaScenario?'Andrea · Référente matériel':afieScenario?'Afie · Responsable du département':adminScenario?'Ashley · Administration':effectifScenario?'Moniteur désigné pour l’effectif':'Moniteur standard',andreaScenario,afieScenario,adminScenario,materialScenario,abigailScenario,effectifScenario,serviceDate,publishedMonths:months.slice()});
-document.addEventListener('DOMContentLoaded',()=>{document.title+=' — démonstration';if(abigailScenario)document.body.dataset.scDemoProfile='abigail';const logout=document.getElementById('logout');if(logout)logout.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(confirm('Réinitialiser la démonstration ?'))location.reload()},true)});
+window.__SC_DEMO__=Object.freeze({isolated:true,profile:charleneScenario?'Charlène · Planning Studio':abigailScenario?'Abigaïl · Référente effectifs':andreaScenario?'Andrea · Référente matériel':afieScenario?'Afie · Responsable du département':adminScenario?'Ashley · Administration':effectifScenario?'Moniteur désigné pour l’effectif':'Moniteur standard',andreaScenario,afieScenario,adminScenario,materialScenario,abigailScenario,charleneScenario,effectifScenario,serviceDate,publishedMonths:months.slice()});
+document.addEventListener('DOMContentLoaded',()=>{document.title+=' — démonstration';if(abigailScenario)document.body.dataset.scDemoProfile='abigail';if(charleneScenario)document.body.dataset.scDemoProfile='charlene';const logout=document.getElementById('logout');if(logout)logout.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(confirm('Réinitialiser la démonstration ?')){if(charleneScenario)sessionStorage.removeItem(planKey);location.reload()}},true)});
 })();

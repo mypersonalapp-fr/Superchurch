@@ -330,3 +330,7 @@ main.member-space:has(#view-counter:not([hidden]) .eff-compact-head) #memberArea
 @media(min-height:700px){#cntRoot .eff-compact-kpi{min-height:79px}}
 @media(min-height:760px){#cntRoot .eff-compact-kpi{min-height:90px}}
 #cntRoot .eff-compact-head .eff-module-back{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+/* Charlène : le menu commun, le retour Studio sans chevauchement. */
+body[data-sc-demo-profile="charlene"] #studioView>.mono-back{position:static;top:auto;margin:5px 12px;min-height:44px}
+body[data-sc-demo-profile="charlene"] #monoHome .mono-tiles{gap:7px}
+body[data-sc-demo-profile="charlene"] #studioView>.mono-back{display:none!important}
