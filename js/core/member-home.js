@@ -7,9 +7,9 @@ import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=sc-eff-managers-1';
-import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
-import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-mat-fact-001';
+import {initCounter} from './mono-counter.js?v=sc-eff-rights-03';
+import {renderStatsTab} from './stats-tab.js?v=sc-eff-rights-03';
+import {mountSupplies,supplyBadge,attachSupplyStats,renderSupplyStats} from './supplies.js?v=sc-mat-fact-001';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
@@ -19,7 +19,7 @@ const studio={box:null,frame:null,
   const bk=document.createElement('button');bk.type='button';bk.className='mono-back';bk.textContent='‹ Accueil';bk.onclick=()=>this.close();
   const f=document.createElement('iframe');f.title='Planning Studio';f.setAttribute('loading','eager');
   b.append(bk,f);document.body.append(b);this.box=b;this.frame=f},
- load(){this.make();if(!this.frame.getAttribute('src'))this.frame.setAttribute('src','planning-atelier.html?embed=1')},
+ load(){this.make();if(!this.frame.getAttribute('src'))this.frame.setAttribute('src','planning-atelier.html?embed=1&v=sc-studio-004')},
  open(){this.load();this.box.hidden=false;document.documentElement.classList.add('studio-open');window.scrollTo(0,0);this.frame?.contentWindow?.postMessage({type:'sc-planning-refresh-verse'},location.origin)},
  close(){if(!this.box)return;this.box.hidden=true;document.documentElement.classList.remove('studio-open');refreshHomeVerse()}};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="planning-atelier"]');if(a){e.preventDefault();studio.open()}},true);
@@ -32,11 +32,11 @@ let token=null;let adminAllowed=false;let selectedMode="member";let counterAcces
 let verseRequest=0;
 async function refreshHomeVerse(){
  const id=++verseRequest,card=$('verseCard'),txt=$('verseTxt'),access=token;if(!card||!txt)return;
- card.hidden=!access;if(!access){txt.textContent='';return}
+ card.hidden=true;txt.textContent='';if(!access)return
  const heading=card.querySelector('small');
  heading.hidden=true;
- txt.textContent='« Servez l’Éternel avec joie. »\nPsaume 100:2';
- try{const value=await request('/rest/v1/rpc/current_published_verse','POST',{},access);if(id!==verseRequest||token!==access)return;if(typeof value==='string'&&value.trim()){heading.hidden=false;txt.textContent=value;card.hidden=false}}catch{}
+ txt.textContent='';
+ try{const value=await request('/rest/v1/rpc/current_published_verse','POST',{},access);if(id!==verseRequest||token!==access)return;if(typeof value==='string'&&value.trim()){if(value.trim()!=='« Servez l’Éternel avec joie. »\nPsaume 100:2'){heading.hidden=false;txt.textContent=value;card.hidden=false}}}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHomeVerse()});
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===studio.frame?.contentWindow&&e.data?.type==='sc-planning-verse-changed')refreshHomeVerse()});
@@ -117,10 +117,11 @@ refreshHomeVerse();
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(adminAllowed||position==='head'||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.notify_absences===true;$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
-{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true,canCommunicationReport:adminAllowed}))}}
+{const recv2=adminAllowed||position==='head'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,groupLead:m.role==='Responsable'&&['BBZ','SK1','SK2/CK','TTF/TTG'].includes(m.group_code),canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(adminAllowed||position==='head'){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:true,canMonitorReport:true,canCommunicationReport:true,materialRenderer:r=>renderSupplyStats(r,{API,KEY,getToken:()=>token},{expanded:true})}))}else $('statsTile').hidden=true;}
+
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
- $('statsTile').addEventListener('click',()=>attachSupplyStats($('statsRoot'),sctx));
+
  try{const allowed=await request('/rest/v1/rpc/contact_report_allowed','POST',{},token);if(allowed===true){$('teamReportsTile').hidden=false;$('teamReportsTile').onclick=()=>renderContactReport($('reportsRoot'),{API,KEY,getToken:()=>token})}}catch{}
  supplyBadge(sctx).then(n=>{const t=$('suppliesTile');t.querySelector('.dot-new')?.remove();if(n>0)t.append(Object.assign(document.createElement('span'),{className:'dot-new',textContent:String(n)}))}).catch(()=>{})}
 $('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getItem('sc.mode'+E.NS)}catch{}let qm=null;try{qm=new URLSearchParams(location.search).get('mode')}catch{}if(qm==='admin'||qm==='member')sm=qm;if(sm==='admin'||sm==='member')chooseMode(sm);else $('modeChooser').hidden=false;}else{$('home').hidden=false;}

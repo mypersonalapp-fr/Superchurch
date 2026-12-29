@@ -1,0 +1,15 @@
+.eff-group-read{display:grid;gap:8px;color:#42206b;font:600 13px/1.3 Nunito,Arial,sans-serif;max-width:100%;margin:auto}
+.eff-group-read *{min-width:0;box-sizing:border-box;text-align:center}
+.eff-group-title{font:600 20px/1.15 Fredoka,Arial,sans-serif;margin:0!important}
+.eff-group-btn{width:100%;background:#e8d8fb;color:#52277f;border:2px solid white;box-shadow:0 3px 0 #b8a0d4;border-radius:12px;padding:7px;min-height:44px;font:700 13px Nunito,Arial,sans-serif;margin:0}
+.eff-group-btn:disabled{opacity:.45}
+.eff-group-back{width:auto;justify-self:start;min-width:110px}
+.eff-group-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.eff-group-nav strong{text-transform:capitalize;font-size:15px}
+.eff-group-card{display:grid;gap:7px;align-content:center;justify-items:center;padding:11px 8px;border:2px solid white;border-radius:16px;background:#fff9ed;box-shadow:0 3px 0 #e0cba5}
+.eff-group-card>strong{font:600 15px Fredoka,Arial,sans-serif}
+.eff-group-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}
+.eff-group-kpis>div{display:grid;place-items:center;gap:3px;padding:6px;border-radius:12px;background:#eee3fc}
+.eff-group-kpis>div:nth-child(2){background:#f9dce7}.eff-group-kpis>div:nth-child(3){background:#dceafa}
+.eff-group-kpis b{font:600 18px Fredoka,Arial}.eff-group-read small{font-size:11px}
+.eff-group-note{margin:0;font:600 11px/1.25 Nunito,Arial;color:#685781;text-align:center}

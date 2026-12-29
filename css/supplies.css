@@ -170,3 +170,18 @@
 .member-space:has(#view-supplies:not([hidden])) .mono-hero,
 .member-space:has(#view-supplies:not([hidden])) #notifBanner{display:none!important}
 .member-space:has(#view-supplies:not([hidden])){padding-bottom:8px!important}
+/* SC-MAT-UI-002 : occuper la hauteur disponible sans scroller le menu,
+   et augmenter de 2 px les textes du carnet. */
+.sc-mat-carnet .mc-book{min-height:clamp(390px,calc(100dvh - 210px),650px);grid-template-columns:124px minmax(0,1fr)}
+.sc-mat-carnet .mc-tabs{grid-auto-rows:minmax(44px,1fr);align-content:stretch;align-self:stretch;gap:7px}
+.sc-mat-carnet .mc-tabs .mc-btn{min-height:44px;font-size:12.8px;font-weight:700;letter-spacing:-.13px;padding:4px 2px}
+.sc-mat-carnet .mc-icon{font-size:23px}
+.sc-mat-carnet .mc-title{font-size:19px}
+.sc-mat-carnet .mc-btn:not(.mc-tabs .mc-btn){font-size:14px}
+.sc-mat-carnet .mc-note,.sc-mat-carnet small{font-size:13px}
+.sc-mat-carnet .mc-card strong,.sc-mat-carnet .mc-tile strong{font-size:15px}
+.sc-mat-carnet .mc-summary strong{font-size:24px}
+.sc-mat-carnet .mc-paper{align-self:stretch;padding:13px 10px;gap:10px}
+@media(min-height:800px){.sc-mat-carnet .mc-book{min-height:clamp(530px,calc(100dvh - 195px),685px)}}
+@media(max-width:350px){.sc-mat-carnet .mc-book{grid-template-columns:108px minmax(0,1fr)}.sc-mat-carnet .mc-tabs .mc-btn{font-size:12px;padding:3px 1px;letter-spacing:-.3px}.sc-mat-carnet .mc-paper{padding:10px 6px}}
+@media(max-height:650px){.sc-mat-carnet .mc-book{min-height:350px}.sc-mat-carnet .mc-tabs{gap:4px}.sc-mat-carnet .mc-paper{gap:7px}}

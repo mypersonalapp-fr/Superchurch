@@ -789,3 +789,7 @@ main.member-space.admin-view{padding-top:13.5px}
 /* SC-LOGO-COMMON : taille identique sur les accueils moniteur et administration, sans toucher aux rubriques internes. */
 main.member-space:has(#home:not([hidden]) #memberArea:not([hidden]) #monoHome:not([hidden])) > header.app-head > img,
 main.member-space:has(#home:not([hidden]) #admin:not([hidden]) #adBack[hidden]) > header.app-head > img{width:200px!important;height:128px!important;max-width:100%!important;max-height:none!important;object-fit:contain}
+
+#view-stats .st-body>.st-tiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#view-stats .st-body>.st-tiles>.st-tile{grid-column:auto!important;min-height:108px!important;height:108px!important;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 6px;min-width:0}
+#view-stats .st-body>.st-tiles>.st-tile strong,#view-stats .st-body>.st-tiles>.st-tile small{text-align:center}

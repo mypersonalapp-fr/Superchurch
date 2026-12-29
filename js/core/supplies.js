@@ -47,7 +47,7 @@ export async function renderSupplyStats(root,ctx,opts={}){
   root.replaceChildren(el('p','Statistiques réservées à Andrea, Afie et aux admins.','sp-note'));return false;
  }
  const months=[...new Set(rows.map(r=>r.month))].sort().reverse();
- let cur='all',shown=false,reportKind='bord',reportGroup='all';
+ let cur='all',shown=opts.expanded===true,reportKind='bord',reportGroup='all';
  function draw(){
   root.replaceChildren();
   const hd=el('button',null,'sp-tile c3 sp-w sp-cat2'+(shown?' sp-op':''));hd.type='button';hd.setAttribute('aria-expanded',shown?'true':'false');
