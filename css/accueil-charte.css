@@ -27,3 +27,46 @@
  width:calc(34px + var(--sc-home-icon-delta));height:calc(34px + var(--sc-home-icon-delta))
 }
 #memberArea #monoHome .mono-tile .ad-ico:not(:has(img,svg)){font-size:calc(17px + var(--sc-home-icon-delta))!important}
+
+/* SC-REVUE-02 — accueil uniquement : centrage et véritables touches.
+   Conserve les dimensions d'icônes déjà validées, le nombre de colonnes,
+   les liens, le logo et les permissions. */
+#memberArea #monoHome .mono-tiles{gap:12px 10px!important}
+#memberArea #monoHome .mono-tile{
+ box-sizing:border-box;min-width:0;text-align:center;align-content:center;
+ align-items:center;justify-items:center;box-shadow:0 3px 0 #c6b3db,0 5px 8px #734c7322;
+}
+#memberArea #monoHome .mono-tile>:is(strong,small){
+ display:block;min-width:0;max-width:100%;width:100%;text-align:center;
+ overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.2;
+}
+#memberArea #monoHome .mono-tile>.ad-ico{justify-self:center;align-self:center}
+#memberArea #monoHome .mono-tile:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #c6b3db}
+#memberArea #monoHome .mono-tile:focus-visible,#admin #adView .ad-tiles .ad-tile:focus-visible{outline:2px solid #6638a3;outline-offset:2px}
+/* Mode Administration : aucune réorganisation de la grille ni des droits.
+   Seulement cohérence des intitulés et du relief. */
+#admin #adView .ad-tiles .ad-tile{min-width:0;text-align:center;justify-items:center;align-content:center;box-shadow:0 3px 0 #c6b3db,0 5px 8px #734c7322;padding-inline:12px 22px}
+#admin #adView .ad-tiles .ad-tile>:is(strong,small){text-align:center;width:100%;min-width:0;max-width:100%;overflow-wrap:normal;hyphens:none;word-break:normal}
+#admin #adView .ad-tiles .ad-tile:active{transform:translateY(2px);box-shadow:0 1px 0 #c6b3db}
+@media(min-width:390px){#memberArea #monoHome .mono-tiles{gap:14px 12px!important}}
+@media(max-width:350px){#memberArea #monoHome .mono-tiles{gap:10px 8px!important}#admin #adView .ad-tiles .ad-tile{padding-inline:7px 17px}}
+/* Le pictogramme WebP a une marge transparente intrinsèque, invisible au
+   calcul CSS. Agrandir uniquement le dessin, sans agrandir sa boîte ni
+   changer le gabarit d'origine ; les images et les badges restent indépendants. */
+#memberArea #monoHome .mono-tile .ad-ico img,
+#admin #adView .ad-tiles .ad-tile .ad-ico img{transform:scale(1.25);transform-origin:center}
+#memberArea:has(#monoHome:not([hidden])) .mono-hero{margin:4px 0 6px!important;padding:7px 10px;gap:8px}
+#memberArea #monoHome .home-cal{padding:5px 8px;gap:3px;margin:0 0 4px}
+#memberArea #monoHome .hc-day{padding:3px 1px}
+#memberArea #monoHome .mono-tiles{grid-auto-rows:minmax(65px,auto);margin:7px 0 6px!important}
+#memberArea #monoHome .mono-tile{min-height:65px;padding:4px 3px;gap:2px}
+#memberArea #monoHome .mono-tile small{margin-top:0}
+#memberArea #monoHome #verseCard{margin-block:5px;padding:7px 9px}
+@media(min-width:390px){#memberArea #monoHome .mono-tiles{gap:12px 12px!important}}
+/* Ne pas retirer les contrôles ni le verset : compacter seulement les marges
+   du pied sur l'accueil, plutôt que masquer les fonctionnalités. */
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) .pf-foot{margin:4px 0!important;gap:4px}
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) .pf-foot .btn{min-height:32px!important;padding:5px 10px!important;margin-block:3px!important;font-size:13px!important}
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{margin:3px 0!important;font-size:10px!important;line-height:1.2}
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])){padding-bottom:6px!important}
+.member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{padding:5px 8px!important}
