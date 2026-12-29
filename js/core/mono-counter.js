@@ -11,8 +11,9 @@ const SECTIONS={BABIES:'BabyKidz',SK1:'SuperKids 1','BABIES/SK1':'BabyKidz / Sup
 const nkey=(sx,n)=>sx+'|'+n;const displayName=n=>n.split('\u001f')[0];const identity=(n,id)=>n+'\u001f'+id;
 const cap=s=>{s=s.trim();return s.charAt(0).toLocaleUpperCase('fr-FR')+s.slice(1)};
 const dfmt=s=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,meName}){
+export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,groupOnly=null,meName}){
  const root=$('cntRoot'),tile=$('counterTile');if(!root||!tile)return;
+ if(groupOnly&&window.__SC_DEMO__?.isolated===true&&window.__SC_DEMO__?.fortunatScenario===true)return demoGroupCounter(root,tile,groupOnly);
  const H=()=>({apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()});
  const rpc=async(n,b)=>{const r=await fetch(API+'/rest/v1/rpc/'+n,{method:'POST',headers:H(),body:JSON.stringify(b||{})});if(!r.ok){let m='';try{m=(await r.json()).message}catch{}const e=Error(m||'Erreur');e.definitive=r.status>=400&&r.status<500&&r.status!==408&&r.status!==429;throw e}return r.json()};
  let al=null,alSel=new Set(),alTxt='',alDetails='',alOpen=new Set(),fiches=new Map(),nw=false,isNew=new Set(),why='',duties=[],cur=null,girls=[],boys=[],nm='',st='RAS',cm='',msg='',busy=false;
@@ -423,4 +424,22 @@ async function adminRegistry(){
  load();
  {const ping=()=>{if(canManage&&!document.hidden&&getToken())refreshLate().then(()=>{if(effectifView==='late'&&!lateSelected&&!cur&&!lateBusy)draw()})};document.addEventListener('visibilitychange',ping);setInterval(ping,300000);}
  return {open:async()=>{enterEffectif();await load()}};
+}
+
+/* Maquette Fortunat : uniquement des agrégats fictifs de son groupe.
+   Aucune requête, donnée individuelle, modification ni notification réelle. */
+function demoGroupCounter(root,tile,group){
+ const label=GN[group]||group,reminded=new Set(),date='2026-12-27';
+ const rows=[
+  {d:'2026-12-06',m:16,a:12},{d:'2026-12-13',m:18,a:13},{d:'2026-12-20',m:15,a:10},{d:date,m:null,a:null}
+ ];
+ tile.hidden=false;tile.disabled=false;tile.classList.remove('locked');
+ const sn=tile.querySelector('small');if(sn){sn.hidden=false;sn.textContent='Mon groupe · consultation'}
+ const mk=(t,cl,fn)=>{const b=el('button',t,cl);b.type='button';b.onclick=fn;return b};
+ const heading=(t)=>{root.replaceChildren();if(t){root.append(mk('‹ Effectif','eff-module-back',home),el('h2',t,'eff-page-title'))}root.append(el('p',label+' · données fictives','eff-empty'))};
+ const key=(icon,t,sub,cls,fn)=>{const b=mk(null,'eff-tile '+cls,fn);b.append(el('span',icon,'eff-icon'),el('strong',t),el('small',sub));return b};
+ function home(){heading('');root.append(el('h3','Effectifs de mon groupe','eff-section-title'));const grid=el('div',null,'eff-dashboard-grid');grid.append(key('📊','Consulter les effectifs','Matin et après-midi','eff-violet',consult),key('🔔','Effectifs en retard','2 créneaux à suivre','eff-orange',late));root.append(grid,el('p','Consultation uniquement, y compris les services fusionnés. Aucun accès aux fiches individuelles ou aux autres groupes.','eff-service-note'));window.scrollTo(0,0)}
+ function consult(){heading('Effectifs du groupe');root.append(el('p','Décembre 2026 · uniquement les enfants de '+label,'eff-empty'));for(const x of rows){const block=el('section',null,'eff-late-day');block.append(el('strong',dfmt(x.d)));const slots=el('div',null,'eff-late-day-slots');slots.append(el('span','Matin · '+(x.m==null?'Non transmis':x.m+' présents')),el('span','Après-midi · '+(x.a==null?'Non transmis':x.a+' présents')));block.append(slots);root.append(block)}root.append(el('p','Les données nominatives et les dossiers médicaux ne sont pas affichés.','eff-service-note'));window.scrollTo(0,0)}
+ function late(){heading('Effectifs en retard');for(const [k,l] of [['morning','Matin'],['afternoon','Après-midi']]){const card=el('section',null,'eff-late-detail');card.append(el('strong',dfmt(date)+' · '+l),el('p','Effectif non transmis · '+label));if(reminded.has(k))card.append(el('p','Relance simulée envoyée au moniteur désigné, à Afie et à l’admin. Alerte automatique après 24 h sans transmission.','eff-service-note'));else card.append(mk('🔔 Relancer','ad-btn',()=>{reminded.add(k);late()}));root.append(card)}root.append(el('p','Démonstration : aucun message n’est envoyé et aucune donnée n’est modifiée.','eff-service-note'));window.scrollTo(0,0)}
+ tile.addEventListener('click',home);return{open:home}
 }

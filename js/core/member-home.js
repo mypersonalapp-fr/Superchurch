@@ -9,7 +9,7 @@ import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=sc-centered-4';
+import {initCounter} from './mono-counter.js?v=sc-fortunat-group-1';
 import {renderStatsTab} from './stats-moniteur.js?v=sc-stats-mono-3';
 import {mountSupplies,supplyBadge,renderSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
 import {askSheet} from './sheet.js';
@@ -119,7 +119,7 @@ refreshHomeVerse();
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=window.__SC_DEMO__?.gladysScenario||!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});if(E.NS!=='.demo')initPush({API,KEY,getToken:()=>token,memberId:m.id});else $('pushMsg').textContent='Notifications réelles désactivées dans la démonstration.';
 {const recv=!window.__SC_DEMO__?.charleneScenario&&(adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true);$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
-{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});
+{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,groupOnly:window.__SC_DEMO__?.fortunatScenario?m.group_code:null,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});
  // Un seul tableau de bord statistique, réservé aux habilitations serveur effectifs.
  let statsAllowed=false;try{statsAllowed=(await request('/rest/v1/rpc/effectif_can_manage','POST',{},token))===true}catch{}
  let materialStatsAllowed=false;try{materialStatsAllowed=['admin','controller','manager'].includes(await request('/rest/v1/rpc/supply_role','POST',{},token))}catch{}
