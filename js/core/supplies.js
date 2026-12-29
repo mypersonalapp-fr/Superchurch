@@ -128,8 +128,9 @@ export function attachSupplyStats(after,ctx){
  tile.append(el('span','💶','st-ti'),el('strong','Dépenses de matériel'));
  const back=el('button','‹ Statistiques','mono-back sp-dback');back.type='button';
  const place=()=>{
-  const grid=after.querySelector('.st-tiles');
-  if(grid&&tile.parentNode!==grid)grid.insertBefore(tile,grid.querySelector('[data-k="ex"]'));
+  const grid=after.querySelector('.st-tiles [data-k="enf"]')?.parentNode;
+  if(!grid)tile.remove();
+  if(grid&&tile.parentNode!==grid)grid.insertBefore(tile,grid.querySelector('[data-k="com"],[data-k="cpt"]'));
   if(open&&box.firstChild!==back)box.prepend(back);
   box.hidden=!open;after.hidden=open;
  };

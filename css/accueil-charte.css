@@ -166,3 +166,11 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 .sp-dkey,.sp-dsel{min-height:44px;border:3px solid #fff;border-radius:18px;box-shadow:0 3px 0 #c9b0ea;background:#f1e2fc;color:#42166b;font:800 13px Nunito,sans-serif;text-align:center;padding:4px 8px}
 .sp-dsel{width:100%;background:#fffdf6;font-size:14px}
 .sp-dkey.on{background:#63379b;color:#fff}
+/* SC-STATS-ECRANS — tout en cases */
+.st-body{display:flex;flex-direction:column;gap:9px}
+.st-body>.st-head,.st-body>.st-top{margin:0}
+.st-body .st-back{border-radius:16px;border:2px solid #fff}
+.sp-d5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.st-body .sp-dbox{font-family:Nunito,sans-serif;min-height:54px;min-width:0;overflow-wrap:normal}
+.st-body .sp-d5 .sp-dbox{padding:5px 1px;border-radius:14px}.st-body .sp-d5 .sp-dbox b{font-size:13px}
+.st-body .sp-dbox.on{outline:3px solid #63379b}
