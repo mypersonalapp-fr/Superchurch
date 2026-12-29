@@ -170,3 +170,11 @@
 .member-space:has(#view-supplies:not([hidden])) .mono-hero,
 .member-space:has(#view-supplies:not([hidden])) #notifBanner{display:none!important}
 .member-space:has(#view-supplies:not([hidden])){padding-bottom:8px!important}
+
+/* SC-MAT-HAUT (29/12) : le carnet descend jusqu'en bas de l'écran, onglets aérés. */
+#view-supplies .sc-mat-carnet{margin-bottom:0}
+#view-supplies .sc-mat-carnet .mc-book{min-height:var(--mc-h,calc(100dvh - 210px))}
+#view-supplies .sc-mat-carnet .mc-tabs{align-self:start;height:calc(var(--mc-h,calc(100dvh - 210px)) - 20px);grid-auto-rows:minmax(0,96px);align-content:start;gap:9px}
+#view-supplies .sc-mat-carnet .mc-paper:has(>.mc-list>.mc-note:only-child){align-content:center;gap:14px}
+#view-supplies .sc-mat-carnet .mc-paper>.mc-list>.mc-note:only-child{font-size:14px;line-height:1.5}
+@media(max-height:700px){#view-supplies .sc-mat-carnet .mc-tabs{gap:5px}}

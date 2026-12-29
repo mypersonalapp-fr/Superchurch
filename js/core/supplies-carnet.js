@@ -106,7 +106,7 @@ export function mountSupplyCarnet(root,ctx,makeRpc,renderSupplyStats){
   v.append(btn('Détail et exports',()=>{let p=text('div',null,'mc-report');p.append(btn('‹ Retour au carnet',()=>draw(),'mc-alt'));wrap.replaceChildren(p);let inner=text('div',null,'sp-root');p.append(inner);renderSupplyStats(inner,ctx)},'mc-alt'));
   return v
  }
- function draw(){closePhoto();wrap.replaceChildren();if(S.role===undefined){wrap.append(note('Chargement du matériel…'));return}let book=text('section',null,'mc-book'),nav=drawTabs(),paper=text('article',null,'mc-paper');book.append(nav,paper);wrap.append(book);paper.append(text('h3',tabs.find(x=>x[0]===S.tab)?.[2]||'Matériel','mc-title'));
+ function draw(){closePhoto();wrap.replaceChildren();if(S.role===undefined){wrap.append(note('Chargement du matériel…'));return}let book=text('section',null,'mc-book'),nav=drawTabs(),paper=text('article',null,'mc-paper');book.append(nav,paper);wrap.append(book);if(wrap.closest('#view-supplies')){const fit=()=>{if(!book.isConnected||!book.offsetParent)return;const h=Math.max(400,Math.round(innerHeight-book.getBoundingClientRect().top-scrollY-24))+'px';if(book.style.getPropertyValue('--mc-h')!==h)book.style.setProperty('--mc-h',h)};requestAnimationFrame(fit);setTimeout(fit,350);if(window.ResizeObserver)new ResizeObserver(fit).observe(book)}paper.append(text('h3',tabs.find(x=>x[0]===S.tab)?.[2]||'Matériel','mc-title'));
   if(S.error)paper.append(note(S.error,'mc-error'));if(S.notice)paper.append(note(S.notice,'mc-success'));if(S.busy){paper.append(note('Traitement en cours…'));return}
   if(S.tab==='demander'){paper.append(ask());return}
   if(S.tab==='stats'){paper.append(statsView());return}
