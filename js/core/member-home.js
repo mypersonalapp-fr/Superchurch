@@ -2,7 +2,7 @@ import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=sc-swap-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=sc-mat-fact-001';
 import './mono-nav.js?v=space-notifs-1';
-import {initPosts} from './mono-posts.js';
+import {initPosts} from './mono-posts.js?v=sc-msg-mois-1';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';

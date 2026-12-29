@@ -127,3 +127,16 @@
  #memberArea #monoHome .mono-tiles>.mono-tile .ad-ico{font-size:19px!important;line-height:1}
  #memberArea #monoHome .mono-tiles>.mono-tile small{display:none}
 }
+
+/* SC-MSG-MOIS — messages : cases et touches, rangés par mois */
+#view-messages #msgList{display:flex;flex-direction:column;gap:11px;margin-top:11px}
+#msgList .msg-month>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px;border:3px solid #fff;border-radius:22px;background:#f1e2fc;box-shadow:0 3px 0 #c9b0ea;color:#42166b;font:700 15px Fredoka,Nunito,sans-serif}
+#msgList .msg-month>summary::-webkit-details-marker{display:none}
+#msgList .msg-month>summary:active{transform:translateY(2px);box-shadow:none}
+#msgList .msg-month>summary small{font:700 11px Nunito,sans-serif;color:#6b5382}
+#msgList .post{margin:11px 0 0;text-align:center;background:#fffdf6;border:3px solid #fff;border-radius:22px;box-shadow:0 3px 0 #c9b0ea;padding:11px 14px;animation:msg-fondu .18s ease}
+#msgList .post small{margin:0 0 4px;font-size:11px}
+#msgList .post h3{font-size:15px}
+#msgList .post p{font-size:14px;line-height:1.45}
+#msgList .msg-empty{margin:0;text-align:center;background:#fffdf6;border:3px solid #fff;border-radius:22px;box-shadow:0 3px 0 #c9b0ea;padding:18px;font-size:14px;font-weight:800;color:#42166b}
+@keyframes msg-fondu{from{opacity:0}to{opacity:1}}

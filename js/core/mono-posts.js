@@ -13,6 +13,7 @@ export function initPosts({API,KEY,getToken,group,canWrite,privileged}){
   if(!r.ok)throw Error(d?.message||'Erreur '+r.status);return d;
  }
 const cap=t=>String(t||'').toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const hhmm=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function receipt(id){
  const box=node('div',null,'rr');
@@ -45,16 +46,21 @@ function receipt(id){
  tog.onclick=()=>{if(!rows)return;panel.hidden=!panel.hidden;if(!panel.hidden)draw(null);setLabel()};
  box.append(tog,panel);return box;
 }
+ function byMonth(rows,cards){
+  const months=new Map();
+  rows.forEach((r,i)=>{const m=cap1(new Date(r.created_at).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));(months.get(m)||months.set(m,[]).get(m)).push(cards[i])});
+  return [...months].map(([name,list],i)=>{const d=node('details',null,'msg-month');d.open=!i;const s=node('summary',name);s.append(node('small',list.length+' message'+(list.length>1?'s':'')));d.append(s,...list);return d});
+ }
  async function list(kind,box){
   box.replaceChildren(node('p','Chargement…'));
   try{
-   const rows=await call('/rest/v1/posts?select=id,title,body,meeting_date,audience,group_code,author_id,author_name,created_at&kind=eq.'+kind+'&order=created_at.desc&limit=30');
+   const rows=await call('/rest/v1/posts?select=id,title,body,meeting_date,audience,group_code,author_id,author_name,created_at&kind=eq.'+kind+'&order=created_at.desc&limit='+(kind==='message'?100:30));
    if(rows.length)call('/rest/v1/rpc/mark_posts_read','POST',{p_ids:rows.map(r=>r.id)}).catch(()=>{});
-   box.replaceChildren(...(rows.length?rows.map(r=>{
+   const cards=rows.length?rows.map(r=>{
     const c=node('article',null,'post');c.append(node('h3',r.title));
     const meta=[r.author_name,fdate(r.created_at)];if(kind==='minutes'&&r.meeting_date)meta.unshift('Réunion du '+fdate(r.meeting_date));
-    c.append(node('small',meta.join(' · ')));
-    if(kind==='message')c.append(node('span',r.audience==='all'?'Tout le monde':gname(r.group_code),'pill2'));
+    if(kind==='message'){meta.push('pour '+(r.audience==='all'?'Tout le monde':gname(r.group_code)));c.prepend(node('small',meta.join(' · ')))}
+    else c.append(node('small',meta.join(' · ')));
     const pb=node('p',r.body);c.append(pb);
     if(privileged||r.author_id===document.body.dataset.memberId)c.append(receipt(r.id));
     if(privileged||r.author_id===document.body.dataset.memberId){
@@ -75,7 +81,8 @@ function receipt(id){
      bar.append(ed,del);c.append(bar);
     }
     return c;
-   }):[node('p',kind==='message'?'Aucun message pour le moment.':'Aucun compte rendu pour le moment.')]));
+   }):[node('p',kind==='message'?'Aucun message pour le moment.':'Aucun compte rendu pour le moment.',kind==='message'?'msg-empty':null)];
+   box.replaceChildren(...(kind==='message'&&rows.length?byMonth(rows,cards):cards));
   }catch{box.replaceChildren(node('p','Indisponible pour le moment.'))}
  }
  function wire(kind,o){
