@@ -1,0 +1,12 @@
+/* Maquette de correction ciblée : les badges restent des badges, pas des bandeaux. */
+#memberArea .sp-layout-2 .sp-mgr-tile>.sp-mgr-count,
+#admin .sp-layout-2 .sp-mgr-tile>.sp-mgr-count{
+ position:absolute!important;top:7px!important;right:7px!important;left:auto!important;bottom:auto!important;
+ width:max-content!important;max-width:calc(100% - 14px)!important;min-width:24px!important;
+ margin:0!important;padding:3px 7px!important;
+ background:#fff!important;border-radius:12px!important;
+ box-sizing:border-box!important;text-align:center!important;white-space:nowrap!important;
+ font:600 16px/1 Fredoka,Nunito,sans-serif!important;box-shadow:none!important;
+}
+#memberArea .sp-layout-2 .sp-mgr-tile,#admin .sp-layout-2 .sp-mgr-tile{min-width:0;box-sizing:border-box}
+#memberArea .sp-layout-2 .sp-mgr-words>:is(strong,small),#admin .sp-layout-2 .sp-mgr-words>:is(strong,small){max-width:100%;min-width:0;white-space:normal;overflow-wrap:normal;line-height:1.2}
