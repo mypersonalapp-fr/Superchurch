@@ -16,9 +16,9 @@ const E=window.SC_ENV;
 // Planning Studio dans un écran superposé : on ouvre et on ferme sans recharger la page.
 const studio={box:null,frame:null,
  make(){if(this.box)return;const b=document.createElement('div');b.id='studioView';b.hidden=true;
-  const bk=document.createElement('button');bk.type='button';bk.className='mono-back';bk.textContent='‹ Accueil';bk.onclick=()=>this.close();
+  const bk=document.createElement('button');bk.type='button';bk.className='mono-back';bk.textContent='‹ Accueil';bk.onclick=()=>this.close();bk.hidden=true;
   const f=document.createElement('iframe');f.title='Planning Studio';f.setAttribute('loading','eager');
-  b.append(bk,f);document.body.append(b);this.box=b;this.frame=f},
+  b.append(f);document.body.append(b);this.box=b;this.frame=f},
  load(){this.make();if(!this.frame.getAttribute('src'))this.frame.setAttribute('src','planning-atelier.html?embed=1')},
  open(){this.load();this.box.hidden=false;document.documentElement.classList.add('studio-open');window.scrollTo(0,0);this.frame?.contentWindow?.postMessage({type:'sc-planning-refresh-verse'},location.origin)},
  close(){if(!this.box)return;this.box.hidden=true;document.documentElement.classList.remove('studio-open');refreshHomeVerse()}};
@@ -39,7 +39,7 @@ async function refreshHomeVerse(){
  try{const value=await request('/rest/v1/rpc/current_published_verse','POST',{},access);if(id!==verseRequest||token!==access)return;if(typeof value==='string'&&value.trim()){heading.hidden=false;txt.textContent=value;card.hidden=false}}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHomeVerse()});
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===studio.frame?.contentWindow&&e.data?.type==='sc-planning-verse-changed')refreshHomeVerse()});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===studio.frame?.contentWindow&&e.data?.type==='sc-planning-verse-changed')refreshHomeVerse();else if(e.origin===location.origin&&e.source===studio.frame?.contentWindow&&e.data?.type==='sc-planning-studio-close')studio.close()});
 
 function unmountAdminEffectif(){const root=$('cntRoot'),original=$('view-counter');if(root&&original&&root.parentElement!==original)original.append(root)}
 function mountAdminEffectif(container){if(!adminAllowed)return;const root=$('cntRoot');if(!root)return;container.append(root);counterAccess?.open()}
@@ -114,7 +114,7 @@ async function load(){
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
 initMemberProgramme();
 refreshHomeVerse();
-{const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
+{const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(adminAllowed||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true;$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
 {const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true,canCommunicationReport:adminAllowed}))}}
