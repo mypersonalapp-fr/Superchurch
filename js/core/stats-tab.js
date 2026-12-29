@@ -39,7 +39,7 @@ const pname=p=>cap(p.first_name)+(p.last_name?' '+p.last_name.charAt(0).toUpperC
 
 
 export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=false,canMonitorReport=false,canCommunicationReport=false}){
- let month=today().slice(0,7),scr='hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
+ let fold=false,month=today().slice(0,7),scr='hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
  const A=()=>({apikey:KEY,Authorization:'Bearer '+getToken()});
  async function load(){
   D=null;err=false;paint();
@@ -173,7 +173,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  const bar=(l,p,v,c,dark)=>h('div',{class:'ad-bar-row'},h('span',{class:'ad-bar-label'},l),h('span',{class:'ad-bar-track'},h('span',{class:'ad-bar-fill',style:'width:'+Math.max(0,Math.min(100,Math.round(p)))+'%;background:'+c+(dark?';opacity:.95':'')})),h('span',{class:'ad-bar-n'},String(v)));
  const chip=(l,on,fn)=>h('button',{type:'button',class:'st-chip'+(on?' on':''),onclick:fn},l);
  const card=(...k)=>h('section',{class:'ad-card st-card'},...k);
- const back=()=>h('button',{type:'button',class:'st-back','aria-label':'Retour',onclick:()=>{scr='hub';paint()}},'‹');
+ const back=()=>h('button',{type:'button',class:'st-back','aria-label':'Retour',onclick:()=>{scr='hub';doc=0;paint()}},'‹');
  const title=t=>h('div',{class:'st-head'},back(),h('h3',{},t));
  const monthNav=()=>{const nm=new Date(month+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return h('div',{class:'st-top'},h('button',{type:'button',class:'st-nav','aria-label':'Mois précédent',onclick:()=>{month=shift(month,-1);load()}},'‹'),h('strong',{},nm),h('button',{type:'button',class:'st-nav','aria-label':'Mois suivant',disabled:month>=today().slice(0,7),onclick:()=>{month=shift(month,1);load()}},'›'))};
  const sunChips=()=>h('div',{class:'st-chips'},dates().map(d=>chip(dlong(d),sun===d,()=>{sun=d;paint()})),chip('Mois',sun==='M',()=>{sun='M';paint()}));
@@ -182,17 +182,12 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
   const c=(col,dash)=>{const e=document.createElementNS(NS,'circle');for(const [k,v] of Object.entries({cx:50,cy:50,r:42,fill:'none','stroke-width':12,stroke:col,'stroke-linecap':'round'}))e.setAttribute(k,v);if(dash!=null){e.setAttribute('stroke-dasharray',dash+' 999');e.setAttribute('transform','rotate(-90 50 50)')}return e};
   svg.append(c('#F3D6D6'),c('#4CAF7A',(C*pct/100).toFixed(1)));const t=document.createElementNS(NS,'text');t.setAttribute('x',50);t.setAttribute('y',57);t.setAttribute('text-anchor','middle');t.setAttribute('class','st-ring-t');t.textContent=pct+' %';svg.append(t);return svg}
  function vHub(c){
-  const all=[...D.prev,...D.rep].filter(x=>incTest||!x.is_test),ser=[...new Set(all.map(x=>x.service_date))].filter(d=>d<=today()).sort().map(d=>({d,n:all.filter(x=>x.service_date===d).reduce((a,x)=>a+x.present_count,0)}));
-  const mser=ser.filter(x=>x.d.startsWith(month)),last=mser.length?mser[mser.length-1]:null,prev=last&&ser.length>1?ser[ser.indexOf(last)-1]:null;
-  const P=persStats(),mono=P.filter(x=>x.r==='mono'),mp=mono.reduce((a,x)=>a+x.tot,0),monoPct=mp?Math.round(mono.reduce((a,x)=>a+x.pres,0)/mp*100):0;
   c.append(monthNav());
-  if(mser.length){
-   const tot=mser.reduce((a,x)=>a+x.n,0),avg=tot/mser.length;
-   c.append(grid(2,sbox(f2(avg),'enfants par date','c3'),sbox(tot,'enfants au total','c5'),sbox(mser.length,mser.length>1?'dates de service':'date de service','c1'),sbox(monoPct+' %','monos présents','c4')));
-  }else c.append(grid(2,sbox('0','aucun service passé ce mois-ci','c3')));
+  const P=persStats(),mono=P.filter(x=>x.r==='mono'),mp=mono.reduce((a,x)=>a+x.tot,0),monoPct=mp?Math.round(mono.reduce((a,x)=>a+x.pres,0)/mp*100):0;
+  vKids(c);
   const al=alertsData(),nal=al.bad.length+al.miss.length+al.late.length;
-  const tile=(i,l,s,k,bg,fn)=>h('button',{type:'button',class:'st-tile','data-k':k,style:'background:'+bg,onclick:fn||(()=>{scr=k;if(k==='enf'){doc=0;reportScope='children'}if(k==='eq'){doc='bord';reportScope='mono'}paint()})},h('span',{class:'st-ti'},i),h('strong',{},l),h('small',{},s));
-  c.append(h('div',{class:'st-tiles'},tile('👧','Enfants','Filles, garçons, groupes','enf','#F2E6FF'),tile('🧑‍🏫','Équipe','Monos et aides','eq','#D6E9FB'),tile('🥜','Allergies',((D.fic||[]).length)+' fiches','ga','#FFE3D6'),tile('⚠️','Alertes',nal?nal+' à voir':'Rien à signaler','al','#F8D6E6'),canExport&&canCommunicationReport?tile('📖','Activités','PDF et Excel','com','#FFE680'):null,comptes?tile('👥','Comptes','Actifs, inactifs','cpt','#DDEFC6'):null));
+  const tile=(i,l,s,k,bg)=>h('button',{type:'button',class:'st-tile','data-k':k,style:'background:'+bg,onclick:()=>{scr=k;if(k==='eq'){doc='bord';reportScope='mono'}paint()}},h('span',{class:'st-ti'},i),h('strong',{},l),h('small',{},s));
+  c.append(h('div',{class:'st-tiles st-mini'},tile('🧑‍🏫','Équipe',monoPct+' % présents','eq','#D6E9FB'),tile('🥜','Allergies',((D.fic||[]).length)+' fiches','ga','#FFE3D6'),tile('⚠️','Alertes',nal?nal+' à voir':'Aucune','al','#F8D6E6'),canExport&&canCommunicationReport?tile('📖','Activités','PDF, Excel','com','#FFE680'):null,comptes?tile('👥','Comptes','Accès','cpt','#DDEFC6'):null));
  }
  const f2=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');
  function tbl(head,rows,foot,hi){return h('div',{class:'st-tblw'},h('table',{class:'st-tbl'},h('thead',{},h('tr',{},head.map((x,i)=>h('th',{class:i?'n':''},x)))),h('tbody',{},rows.map(r=>h('tr',{class:r.hi?'hi':''},r.c.map((x,i)=>h('td',{class:i?'n':''},x))))),h('tfoot',{},foot.map(r=>h('tr',{},r.map((x,i)=>h('td',{class:i?'n':''},x)))))))}
@@ -203,21 +198,21 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  const head=t=>h('div',{class:'st-head'},back(),h('h3',{},t));
  const exportKeys=()=>grid(2,key('🖨 PDF',false,doPdf,!reportReady()),key('📥 Excel',false,doCsv,!reportReady()));
  const teamBoxes=(sel,pick,value)=>grid(5,[{k:'all',s:'Tous',c:'#EADCFA'},...reportTeams()].map(t=>{const e=sbox(value?value(t.k):t.s,value?t.s:null,'',()=>pick(t.k),sel===t.k);e.style.background=t.c;return e}));
- function vEnf(c){
+ function vKids(c){
   const ds=dates().filter(d=>R().some(x=>x.service_date===d)),pick=sun==='M'||!sun?ds:ds.filter(d=>d===sun);
   const sumOver=(k,l=pick)=>l.reduce((a,d)=>{const s=sumTeam(d,k);return[a[0]+s[0],a[1]+s[1]]},[0,0]);
   const v=sumOver(team),tot=v[0]+v[1];
   const nNew=pick.reduce((a,d)=>a+(team==='all'?R():childR().filter(x=>x.team_key===team)).filter(x=>x.service_date===d).reduce((b,x)=>b+presentKids(x).filter(z=>z.new).length,0),0);
-  c.append(head('Enfants'),monthNav(),
-   grid(3,dates().map(d=>{const t=sumOver(team,[d]);return sbox(dlong(d),(t[0]+t[1])+' enfants','',()=>{sun=d;paint()},sun===d)}),sbox('Mois','total','',()=>{sun='M';paint()},sun==='M')),
+  c.append(grid(3,dates().map(d=>{const t=sumOver(team,[d]);return sbox(dlong(d),(t[0]+t[1])+' enfants','',()=>{sun=d;paint()},sun===d)}),sbox('Mois','total','',()=>{sun='M';paint()},sun==='M')),
    teamBoxes(team,k=>{team=k;paint()},k=>{const t=sumOver(k);return t[0]+t[1]}),
    grid(3,sbox(v[0],'👧 filles','c6'),sbox(v[1],'👦 garçons','c4'),sbox(nNew,'🆕 nouveaux','c1')),
-   grid(2,sbox(tot,'enfants au total','c3'),sbox(pick.length?f2(tot/pick.length):'0','moyenne par date','c5')));
+   grid(2,sbox(tot,'enfants au total','c3'),sbox(pick.length?f2(tot/pick.length):'0','enfants par date','c5')));
   const ln=legacyNote();if(ln)c.append(ln);
   if(!canExport)return;
-  reportScope='children';grp=team;if(!sun)sun='M';
-  c.append(grid(2,key('Fiche de présence',doc===0,()=>{doc=0;paint()}),key('Prénoms des enfants',doc===1,()=>{doc=1;paint()})),
-   grid(3,REPORTS.map(r=>key(r.n,doc===r.k,()=>{doc=r.k;paint()}))),exportKeys());
+  grp=team;if(!sun)sun='M';if(typeof doc!=='string'&&doc!==0&&doc!==1)doc=0;
+  const run=fn=>()=>{reportScope='children';fn()};
+  const box=h('details',{class:'sp-fold'},h('summary',{},'📄 PDF et Excel des enfants'),grid(2,key('Fiche de présence',doc===0,()=>{doc=0;paint()}),key('Prénoms des enfants',doc===1,()=>{doc=1;paint()})),grid(3,REPORTS.map(r=>key(r.n,doc===r.k,()=>{doc=r.k;paint()}))),grid(2,key('🖨 PDF',false,run(doPdf)),key('📥 Excel',false,run(doCsv))));
+  box.open=fold;box.ontoggle=()=>{fold=box.open};c.append(box);
  }
  function vEq(c){
   const P=persStats(),pc=r=>{const l=P.filter(x=>x.r===r),t=l.reduce((a,x)=>a+x.tot,0);return t?Math.round(l.reduce((a,x)=>a+x.pres,0)/t*100)+' %':'0 %'};
@@ -269,7 +264,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
   if(err){c.append(h('p',{class:'ad-hint'},'Statistiques indisponibles.'));return}
   if(scr==='cpt'&&comptes){c.append(title('Comptes'));const box=h('div',{});c.append(box);comptes(box);return}
   if(!D){c.append(h('p',{class:'ad-hint'},'Chargement…'));return}
-  ({hub:vHub,enf:vEnf,eq:vEq,com:vCom,al:vAl,ga:vGa,gk:vGk})[scr](c);
+  ({hub:vHub,eq:vEq,com:vCom,al:vAl,ga:vGa,gk:vGk})[scr](c);
  }
  load();
 }

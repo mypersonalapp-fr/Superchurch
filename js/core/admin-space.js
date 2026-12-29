@@ -1,6 +1,6 @@
-import {renderStatsTab} from './stats-tab.js?v=sc-cases-3';
+import {renderStatsTab} from './stats-tab.js?v=sc-cases-4';
 import {PRINT_CSS,printHead} from './print-style.js';
-import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-cases-3';
+import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-cases-4';
 import {askSheet} from './sheet.js';
 // Espace Administration : rubriques courtes (accueil, membres, fiche, ajout, annuaire, responsables, statistiques).
 // Les droits sont contrôlés par Supabase ; cette page ne fait qu'afficher et appeler les fonctions serveur.
