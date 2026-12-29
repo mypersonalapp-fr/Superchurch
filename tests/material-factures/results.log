@@ -1,0 +1,85 @@
+PASS cron schedule metadata only, inactive by default
+PASS receipt purge schedule registered inactive for reviewed activation
+PASS anonymous RPC denied
+PASS inactive create denied
+PASS formation create denied
+PASS ordinary role is null
+PASS ordinary supply_queue denied
+PASS ordinary supply_folders denied
+PASS ordinary supply_stats denied
+PASS ordinary direct table read denied
+PASS ordinary internal sweep denied
+PASS new request notifies three distinct roles
+PASS different monitor sees no request
+PASS different monitor cannot cancel
+PASS null role cannot edit
+PASS Afie cannot decide pending
+PASS admin cannot initial approve
+PASS admin cannot final approve
+PASS admin cannot edit
+PASS admin can consult queue
+PASS manager approval advances only to Afie
+PASS decision notification reserved to operational controller
+PASS Afie deadline 24h from Andrea
+PASS Andrea cannot final approve
+PASS Afie approval enables purchase
+PASS foreign purchase denied
+PASS arbitrary total legacy RPC denied
+PASS missing line price denied
+PASS duplicate line price denied
+PASS fractional-cent price denied
+PASS negative line price denied
+PASS missing photo denied
+PASS invalid photo denied
+PASS old item purchase API cannot bypass photo
+PASS failed purchases do not leave orphan images
+PASS server calculates 2×5.50 + 7.50 = 18.50 and saves line prices
+PASS purchase replay denied
+PASS mono may read receipt
+PASS manager may read receipt
+PASS controller may read receipt
+PASS admin may read receipt
+PASS other cannot read receipt
+PASS inactive cannot read receipt
+PASS formation cannot read receipt
+PASS anon cannot read receipt
+PASS direct binary table access denied
+PASS purge cannot be called by ordinary monitor
+PASS admin supply_invoice_received denied
+PASS admin supply_reimburse denied
+PASS admin supply_refuse_refund denied
+PASS admin supply_cancel_manager denied
+PASS controller supply_invoice_received denied
+PASS controller supply_reimburse denied
+PASS controller supply_refuse_refund denied
+PASS controller supply_cancel_manager denied
+PASS mono supply_invoice_received denied
+PASS mono supply_reimburse denied
+PASS mono supply_refuse_refund denied
+PASS mono supply_cancel_manager denied
+PASS invoice mandatory even after due date
+PASS invoice replay creates no duplicate event
+PASS refund refusal forbidden after invoice
+PASS Andrea closes after invoice
+PASS double reimbursement denied
+PASS Andrea refuses reimbursement with no invoice
+PASS owner cancels pending and preserves archive
+PASS owner cancels after Andrea
+PASS owner cancels approved before purchase
+PASS Andrea cancels and archives
+PASS read-only admin has no sweep/notification side effect
+PASS expired first stage cannot approve
+PASS expired second stage cannot approve
+PASS both 24 h expirations refuse instead of auto-approve
+PASS repeat sweep creates no duplicate notifications
+PASS legacy automatic approval cannot be purchased
+PASS all archive states consultable by admin
+PASS statistics reconcile and contain no names
+PASS receipt available before closure + thirty days
+PASS expired receipt inaccessible even before sweep
+PASS photo row physically deleted, dossier retained
+PASS purge retry idempotent
+PASS statistics unchanged by photo purge
+PASS rollback refuses to erase new prices and archives
+PASS pristine rollback restores schema and removes own cron
+TOTAL 84

@@ -3,7 +3,7 @@ import {readSession,saveSession,clearSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js?v=archives-2';
 import {renderPersonal} from './test-planning-ui.js?v=publication-2';
 import {loadMemberPlanning} from './member-planning.js?v=exceptional-dates-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-programme-1';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-mat-fact-001';
 import {show as showMemberView} from './mono-nav.js?v=space-notifs-1';
 import {handleSpaceBack} from './space-back.js';
 import {initPosts} from './mono-posts.js';
@@ -12,7 +12,7 @@ import {initReceived} from './mono-received.js';
 import {initPush} from './mono-push.js';
 import {initCounter} from './mono-counter.js?v=sc-eff-managers-1';
 import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
-import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-programme-1';
+import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-mat-fact-001';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
 // Planning Studio dans un écran superposé : on ouvre et on ferme sans recharger la page.
