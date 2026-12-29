@@ -12,3 +12,43 @@
 #memberArea #view-stats .st-hub-tile{padding-inline:7px;gap:4px}
 #memberArea #view-stats .st-hub-tile strong,#memberArea #view-stats .st-hub-tile small{line-height:1.2}
 @media(max-width:350px){#memberArea #view-stats .st-hub-tile{padding-inline:3px;gap:3px}}
+
+/* SC-UI-TOUCHES : même relief que les vraies touches de Mon groupe.
+   Uniquement la navigation de l'espace moniteur, jamais l'Administration.
+   Les chiffres informatifs, les formulaires et les états de sélection restent distincts. */
+#memberArea :is(.mono-tile,button.eff-tile,button.st-hub-tile,button.sp-mgr-tile,button.sp-tile.sp-big2,.sp-requests-grid>button.sp-tile,.sp-andrea-report-choices>button.sp-tile){
+ --key-top:#eadcfa;--key-bottom:#d0b4f0;--key-edge:#b196d8;
+ background:linear-gradient(180deg,var(--key-top),var(--key-bottom))!important;
+ border:0!important;border-radius:18px;
+ box-shadow:0 4px 0 var(--key-edge),inset 0 2px 0 #ffffffb3,0 6px 8px #5028781c!important;
+ transition:transform .08s ease,box-shadow .08s ease;
+}
+#memberArea :is(.mono-tile.m1,button.eff-tile.eff-orange,button.st-hub-tile[data-stats-page=ex],button.sp-tile.c1){
+ --key-top:#fff3b8;--key-bottom:#fde58a;--key-edge:#e3c565;
+}
+#memberArea :is(.mono-tile.m2,.mono-tile.m8,button.eff-tile.eff-pink,button.st-hub-tile[data-stats-page=al],button.sp-tile.c6){
+ --key-top:#ffdbe9;--key-bottom:#f8aacb;--key-edge:#dc88ad;
+}
+#memberArea :is(.mono-tile.m3,.mono-tile.m6,button.eff-tile.eff-blue,button.st-hub-tile[data-stats-page=enf],button.st-hub-tile[data-stats-page=mat],button.sp-tile.c4){
+ --key-top:#d3eefd;--key-bottom:#9fd3f6;--key-edge:#7db5de;
+}
+#memberArea :is(.mono-tile.m4,.mono-tile.m5,.mono-tile.m9,button.eff-tile.eff-green,button.st-hub-tile[data-stats-page=eq],button.st-hub-tile[data-stats-page=cpt],button.sp-tile.c5){
+ --key-top:#e2f6c8;--key-bottom:#bfe69a;--key-edge:#98c670;
+}
+#memberArea :is(button.st-hub-tile[data-stats-page=ga],button.sp-tile.c2){
+ --key-top:#ffead6;--key-bottom:#ffc99f;--key-edge:#dea67c;
+}
+#memberArea :is(button.eff-tile.eff-service-future,button.sp-tile.c0){
+ --key-top:#fffaf0;--key-bottom:#efe4d4;--key-edge:#cabca8;
+}
+#memberArea :is(.mono-tile,button.eff-tile,button.st-hub-tile,button.sp-mgr-tile,button.sp-tile.sp-big2,.sp-requests-grid>button.sp-tile,.sp-andrea-report-choices>button.sp-tile):not(:disabled):active{
+ transform:translateY(3px)!important;
+ box-shadow:0 1px 0 var(--key-edge),inset 0 2px 0 #ffffffb3!important;
+}
+#memberArea :is(.mono-tile,button.eff-tile,button.st-hub-tile,button.sp-mgr-tile,button.sp-tile.sp-big2,.sp-requests-grid>button.sp-tile,.sp-andrea-report-choices>button.sp-tile):focus-visible{
+ outline:3px solid #63379a;outline-offset:2px;
+}
+#memberArea button.eff-tile[aria-pressed=true]{outline:3px solid #63379a;outline-offset:-3px}
+#memberArea #cntRoot .eff-section-title{text-align:center}
+#memberArea #teamGroups .tm-grid>.tm-tile:not(.tm-wide):last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 9px)/2);justify-self:center;box-sizing:border-box}
+@media(prefers-reduced-motion:reduce){#memberArea :is(.mono-tile,button.eff-tile,button.st-hub-tile,button.sp-mgr-tile,button.sp-tile.sp-big2,.sp-requests-grid>button.sp-tile,.sp-andrea-report-choices>button.sp-tile){transition:none}}
