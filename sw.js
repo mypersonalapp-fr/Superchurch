@@ -1,7 +1,7 @@
 // Service worker Superchurch : rend l'appli installable et garde l'écran de base si le réseau coupe.
 // Aucune donnée privée n'est mise en cache : seules les pages et ressources statiques du site le sont.
-const CACHE='superchurch-shell-v156-studio-charte';
-const SHELL=['auth.html','espace.html','planning-atelier.html','css/planning-atelier.css?v=sc-studio-charte-4','css/style.css','css/auth.css','css/admin.css','css/mono.css','css/supplies.css','css/mono-centering.css?v=sc-type-8','css/fond-anime.css','css/connexion.css','js/core/fond-anime.js','assets/logo.svg','assets/fond/plate.webp','assets/fond/blob.webp'];
+const CACHE='superchurch-shell-v156-studio-charte-accueil1';
+const SHELL=['auth.html','espace.html','css/accueil-charte.css?v=sc-accueil-1','planning-atelier.html','css/planning-atelier.css?v=sc-studio-charte-4','css/style.css','css/auth.css','css/admin.css','css/mono.css','css/supplies.css','css/mono-centering.css?v=sc-type-8','css/fond-anime.css','css/connexion.css','js/core/fond-anime.js','assets/logo.svg','assets/fond/plate.webp','assets/fond/blob.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
