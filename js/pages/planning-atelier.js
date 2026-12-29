@@ -124,7 +124,7 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
    if(draftMonth)draftCards.append(draftButton('‹ Tous les mois',()=>{draftMonth='';draftPage=0;refreshDraftCards()},'sc-draft-nav'));
    const sources=draftMonth?draftRows.filter(r=>r.month_start.startsWith(draftMonth)):months;
    if(!sources.length){draftCards.append(draftText('p','Aucun brouillon enregistré.','sc-draft-empty'));return}
-   const size=4,max=Math.max(0,Math.ceil(sources.length/size)-1);draftPage=Math.min(max,Math.max(0,draftPage));
+   const size=draftMonth&&window.innerHeight<=800?2:4,max=Math.max(0,Math.ceil(sources.length/size)-1);draftPage=Math.min(max,Math.max(0,draftPage));
    const grid=draftText('div','','sc-draft-grid');
    sources.slice(draftPage*size,draftPage*size+size).forEach(item=>{
      if(!draftMonth){
