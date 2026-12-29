@@ -130,10 +130,26 @@ function depensesXlsx(rows,cur){
 }
 
 // Carte « Dépenses de matériel » ajoutée sous les statistiques, uniquement pour Andrea, Afie et les admins.
+// La case « Dépenses » se range parmi les cases des statistiques ; le détail s'ouvre en dessous.
+let tileWatch;
 export function attachSupplyStats(after,ctx){
+ tileWatch?.disconnect();
  if(after.nextElementSibling&&after.nextElementSibling.classList.contains('sp-stats-box'))after.nextElementSibling.remove();
  const box=el('section',null,'sp-card sp-root sp-stats-box');box.hidden=true;after.after(box);
- renderSupplyStats(box,ctx,{quiet:true}).then(ok=>{if(ok)box.hidden=false;else box.remove()});
+ let open=false;
+ const tile=el('button',null,'st-tile sp-money');tile.type='button';tile.style.background='#DDEFC6';
+ tile.append(el('span','💶','st-ti'),el('strong','Dépenses'),el('small','Matériel'));
+ const place=()=>{
+  const grid=after.querySelector('.st-tiles');
+  if(grid&&tile.parentNode!==grid)grid.append(tile);
+  const hide=!grid||!open;if(box.hidden!==hide)box.hidden=hide;
+  tile.setAttribute('aria-expanded',String(open));
+ };
+ tile.onclick=()=>{const head=box.querySelector('.sp-cat2');if(!head)return;head.click();open=!open;place();if(open)box.scrollIntoView({behavior:'smooth',block:'nearest'})};
+ renderSupplyStats(box,ctx,{quiet:true}).then(ok=>{
+  if(!ok){box.remove();return}
+  tileWatch=new MutationObserver(place);tileWatch.observe(after,{childList:true,subtree:true});place();
+ });
 }
 
 // ---------- Écran Matériel ----------

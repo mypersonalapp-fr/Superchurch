@@ -151,3 +151,6 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 #view-programme .mono-card p,#view-programme .mono-card strong{font-size:14px}
 #view-planning .day-detail p,#view-planning .day-detail>*:not(.mp-service){font-size:14px}
 #view-planning .mp-tabs button{font-size:14px}
+/* SC-STATS-CASES — que des cases */
+.sp-stats-box>.sp-cat2{display:none!important}
+.st-tiles .sp-money[aria-expanded=true]{outline:3px solid #7a2a9a}
