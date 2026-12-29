@@ -70,3 +70,29 @@
 .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{margin:3px 0!important;font-size:10px!important;line-height:1.2}
 .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])){padding-bottom:6px!important}
 .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{padding:5px 8px!important}
+
+/* SC-REVUE-03 : hauteur réellement disponible dans Safari iPhone.
+   Seulement accueil moniteur : les menus les plus fournis utilisent quatre
+   colonnes à largeur suffisante, sans enlever une rubrique ni toucher au logo. */
+@media(min-width:390px) and (max-height:800px){
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden]))>p:first-child{padding:3px 8px!important;margin:3px 0!important;font-size:12px!important;line-height:1.2}
+ #memberArea:has(#monoHome:not([hidden])) .mono-hero{margin:2px 0 4px!important;padding:5px 8px;gap:7px}
+ #memberArea:has(#monoHome:not([hidden])) .mono-hero .mono-avatar{width:42px;height:42px}
+ #memberArea #monoHome .home-cal{padding:4px 7px;gap:2px;margin:0 0 3px}
+ #memberArea #monoHome .hc-day{padding:2px 1px}
+ #memberArea #monoHome .mono-tiles{gap:7px 7px!important;margin:5px 0 4px!important;grid-auto-rows:minmax(60px,auto)}
+ #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden]))){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden]))) .mono-tile strong{font-size:clamp(11px,3vw,13px)}
+ #memberArea #monoHome .mono-tile{min-height:60px;padding:3px 2px;gap:1px}
+ #memberArea #monoHome .mono-tile small{font-size:11px;line-height:1.12}
+ #memberArea #monoHome #verseCard{margin-block:3px;padding:5px 8px}
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{padding:3px 6px!important;margin:2px 0!important}
+}
+@media(min-width:390px) and (max-height:800px){
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private{padding:3px 6px!important;margin:1px 0!important;line-height:1.15!important}
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private br{display:none}
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private small{display:inline!important;font-size:10px!important}
+ .member-space:has(#memberArea:not([hidden]) #monoHome:not([hidden])) p.private small::before{content:" · "}
+ #memberArea #monoHome .home-cal{padding-block:3px}
+ #memberArea #monoHome .hc-day{padding-block:1px}
+}
