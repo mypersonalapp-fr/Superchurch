@@ -10,3 +10,17 @@
 #memberArea #monoHome .mono-tile{padding-inline:6px;gap:4px;overflow:visible}
 #admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico img{transform:scale(1.28);transform-origin:center}
 @media(max-width:350px){#memberArea #monoHome .mono-tile strong{font-size:12px!important}#memberArea #monoHome .mono-tile small{font-size:10px!important}}
+
+/* Taille visible constante d'un dessin à l'autre, quel que soit le nombre de cases du profil.
+Le cadre original 160×160 contient 35–55% de transparence selon l'icône. */
+#memberArea #monoHome{--review-icon-box:50px;--review-icon-height:32px}
+#memberArea #monoHome .mono-tile .ad-ico{position:relative;width:36px;height:var(--review-icon-height);min-width:36px;min-height:var(--review-icon-height);display:grid;place-items:center;overflow:visible}
+#memberArea #monoHome .mono-tile .ad-ico img{position:absolute;top:50%;left:50%;width:var(--review-icon-box)!important;height:var(--review-icon-box)!important;max-width:none!important;margin:0!important;transform:translate(-50%,-50%);transform-origin:center}
+#memberArea #monoHome .mono-tile[data-open=planning] .ad-ico img{width:calc(var(--review-icon-box)*1.05)!important;height:calc(var(--review-icon-box)*1.05)!important}
+#memberArea #monoHome .mono-tile[data-open=messages] .ad-ico img{width:calc(var(--review-icon-box)*.91)!important;height:calc(var(--review-icon-box)*.91)!important}
+#memberArea #monoHome .mono-tile[data-open=group] .ad-ico img{width:calc(var(--review-icon-box)*.95)!important;height:calc(var(--review-icon-box)*.95)!important}
+#memberArea #monoHome .mono-tile[data-open=minutes] .ad-ico img{transform:translate(-39%,-50%)}
+#memberArea #monoHome .mono-tile[data-open=supplies] .ad-ico img{width:calc(var(--review-icon-box)*1.16)!important;height:calc(var(--review-icon-box)*1.16)!important;transform:translate(-50%,-50%)}
+#memberArea #monoHome .mono-tile[data-open=counter] .ad-ico img{width:calc(var(--review-icon-box)*.78)!important;height:calc(var(--review-icon-box)*.78)!important;transform:translate(-50%,-50%)}
+#memberArea #monoHome .mono-tile[data-open=programme] .ad-ico{font-size:30px!important;line-height:1}
+@media(max-width:350px){#memberArea #monoHome{--review-icon-box:42px;--review-icon-height:27px}#memberArea #monoHome .mono-tile[data-open=programme] .ad-ico{font-size:25px!important}}
