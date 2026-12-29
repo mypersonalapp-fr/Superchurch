@@ -116,7 +116,7 @@ async function load(){
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
 initMemberProgramme();
 refreshHomeVerse();
-{const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
+{const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=window.__SC_DEMO__?.gladysScenario||!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});if(E.NS!=='.demo')initPush({API,KEY,getToken:()=>token,memberId:m.id});else $('pushMsg').textContent='Notifications réelles désactivées dans la démonstration.';
 {const recv=!window.__SC_DEMO__?.charleneScenario&&(adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true);$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
 {const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});
