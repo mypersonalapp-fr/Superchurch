@@ -1,3 +1,4 @@
+import {initServiceSwap} from './service-swaps.js?v=sc-swap-1';
 // Planning publié et notifications du moniteur connecté (lecture seule, droits vérifiés par Supabase).
 const $=id=>document.getElementById(id);
 const DAYS=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
@@ -11,7 +12,9 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.te
 export async function loadMemberPlanning(request,token,member={}){
  let selectedDate=null,selectedMode='teams',selectedSlot='morning';let month=new Date();month=new Date(month.getFullYear(),month.getMonth(),1);
  const mine=$('myServices'),full=$('fullPlanning'),title=$('planningMonth');
+ const swap=initServiceSwap(request,token,member,async()=>{await render();await loadNext(request,token);await loadNotifications(request,token)});
  async function render(){
+  swap.setOwn([],null);
   title.textContent=month.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
   const start=iso(month),end=iso(new Date(month.getFullYear(),month.getMonth()+1,1));
   mine.replaceChildren(el('p','Chargement…'));full.replaceChildren();
@@ -23,7 +26,7 @@ export async function loadMemberPlanning(request,token,member={}){
   tabs.append(teamTab);tabs.style.gridTemplateColumns="1fr";
   const groupMeta=sec=>{const t=String(sec||'').toUpperCase();return t.includes('BAB')||t.includes('BBZ')?['🍼','#fff0b5']:t.includes('SK1')?['🚀','#dceeff']:t.includes('SK2')?['⭐','#e3f2d3']:t.includes('CHAMP')||t==='CK'?['🏆','#e3f2d3']:['🎯','#f9dced']};
   function showDay(k){
-   selected=k;selectedDate=k;selectedMode=mode;detail.replaceChildren();detail.hidden=false;mine.hidden=true;full.parentElement.hidden=true;
+   swap.setOwn(rowsM,k);selected=k;selectedDate=k;selectedMode=mode;detail.replaceChildren();detail.hidden=false;mine.hidden=true;full.parentElement.hidden=true;
    teamTab.classList.toggle('active',mode==='teams');myTab.classList.toggle('active',mode==='mine');
    teamTab.setAttribute('aria-pressed',String(mode==='teams'));myTab.setAttribute('aria-pressed',String(mode==='mine'));
    detail.append(tabs);if(window.SC_ENV?.IS_TEST){const legend=el('div',null,'mp-legend');legend.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0';for(const [label,color,bg] of [['📖 Enseignement','#a32232','#fbe3e3'],['🌱 Formation','#28733d','#e1f0d8'],['🔢 Effectifs','#315b9a','#e1eaf8'],['✿ Aide','#713a98','#f1e5fa'],['🤝 Accompagnement','#302b26','#fff9e8']]){const tile=el('span',label);tile.style.cssText='color:'+color+';background:'+bg+';border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;font-weight:700';legend.append(tile)}detail.append(legend);}
@@ -49,7 +52,7 @@ export async function loadMemberPlanning(request,token,member={}){
   }
   teamTab.onclick=()=>{mode='teams';showDay(selected)};myTab.onclick=()=>{mode='mine';showDay(selected)};
   try{
-   let rows=await request('/rest/v1/planning_services?select=service_date,slot,group_code,section,teacher,counter&service_date=gte.'+start+'&service_date=lt.'+end+'&order=service_date','GET',null,token);
+   let rows=await request('/rest/v1/planning_services?select=id,member_id,service_date,slot,group_code,section,teacher,counter&service_date=gte.'+start+'&service_date=lt.'+end+'&order=service_date','GET',null,token);
    let myAbs=[];try{const mid=document.body.dataset.memberId;if(mid)myAbs=await request('/rest/v1/absences?select=date_from,date_to,status&cancelled_at=is.null&member_id=eq.'+mid+'&date_to=gte.'+start+'&date_from=lt.'+end,'GET',null,token)}catch{}
    if(window.SC_ENV?.IS_TEST){const data=await request('/rest/v1/rpc/sc_test_api','POST',{action:'personal',data:{}},token);const endX=iso(new Date(month.getFullYear(),month.getMonth()+1,8));const inM=x=>x.date>=start&&(x.date<end||(x.date<endX&&parse(x.date).getDay()!==0));testTeams=(data.teams||[]).filter(inM);testItems=(data.items||[]).filter(inM);const imported=testItems.filter(x=>x.kind==='service'&&!x.audience).map(x=>({service_date:x.date,slot:x.slot,section:x.section,group_code:x.group,teacher:x.mission==='Enseignement',counter:!!x.counter,mission:x.mission}));rows=[...rows,...imported.filter(x=>!rows.some(y=>y.service_date===x.service_date&&y.slot===x.slot&&y.section===x.section))];}
    rowsM=rows;absM=myAbs;
