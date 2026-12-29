@@ -110,3 +110,20 @@
  #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden])))>.mono-tile:nth-child(4n+1 of .mono-tile:not([hidden])):nth-last-child(2 of .mono-tile:not([hidden])){grid-column:3/5}
  #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden])))>.mono-tile:nth-child(4n+1 of .mono-tile:not([hidden])):nth-last-child(3 of .mono-tile:not([hidden])){grid-column:2/4}
 }
+
+/* SC-ACCUEIL-6 (29/12) : accueil validé sur maquette. Carte verte du verset retirée,
+   cases toutes de la même taille, dernière rangée centrée. */
+#memberArea #monoHome #verseCard{display:none!important}
+#memberArea #monoHome .home-cal{margin-top:6px}
+#memberArea #monoHome .mono-tiles{display:flex!important;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:9px!important;margin:6px 0!important;max-height:none!important}
+#memberArea #monoHome .mono-tiles>.mono-tile{box-sizing:border-box;flex:none;width:calc((100% - 18px)/3)!important;height:clamp(76px,11.2vh,92px);min-height:0!important;margin:0;padding:3px 2px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+#memberArea #monoHome .mono-tiles>.mono-tile[hidden]{display:none!important}
+#memberArea #monoHome .mono-tiles>.mono-tile .ad-ico img{width:36px;height:36px}
+#memberArea #monoHome .mono-tiles>.mono-tile small{line-height:1.1}
+@media(max-height:700px){
+ #memberArea #monoHome .mono-tiles{gap:7px!important}
+ #memberArea #monoHome .mono-tiles>.mono-tile{width:calc((100% - 14px)/3)!important;height:64px}
+ #memberArea #monoHome .mono-tiles>.mono-tile .ad-ico img{width:26px;height:26px}
+ #memberArea #monoHome .mono-tiles>.mono-tile .ad-ico{font-size:19px!important;line-height:1}
+ #memberArea #monoHome .mono-tiles>.mono-tile small{display:none}
+}
