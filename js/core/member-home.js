@@ -3,7 +3,7 @@ import {readSession,saveSession,clearSession} from './session-store.js';
 import {mountActivities} from './planning-activities.js?v=archives-2';
 import {renderPersonal} from './test-planning-ui.js?v=publication-2';
 import {loadMemberPlanning} from './member-planning.js?v=exceptional-dates-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-demandes-cases-2';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-admin-cases-1';
 import {show as showMemberView} from './mono-nav.js?v=space-notifs-1';
 import {handleSpaceBack} from './space-back.js';
 import {initPosts} from './mono-posts.js';
