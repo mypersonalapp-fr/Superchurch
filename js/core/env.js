@@ -8,12 +8,12 @@ window.SC_ENV={API,KEY:'DEMO-SANS-CLE',IS_TEST:true,NS,TEST:{API,KEY:'DEMO-SANS-
 try{sessionStorage.setItem('superchurch.auth.tab.v1'+NS,JSON.stringify({refresh_token:'demo-only'}))}catch{}
 try{Object.defineProperty(window,'Notification',{configurable:true,value:{permission:'denied',requestPermission:async()=>'denied'}})}catch{}
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
-const demoParams=new URLSearchParams(location.search);const demoProfile=demoParams.get('profil');const abigailScenario=demoProfile==='abigail',charleneScenario=demoProfile==='charlene';const andreaScenario=demoProfile==='andrea',afieScenario=demoProfile==='afie',adminScenario=demoProfile==='admin',materialScenario=andreaScenario||afieScenario||adminScenario;const materialRole=andreaScenario?'manager':afieScenario?'controller':adminScenario?'admin':null;const effectifScenario=!materialScenario&&!abigailScenario&&demoParams.get('effectif')==='1';
+const demoParams=new URLSearchParams(location.search);const demoProfile=demoParams.get('profil');const abigailScenario=demoProfile==='abigail',charleneScenario=demoProfile==='charlene';const andreaScenario=demoProfile==='andrea',afieScenario=demoProfile==='afie',adminScenario=demoProfile==='admin',materialScenario=andreaScenario||afieScenario||adminScenario;const statsScenario=abigailScenario||afieScenario||adminScenario;const materialRole=andreaScenario?'manager':afieScenario?'controller':adminScenario?'admin':null;const effectifScenario=!materialScenario&&!abigailScenario&&demoParams.get('effectif')==='1';
 const sunday=new Date(today()+'T12:00:00Z');sunday.setUTCDate(sunday.getUTCDate()-sunday.getUTCDay());const serviceDate=sunday.toISOString().slice(0,10);
 const current=new Date(today()+'T12:00:00Z'),ymd=(y,m,d)=>[y,String(m+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
 const monthKey=(y,m)=>ymd(y,m,1),month0=monthKey(current.getUTCFullYear(),current.getUTCMonth()),next=new Date(Date.UTC(current.getUTCFullYear(),current.getUTCMonth()+1,1)),prev=new Date(Date.UTC(current.getUTCFullYear(),current.getUTCMonth()-1,1)),months=[monthKey(prev.getUTCFullYear(),prev.getUTCMonth()),month0,monthKey(next.getUTCFullYear(),next.getUTCMonth())];
 const person={id:'demo-sarah',auth_user_id:'demo-user',first_name:'Sarah',last_name:'Exemple',gender:'F',group_code:'SK1',role:'Moniteur',active:true,is_admin:false,can_plan:false,can_view_stats:false,can_export:false,notify_absences:false,phone:null,email:'sarah@example.invalid'};
-if(charleneScenario)Object.assign(person,{id:'demo-charlene',first_name:'Charlène',email:'charlene@example.invalid',can_plan:true});if(abigailScenario)Object.assign(person,{id:'demo-abigail',first_name:'Abigaïl',email:'abigail@example.invalid',group_code:'Superchurch'});if(andreaScenario)Object.assign(person,{id:'demo-andrea',first_name:'Andrea',email:'andrea@example.invalid'});if(afieScenario)Object.assign(person,{id:'demo-afie',first_name:'Afie',email:'afie@example.invalid',can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});if(adminScenario)Object.assign(person,{id:'demo-admin',first_name:'Ashley',email:'admin@example.invalid',is_admin:true,can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});
+if(charleneScenario)Object.assign(person,{id:'demo-charlene',first_name:'Charlène',email:'charlene@example.invalid',can_plan:true});if(abigailScenario)Object.assign(person,{id:'demo-abigail',first_name:'Abigaïl',email:'abigail@example.invalid',group_code:'Superchurch',can_view_stats:true,can_export:true});if(andreaScenario)Object.assign(person,{id:'demo-andrea',first_name:'Andrea',email:'andrea@example.invalid'});if(afieScenario)Object.assign(person,{id:'demo-afie',first_name:'Afie',email:'afie@example.invalid',can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});if(adminScenario)Object.assign(person,{id:'demo-admin',first_name:'Ashley',email:'admin@example.invalid',is_admin:true,can_plan:true,can_view_stats:true,can_export:true,notify_absences:true});
 let birth='1990-01-01',absence=[],orders=[],notifs=[],readPosts=new Set(),counter=0;
 const directory=[
  ['demo-sarah','Sarah','Exemple','SK1','Moniteur','F'],['demo-lea','Léa','Démo','SK1','Responsable','F'],['demo-david','David','Démo','SK1','Moniteur','H'],
@@ -48,7 +48,7 @@ const relDate=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate
 const groupsBySection={BABIES:'BBZ',SK1:'SK1','BABIES/SK1':'BBZ/SK1',SK2:'SK2/CK',CHAMPIONS:'SK2/CK','SK2/CHAMPIONS':'SK2/CK','TOPTEENS FILLES':'TTF/TTG','TOPTEENS GARÇONS':'TTF/TTG'};
 const slots=[['morning',['BABIES','SK1','SK2','CHAMPIONS','TOPTEENS FILLES','TOPTEENS GARÇONS']],['afternoon',['BABIES/SK1','SK2/CHAMPIONS']]];
 let abKids=Object.entries({BABIES:[['Lou','F',4],['Noé','G',5]],SK1:[['Lina','F',6],['Adam','G',7],['Maya','F',7]],SK2:[['Nora','F',8],['Éli','G',9]],CHAMPIONS:[['Zoé','F',10],['Hugo','G',11]],'TOPTEENS FILLES':[['Anna','F',12]],'TOPTEENS GARÇONS':[['Léo','G',13]]}).flatMap(([section,items])=>items.map(([first_name,sex,age],i)=>({id:'demo-ab-'+section.replace(/[^A-Z0-9]/g,'')+'-'+i,first_name,last_name:'Démo',sex,declared_age:age,age,birth_date:null,group_code:groupsBySection[section],home_section:section,first_visit_date:null,archived_at:null,allergy_status:'unknown',attendance_count:0,last_attendance:null})));
-let abAllergies=[{id:'demo-med-1',child_id:abKids[2].id,section:'SK1',child_key:'demo-lina',child_name:'Lina Démo',allergens:['Lait (fictif)'],details:'Illustration fictive, aucune information réelle.',instructions:'Exemple uniquement, non utilisable comme consigne médicale.'}];
+let abAllergies=[{id:'demo-med-1',child_id:abKids[2].id,section:'SK1',child_key:'demo-lina',child_name:'Lina Démo',allergens:['Lait'],details:'Illustration fictive, aucune information réelle.',instructions:'Exemple uniquement, non utilisable comme consigne médicale.'}];
 abKids[2].allergy_status='yes';
 const abKey=(d,slot,section)=>[d,slot,section].join('|');
 const abDuty=(service_date,slot,section,can_edit=true)=>({service_date,slot,section,group_code:groupsBySection[section],can_edit,read_only:false,submitted:false,kids:[],revision:null});
@@ -131,8 +131,8 @@ async function demoFetch(input,options={}){
   a=dateFilter(dateFilter(a,u,'date_from'),u,'date_to');return response(a);
  }
  if(path==='/rest/v1/posts'&&method==='GET')return response(posts.filter(p=>u.searchParams.get('kind')==='eq.'+p.kind));
- if(path==='/rest/v1/child_allergies'&&method==='GET')return response(abigailScenario?abAllergies:[]);
- if(path==='/rest/v1/sunday_reports'&&method==='GET')return abigailScenario?response(abReports):refused();
+ if(path==='/rest/v1/child_allergies'&&method==='GET')return statsScenario?response(abAllergies):refused();
+ if(path==='/rest/v1/sunday_reports'&&method==='GET')return statsScenario?response(dateFilter(abReports,u,'service_date')):refused();
  if(path==='/rest/v1/effectif_correction_history'&&method==='GET')return abigailScenario?response(abHistory):refused();
  if(path==='/rest/v1/supply_items'&&method==='GET')return response(catalogue);
  if(path==='/rest/v1/notifications'&&method==='GET')return response(notifs);
@@ -152,7 +152,8 @@ async function demoFetch(input,options={}){
  case 'planning_month':return response(demoPlanning().filter(x=>x.service_date.startsWith(String(body.p_month||'').slice(0,7))));
  case 'team_directory':return response(directory);
  case 'editable_team_assignments':return response([]);
- case 'contact_report_allowed':return response(false);case 'effectif_can_manage':case 'effectif_can_select_group':return response(abigailScenario);
+ case 'contact_report_allowed':return response(false);case 'effectif_can_manage':case 'effectif_can_select_group':return response(statsScenario);
+ case 'effectif_stats_allergies':return statsScenario?response(abAllergies):refused();
  case 'effectif_generation':return response(1);
  case 'effectif_duties':return response(abigailScenario?abDuties:effectifScenario?[duty]:[]);
  case 'effectif_registry':if(abigailScenario){const d=abFind(body);return d&&d.can_edit?response(abRegistry(d.section)):refused()}return allowedDuty(body)?response(registry):refused();

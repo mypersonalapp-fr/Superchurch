@@ -2,7 +2,7 @@ import {mountActivities} from './planning-activities.js';
 import {illustrationCategory} from './planning-programme.js';
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=exceptional-dates-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-admin-cases-1';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-stats-hub-1';
 import './mono-nav.js?v=mono-demo-3';
 import {initPosts} from './mono-posts.js';
 import {initAbsences} from './mono-absences.js';
@@ -10,8 +10,8 @@ import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
 import {initCounter} from './mono-counter.js?v=abigail-3';
-import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
-import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
+import {renderStatsTab} from './stats-tab.js?v=sc-stats-hub-1';
+import {mountSupplies,supplyBadge,renderSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
@@ -119,10 +119,15 @@ refreshHomeVerse();
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(privileged||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});if(E.NS!=='.demo')initPush({API,KEY,getToken:()=>token,memberId:m.id});else $('pushMsg').textContent='Notifications réelles désactivées dans la démonstration.';
 {const recv=!window.__SC_DEMO__?.charleneScenario&&(adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.can_plan===true||m.notify_absences===true);$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
-{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true,canCommunicationReport:adminAllowed}))}}
+{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});
+ // Un seul tableau de bord statistique, réservé aux habilitations serveur effectifs.
+ let statsAllowed=false;try{statsAllowed=(await request('/rest/v1/rpc/effectif_can_manage','POST',{},token))===true}catch{}
+ let materialStatsAllowed=false;try{materialStatsAllowed=['admin','controller','manager'].includes(await request('/rest/v1/rpc/supply_role','POST',{},token))}catch{}
+ const st=$('statsTile');st.hidden=!statsAllowed;
+ if(statsAllowed){const ctx={API,KEY,getToken:()=>token};st.onclick=()=>renderStatsTab($('statsRoot'),{...ctx,canExport:true,canMonitorReport:true,canCommunicationReport:adminAllowed||position==='head',canLegacyAllergies:adminAllowed,renderMaterial:materialStatsAllowed?box=>renderSupplyStats(box,ctx,{compact:true}):null})}
+}
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
- $('statsTile').addEventListener('click',()=>attachSupplyStats($('statsRoot'),sctx));
  try{const allowed=await request('/rest/v1/rpc/contact_report_allowed','POST',{},token);if(allowed===true){$('teamReportsTile').hidden=false;$('teamReportsTile').onclick=()=>renderContactReport($('reportsRoot'),{API,KEY,getToken:()=>token})}}catch{}
  supplyBadge(sctx).then(n=>{const t=$('suppliesTile');t.querySelector('.dot-new')?.remove();if(n>0)t.append(Object.assign(document.createElement('span'),{className:'dot-new',textContent:String(n)}))}).catch(()=>{})}
 $('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getItem('sc.mode'+E.NS)}catch{}let qm=null;try{qm=new URLSearchParams(location.search).get('mode')}catch{}if(qm==='admin'||qm==='member')sm=qm;if(sm==='admin'||sm==='member')chooseMode(sm);else $('modeChooser').hidden=false;}else{$('home').hidden=false;}
