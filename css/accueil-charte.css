@@ -244,3 +244,10 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 .se-names div.away{background:#fffdf6;border:2px dashed #c6b3db;box-shadow:none;color:#6b5382}
 #teamStatsRoot .se{min-height:calc(100dvh - 290px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#teamStatsRoot .se.se-sheet{min-height:0}
 .se.se-sheet{flex-direction:row;gap:0}.se .se-kpi b{white-space:nowrap}
+/* Effectif : petites cases, avec Allergies et Alertes */
+#cntRoot .eff-dashboard-grid.eff-compact{grid-auto-rows:1fr!important;gap:8px!important;margin:0!important}
+#cntRoot .eff-compact>.eff-tile{min-height:80px!important;height:auto!important;aspect-ratio:auto!important;padding:6px 4px!important;gap:1px!important;margin:0!important;border-radius:18px!important}
+#cntRoot .eff-compact .eff-icon{font-size:19px!important;line-height:1.1;margin:0!important}
+#cntRoot .eff-compact strong{font-size:13px!important}#cntRoot .eff-compact small{font-size:10px!important;margin:0!important}
+#cntRoot .eff-compact .eff-tile-count{font-size:17px!important;line-height:1!important;margin:0!important}
+#cntRoot .eff-compact~.eff-section-title,#cntRoot .eff-section-title{font-size:17px!important;margin:6px 0 4px!important;text-align:center}

@@ -39,7 +39,7 @@ const pname=p=>cap(p.first_name)+(p.last_name?' '+p.last_name.charAt(0).toUpperC
 
 
 export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=false,canMonitorReport=false,canCommunicationReport=false,only=null,onBack=null}){
- let rng=null,month=today().slice(0,7),scr=only==='eq'?'eq':'hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
+ let rng=null,month=today().slice(0,7),scr=['eq','ga','al'].includes(only)?only:'hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
  const A=()=>({apikey:KEY,Authorization:'Bearer '+getToken()});
  async function load(){
   D=null;err=false;paint();
@@ -182,9 +182,8 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
   const c=(col,dash)=>{const e=document.createElementNS(NS,'circle');for(const [k,v] of Object.entries({cx:50,cy:50,r:42,fill:'none','stroke-width':12,stroke:col,'stroke-linecap':'round'}))e.setAttribute(k,v);if(dash!=null){e.setAttribute('stroke-dasharray',dash+' 999');e.setAttribute('transform','rotate(-90 50 50)')}return e};
   svg.append(c('#F3D6D6'),c('#4CAF7A',(C*pct/100).toFixed(1)));const t=document.createElementNS(NS,'text');t.setAttribute('x',50);t.setAttribute('y',57);t.setAttribute('text-anchor','middle');t.setAttribute('class','st-ring-t');t.textContent=pct+' %';svg.append(t);return svg}
  function vHub(c){
-  const al=alertsData(),nal=al.bad.length+al.miss.length+al.late.length;
   const tile=(i,l,s,k,bg)=>h('button',{type:'button',class:'st-tile','data-k':k,style:'background:'+bg,onclick:()=>{scr=k;paint()}},h('span',{class:'st-ti'},i),h('strong',{},l),h('small',{},s));
-  c.append(h('div',{class:'st-tiles'},tile('🥜','Allergies',((D.fic||[]).length)+' fiches','ga','#FFE3D6'),tile('⚠️','Alertes',nal?nal+' à voir':'Aucune','al','#F8D6E6'),canExport&&canCommunicationReport?tile('📖','Activités','PDF, Excel','com','#FFE680'):null,comptes?tile('👥','Comptes','Accès','cpt','#DDEFC6'):null));
+  c.append(h('div',{class:'st-tiles','data-hub':'1'},canExport&&canCommunicationReport?tile('📖','Activités','PDF, Excel','com','#FFE680'):null,comptes?tile('👥','Comptes','Accès','cpt','#DDEFC6'):null));
  }
  const f2=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');
  function tbl(head,rows,foot,hi){return h('div',{class:'st-tblw'},h('table',{class:'st-tbl'},h('thead',{},h('tr',{},head.map((x,i)=>h('th',{class:i?'n':''},x)))),h('tbody',{},rows.map(r=>h('tr',{class:r.hi?'hi':''},r.c.map((x,i)=>h('td',{class:i?'n':''},x))))),h('tfoot',{},foot.map(r=>h('tr',{},r.map((x,i)=>h('td',{class:i?'n':''},x)))))))}
