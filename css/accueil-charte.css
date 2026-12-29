@@ -15,3 +15,15 @@
 #admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico img{width:calc(34px + var(--sc-home-icon-delta));height:calc(34px + var(--sc-home-icon-delta));object-fit:contain}
 @media(max-width:350px){#memberArea #monoHome .mono-tile strong{font-size:11px}}
 :root{--sc-home-icon-base:36px}
+
+/* Le TEST historique compacte déjà les pictogrammes Admin à 30px / 17px.
+   Conserver ce gabarit et appliquer exactement le même delta. */
+#admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico{
+ font-size:calc(17px + var(--sc-home-icon-delta))!important;
+ width:calc(30px + var(--sc-home-icon-delta))!important;
+ height:calc(30px + var(--sc-home-icon-delta))!important
+}
+#admin #adView :is(.ad-tiles .ad-tile,.ad-counters .ad-counter) .ad-ico img{
+ width:calc(30px + var(--sc-home-icon-delta));height:calc(30px + var(--sc-home-icon-delta))
+}
+#memberArea #monoHome .mono-tile .ad-ico:not(:has(img,svg)){font-size:calc(17px + var(--sc-home-icon-delta))!important}
