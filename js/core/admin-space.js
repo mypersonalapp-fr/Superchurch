@@ -1,6 +1,6 @@
 import {configureTestWorkspaceLink} from './test-workspace-link.js';
-import {renderStatsTab} from './stats-tab.js?v=sc-programme-1';
-import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
+import {renderStatsTab} from './stats-tab.js?v=sc-stats-hub-1';
+import {mountSupplies,renderSupplyStats} from './supplies.js?v=sc-demandes-cases-2';
 // Espace Administration : rubriques courtes (accueil, membres, fiche, ajout, annuaire, responsables, statistiques).
 // Les droits sont contrôlés par Supabase ; cette page ne fait qu'afficher et appeler les fonctions serveur.
 const GROUPS=[['BBZ','BabyKidz','#ffe59c'],['SK1','SuperKids 1','#cce5ff'],['SK2/CK','SuperKids 2 / Champions','#d9efbf'],['TTF/TTG','TopTeens','#f8cfe4'],['Superchurch','Direction','#e8d8fb']];
@@ -317,7 +317,7 @@ export function initAdmin({API,KEY,getToken,openEffectif,closeEffectif}){
   bars.append(h('p',{class:'ad-hint'},'Barre foncée : comptes actifs sur le total du groupe.'));
   r.append(bars);
  }
- function renderStats(r){const rep=h('section',{class:'ad-card'});r.append(rep);renderStatsTab(rep,{API,KEY,getToken,comptes:renderComptes,canExport:true,canMonitorReport:true,canCommunicationReport:true});attachSupplyStats(rep,{API,KEY,getToken})}
+ function renderStats(r){const rep=h('section',{class:'ad-stats-shared'});r.append(rep);const ctx={API,KEY,getToken};renderStatsTab(rep,{...ctx,comptes:renderComptes,canExport:true,canMonitorReport:true,canCommunicationReport:true,canLegacyAllergies:true,renderMaterial:box=>renderSupplyStats(box,ctx,{compact:true})})}
  function renderSupplies(r){const box=h('div',{class:'sp-box'});r.append(box);mountSupplies(box,{API,KEY,getToken})}
 
 
