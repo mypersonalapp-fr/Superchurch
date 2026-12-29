@@ -55,40 +55,27 @@ export async function renderSupplyStats(root,ctx,opts={}){
   hd.append(el('span','💶','sp-e'),tx,el('span',shown?'▲':'▼','sp-ar'));hd.onclick=()=>{shown=!shown;draw()};
   root.append(hd);
   if(!shown)return;
-  root.append(el('p','Réservé à Andrea, Afie et aux admins','sp-note'));
-  const seg=el('div',null,'sp-chips');
-  [['all','Depuis le début'],...months.slice(0,6).map(m=>[m,mlabel(m)])].forEach(([k,t])=>{const b=el('button',t,'sp-chip'+(cur===k?' on':''));b.type='button';b.onclick=()=>{cur=k;draw()};seg.append(b)});
-  root.append(seg);
   const sel=rows.filter(r=>cur==='all'||r.month===cur);
   const spent=sel.reduce((s,r)=>s+Number(r.spent),0),rb=sel.reduce((s,r)=>s+Number(r.reimbursed),0),n=sel.reduce((s,r)=>s+r.n,0);
-  const big=el('div',null,'sp-tile c3 sp-w');big.append(el('small','Toute la Superchurch · '+(cur==='all'?'depuis le début':mlabel(cur))),el('b',eur(spent)));
-  const g=el('div',null,'sp-grid');
-  const t1=el('div',null,'sp-tile c5');t1.append(el('b',eur(rb)),el('small','déjà remboursé'));
-  const t2=el('div',null,'sp-tile c1');t2.append(el('b',eur(spent-rb)),el('small','encore à rembourser'));
-  const t3=el('div',null,'sp-tile c4 sp-w');t3.append(el('b',String(n)),el('small','achats sur la période'));
-  g.append(t1,t2,t3);root.append(big,g);
-  const card=el('div',null,'sp-card');card.append(el('h3','Par groupe','sp-h3'));
+  const period=el('select',null,'sp-dsel');period.setAttribute('aria-label','Période');for(const [k,t] of [['all','Depuis le début'],...months.map(m=>[m,mlabel(m)])]){const o=el('option',t);o.value=k;period.append(o)}period.value=cur;period.onchange=()=>{cur=period.value;draw()};
+  const box=(value,name,cls)=>{const d=el('div',null,'sp-dbox '+cls);d.append(el('b',value),el('small',name));return d};
+  const top=el('div',null,'sp-d3');top.append(box(eur(spent),n+(n>1?' achats':' achat'),'c3'),box(eur(rb),'remboursé','c5'),box(eur(spent-rb),'à rembourser','c1'));
   const by={};['BBZ','SK1','SK2/CK','TTF/TTG'].forEach(k=>by[k]=0);
   sel.forEach(r=>{by[r.group]=(by[r.group]||0)+Number(r.spent)});
-  const mx=Math.max(...Object.values(by),0.01),COL={BBZ:'#fbe08a',SK1:'#b9d8f7','SK2/CK':'#c9e6a8','TTF/TTG':'#f4bfd9'};
-  Object.entries(by).forEach(([k,v])=>{
-   const row=el('div',null,'sp-row');row.append(el('span',gname(k)),el('span',eur(v)));
-   const bar=el('div',null,'sp-bar'),i=el('i');i.style.width=Math.round(v/mx*100)+'%';i.style.background=COL[k]||'#e8d8fb';bar.append(i);
-   card.append(row,bar);
-  });
-  const reportBox=el('section',null,'sp-card');reportBox.append(el('h3','Rapports de dépenses','sp-h3'));
-  const opts=el('div',null,'sp-chips');for(const r of OPS_KINDS){const b=el('button',r.n,'sp-chip'+(reportKind===r.k?' on':''));b.type='button';b.setAttribute('aria-pressed',String(reportKind===r.k));b.onclick=()=>{reportKind=r.k;draw()};opts.append(b)}reportBox.append(opts);
+  const teams=el('div',null,'sp-d2'),COL=['c1','c4','c5','c6','c2'];
+  Object.entries(by).forEach(([k,v],i)=>teams.append(box(eur(v),gname(k),COL[i%5])));
+  const reportBox=el('div',null,'sp-drep');
+  const opts=el('div',null,'sp-d3');for(const r of OPS_KINDS){const b=el('button',r.n,'sp-dkey'+(reportKind===r.k?' on':''));b.type='button';b.setAttribute('aria-pressed',String(reportKind===r.k));b.onclick=()=>{reportKind=r.k;draw()};opts.append(b)}reportBox.append(opts);
   const groups=[...new Set(sel.map(r=>r.group||'?'))];if(reportGroup!=='all'&&!groups.includes(reportGroup))reportGroup='all';
-  const label=el('label','Groupe du rapport :','sp-note'),select=el('select',null,'ad-input');select.setAttribute('aria-label','Groupe du rapport');for(const [v,n] of [['all','Tous les groupes'],...groups.map(g=>[g,gname(g)])]){const o=el('option',n);o.value=v;select.append(o)}select.value=reportGroup;select.onchange=()=>{reportGroup=select.value};label.append(select);reportBox.append(label);
+  const select=el('select',null,'sp-dsel');select.setAttribute('aria-label','Groupe du rapport');for(const [v,n] of [['all','Tous les groupes'],...groups.map(g=>[g,gname(g)])]){const o=el('option',n);o.value=v;select.append(o)}select.value=reportGroup;select.onchange=()=>{reportGroup=select.value};reportBox.append(select);
   const scoped=()=>expenseRows(rows.filter(r=>reportGroup==='all'||(r.group||'?')===reportGroup),cur);
   const reportLabel=()=> (cur==='all'?'Depuis le début':mlabel(cur))+' · '+(reportGroup==='all'?'Tous les groupes':gname(reportGroup));
-  const acts=el('div',null,'sp-grid');
+  const acts=el('div',null,'sp-d2');
   const err=el('p',null,'sp-note');
-  const b1=el('button','🖨 PDF','sp-small');b1.type='button';b1.onclick=()=>{let html;try{html=opsReportHtml('expense',reportKind,scoped(),reportLabel())}catch(e){err.textContent=e.message;return}const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pour enregistrer en PDF.');return}w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch{}},600)};
-  const b2=el('button','📥 Excel','sp-small');b2.type='button';b2.onclick=()=>{try{const blob=opsReportXlsx('expense',reportKind,scoped(),reportLabel());const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='depenses-materiel-'+OPS_KINDS.find(r=>r.k===reportKind).f+'-'+(cur==='all'?'depuis-le-debut':cur)+(reportGroup==='all'?'':'-'+reportGroup.replace(/[^\w-]/g,'-'))+'.xlsx';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){err.textContent=e.message}};
+  const b1=el('button','🖨 PDF','sp-dkey');b1.type='button';b1.onclick=()=>{let html;try{html=opsReportHtml('expense',reportKind,scoped(),reportLabel())}catch(e){err.textContent=e.message;return}const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pour enregistrer en PDF.');return}w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch{}},600)};
+  const b2=el('button','📥 Excel','sp-dkey');b2.type='button';b2.onclick=()=>{try{const blob=opsReportXlsx('expense',reportKind,scoped(),reportLabel());const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='depenses-materiel-'+OPS_KINDS.find(r=>r.k===reportKind).f+'-'+(cur==='all'?'depuis-le-debut':cur)+(reportGroup==='all'?'':'-'+reportGroup.replace(/[^\w-]/g,'-'))+'.xlsx';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){err.textContent=e.message}};
   acts.append(b1,b2);reportBox.append(acts,err);
-  root.append(card,reportBox,el('p','Aucun détail par personne : seulement le total et les groupes.','sp-note'));
-  if(!rows.length)root.append(el('p','Aucune dépense pour le moment.','sp-note'));
+  root.append(period,top,teams,reportBox);
  }
  draw();return true;
 }
@@ -138,17 +125,20 @@ export function attachSupplyStats(after,ctx){
  const box=el('section',null,'sp-card sp-root sp-stats-box');box.hidden=true;after.after(box);
  let open=false;
  const tile=el('button',null,'st-tile sp-money');tile.type='button';tile.style.background='#DDEFC6';
- tile.append(el('span','💶','st-ti'),el('strong','Dépenses'),el('small','Matériel'));
+ tile.append(el('span','💶','st-ti'),el('strong','Dépenses de matériel'));
+ const back=el('button','‹ Statistiques','mono-back sp-dback');back.type='button';
  const place=()=>{
   const grid=after.querySelector('.st-tiles');
-  if(grid&&tile.parentNode!==grid)grid.append(tile);
-  const hide=!grid||!open;if(box.hidden!==hide)box.hidden=hide;
-  tile.setAttribute('aria-expanded',String(open));
+  if(grid&&tile.parentNode!==grid)grid.insertBefore(tile,grid.querySelector('[data-k="ex"]'));
+  if(open&&box.firstChild!==back)box.prepend(back);
+  box.hidden=!open;after.hidden=open;
  };
- tile.onclick=()=>{const head=box.querySelector('.sp-cat2');if(!head)return;head.click();open=!open;place();if(open)box.scrollIntoView({behavior:'smooth',block:'nearest'})};
+ const toggle=()=>{const head=box.querySelector('.sp-cat2');if(!head)return;open=!open;head.click();place();window.scrollTo(0,0)};
+ tile.onclick=toggle;back.onclick=toggle;
+ after.hidden=false;
  renderSupplyStats(box,ctx,{quiet:true}).then(ok=>{
   if(!ok){box.remove();return}
-  tileWatch=new MutationObserver(place);tileWatch.observe(after,{childList:true,subtree:true});place();
+  tileWatch=new MutationObserver(place);tileWatch.observe(after,{childList:true,subtree:true});tileWatch.observe(box,{childList:true});place();
  });
 }
 
