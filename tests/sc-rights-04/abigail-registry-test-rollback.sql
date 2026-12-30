@@ -1,0 +1,45 @@
+-- TEST uniquement, profil temporaire et fiche fictive annulés en fin de transaction.
+BEGIN;
+DO $qa$
+DECLARE linked uuid; aid uuid; ab uuid; other uuid; child uuid:=gen_random_uuid(); gen bigint; v jsonb; fake uuid:='00000000-0000-4000-8000-000000000001'; initial_count bigint;
+BEGIN
+ SELECT id,auth_user_id INTO aid,linked FROM public.members WHERE active AND is_admin AND auth_user_id IS NOT NULL LIMIT 1;
+ SELECT id INTO ab FROM public.members WHERE lower(first_name) LIKE 'abiga%' AND active LIMIT 1;
+ SELECT id INTO other FROM public.members WHERE active AND role='Moniteur' AND supply_role IS NULL AND auth_user_id IS NULL AND id<>ab ORDER BY id LIMIT 1;
+ IF linked IS NULL OR ab IS NULL OR other IS NULL THEN RAISE EXCEPTION 'Fixtures absentes'; END IF;
+ UPDATE public.members SET auth_user_id=NULL WHERE id=aid; UPDATE public.members SET auth_user_id=linked WHERE id=ab;
+ PERFORM set_config('request.jwt.claim.sub',linked::text,true);
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',linked::text,'role','authenticated')::text,true);
+ gen:=public.effectif_generation();
+ IF NOT public.effectif_can_manage() THEN RAISE EXCEPTION 'Abigaïl non autorisée'; END IF;
+ SELECT count(*) INTO initial_count FROM public.sunday_reports;
+ v:=public.effectif_admin_create_child(child,jsonb_build_object('first_name','Recette fictive','last_name','Exemple','age',6,'sex','F','group_code','SK1','allergy_status','unknown','confirm_homonym',true),gen);
+ IF (v->>'created')::boolean IS DISTINCT FROM true OR NOT EXISTS(SELECT 1 FROM public.children WHERE id=child AND group_code='SK1') THEN RAISE EXCEPTION 'Création impossible'; END IF;
+ IF EXISTS(SELECT 1 FROM public.child_attendance WHERE child_id=child) THEN RAISE EXCEPTION 'Création a inventé une présence'; END IF;
+ PERFORM public.effectif_admin_change_child(child,'edit',jsonb_build_object('first_name','Recette corrigée','last_name','Exemple','age',8),'Test correction');
+ PERFORM public.effectif_admin_change_child(child,'transfer',jsonb_build_object('group','SK2/CK'),'Test transfert');
+ PERFORM public.effectif_admin_change_child(child,'section',jsonb_build_object('section','SK2'),'Test section');
+ IF NOT EXISTS(SELECT 1 FROM public.children WHERE id=child AND first_name='Recette corrigée' AND group_code='SK2/CK' AND home_section='SK2') THEN RAISE EXCEPTION 'Modification/transfert/section incorrect'; END IF;
+ IF (SELECT count(*) FROM private.effectif_registry_changes WHERE child_id=child AND actor=ab)<>4 THEN RAISE EXCEPTION 'Historique incomplet'; END IF;
+ PERFORM public.effectif_save_allergy_v2(child,NULL,NULL,NULL,ARRAY['Arachide'],'Donnée fictive','Simulation uniquement');
+ IF NOT EXISTS(SELECT 1 FROM public.child_allergies WHERE child_id=child AND section='SK2' AND details='Simulation uniquement') THEN RAISE EXCEPTION 'Fiche allergie hors service impossible'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.effectif_allergy_audit WHERE child_id=child AND changed_by=ab AND new_status='yes') THEN RAISE EXCEPTION 'Historique allergie absent'; END IF;
+ PERFORM public.effectif_save_allergy_v2(child,NULL,NULL,NULL,ARRAY['Lait'],'Donnée fictive','Correction fictive');
+ IF NOT EXISTS(SELECT 1 FROM public.child_allergies WHERE child_id=child AND allergens=ARRAY['Lait']) THEN RAISE EXCEPTION 'Allergie non modifiable'; END IF;
+ BEGIN PERFORM public.effectif_set_allergy_status(child,NULL,NULL,NULL,'no'); RAISE EXCEPTION 'Effacement allergie sans motif'; EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'Une fiche allergie existe : vérification administrative nécessaire avant changement de statut' THEN RAISE; END IF; END;
+ PERFORM public.effectif_admin_rectify_allergy(child,'unknown','Rectification fictive justifiée');
+ IF EXISTS(SELECT 1 FROM public.child_allergies WHERE child_id=child) OR NOT EXISTS(SELECT 1 FROM public.children WHERE id=child AND allergy_status='unknown') THEN RAISE EXCEPTION 'Rectification incorrecte'; END IF;
+ PERFORM public.effectif_admin_change_child(child,'edit',jsonb_build_object('first_name','Recette corrigée','last_name','Exemple','age',8,'archive',true),'Archivage fictif');
+ IF NOT EXISTS(SELECT 1 FROM public.children WHERE id=child AND archived_at IS NOT NULL) THEN RAISE EXCEPTION 'Archivage non effectué'; END IF;
+ PERFORM public.effectif_admin_change_child(child,'edit',jsonb_build_object('first_name','Recette corrigée','last_name','Exemple','age',8,'archive',false),'Restauration fictive');
+ IF NOT EXISTS(SELECT 1 FROM public.children WHERE id=child AND archived_at IS NULL) THEN RAISE EXCEPTION 'Restauration non effectuée'; END IF;
+ BEGIN PERFORM public.effectif_correct_v3(fake,'[]'::jsonb,'RAS',NULL,'Test',gen_random_uuid(),NULL,gen); RAISE EXCEPTION 'Abigaïl peut corriger bilan'; EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'Accès interdit' THEN RAISE; END IF; END;
+ BEGIN PERFORM public.effectif_reset_preview('all'); RAISE EXCEPTION 'Abigaïl peut réinitialiser'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ IF (SELECT count(*) FROM public.sunday_reports)<>initial_count THEN RAISE EXCEPTION 'Bilan modifié'; END IF;
+ UPDATE public.members SET auth_user_id=NULL WHERE id=ab; UPDATE public.members SET auth_user_id=linked WHERE id=other;
+ BEGIN PERFORM public.effectif_admin_create_child(gen_random_uuid(),'{}'::jsonb,gen); RAISE EXCEPTION 'Mono crée hors service'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM public.effectif_admin_change_child(child,'edit','{}'::jsonb,'test'); RAISE EXCEPTION 'Mono modifie fiche'; EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'Accès interdit' THEN RAISE; END IF; END;
+ BEGIN PERFORM public.effectif_admin_rectify_allergy(child,'no','test'); RAISE EXCEPTION 'Mono rectifie allergie'; EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'Accès interdit' THEN RAISE; END IF; END;
+END $qa$;
+SELECT 'Création, édition, transfert, section, allergies, archivage/restauration, historique ; bilans et réinitialisation interdits' AS resultat;
+ROLLBACK;
