@@ -264,26 +264,6 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 #memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden]))){margin-top:14px!important;row-gap:12px!important}
 }
 
-/* Activités et messages : présentation 3 (30/12) */
-#view-programme .pg-btn,.pg-veil .pg-btn{font:800 14px/1.35 Nunito,sans-serif!important;color:#3b1f6e!important;background:linear-gradient(180deg,#fff,#efe6fb)!important;border:2px solid #fff!important;border-radius:15px!important;box-shadow:0 3px 0 #d4c3ee!important;padding:9px 6px!important;margin:0!important;width:100%;min-height:40px;text-align:center;animation:pgFade .18s ease both}
-#view-programme .pg-btn:active,.pg-veil .pg-btn:active{transform:scale(.97)}
-#view-programme .pg-verse{margin-bottom:12px!important}
-#view-programme .pg-verse span{display:block;margin-top:6px;font-weight:700;font-size:13px}
-#view-programme .pg-tabs,#view-programme .pg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
-#view-programme .pg-tabs .pg-btn[aria-pressed=true]{background:#7a2a9a!important;color:#fff!important}
-#view-programme .pg-day{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:clamp(104px,17dvh,160px)!important}
-#view-programme .pg-day b{font:800 22px/1.1 Fredoka,Nunito,sans-serif}
-#view-programme .pg-day span{font-size:12px;line-height:1.3;overflow-wrap:break-word}
-#view-programme .pg-day:last-child:nth-child(odd){grid-column:1/-1;min-height:96px!important}
-#view-programme .pg-day:nth-child(4n+1){background:#eadcfa!important}#view-programme .pg-day:nth-child(4n+2){background:#ffdbe9!important}#view-programme .pg-day:nth-child(4n+3){background:#dcefd3!important}#view-programme .pg-day:nth-child(4n){background:#dce7fa!important}
-.pg-veil{position:fixed;inset:0;z-index:99999;background:#2a124a66;display:flex;align-items:flex-end;justify-content:center;animation:pgFade .18s ease both}
-.pg-sheet{width:100%;max-width:430px;max-height:85dvh;overflow:auto;background:#fffaf0;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;color:#3b1f6e;font:700 14px/1.45 Nunito,sans-serif;text-align:center}
-.pg-sheet h3{margin:0;font-size:15px}.pg-sheet h3::first-letter{text-transform:uppercase}
-.pg-sheet .pg-am,.pg-sheet .pg-pm{border:2px solid #fff;border-radius:18px;padding:12px;background:#fff1b8}
-.pg-sheet .pg-pm{background:#dff3c9}
-.pg-sheet p{margin:6px 0 0;white-space:pre-wrap}
-@keyframes pgFade{from{opacity:0}to{opacity:1}}
-
 /* Mon planning : commandes compactes (30/12) */
 #view-planning .sc-swap-bar{gap:8px;margin:0 8px 8px}
 #view-planning .sc-swap-bar .sc-swap-btn{min-height:32px;padding:5px 6px;font-size:12px;border-radius:12px}
@@ -294,18 +274,33 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 #view-planning .mp-row .mp-tabs button,#view-planning .mp-tabs button{padding:5px 4px;min-height:28px;font-size:12px;border-radius:12px}
 #view-programme #progMonth::first-letter{text-transform:uppercase}#view-programme #progMonth{display:block}
 
-/* Activités et messages : petites cases (30/12) */
-#view-programme #progList .pg-btn{min-height:32px;padding:6px!important;font-size:13px!important;border-radius:12px!important}
-#view-programme #progList .pg-verse{margin-bottom:8px!important}
-#view-programme #progList .pg-tabs,#view-programme #progList .pg-grid{gap:8px;margin:0 10px 8px}
-#view-programme #progList .pg-day{min-height:0!important;padding:6px!important;gap:2px}
-#view-programme #progList .pg-day b{font-size:16px}
-#view-programme #progList .pg-day span{font-size:11px;line-height:1.25}
-#view-programme #progExportTile{min-height:0!important;height:auto!important;padding:6px!important;gap:2px}
-#view-programme #progExportTile .ad-ico{display:none}
-#view-programme #progExportTile strong{font-size:13px}
-#view-programme #progExportTile small{font-size:11px}
-#view-programme .team-tiles #progExportTile{min-height:0!important;height:auto!important;padding:7px!important;gap:2px!important;margin:0 10px!important;width:auto!important}
-#view-programme .team-tiles #progExportTile .ad-ico{display:none!important}
-#view-programme .team-tiles #progExportTile strong{font-size:13px!important}
-#view-programme .team-tiles #progExportTile small{font-size:11px!important}
+/* Activités et messages : le cahier (30/12) */
+#view-programme #progMonth{display:block}#view-programme #progMonth::first-letter{text-transform:uppercase}
+#view-programme .team-tiles{display:none!important}
+#view-programme .cah{display:grid;grid-template-columns:70px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:6px;height:calc(100dvh - 300px);min-height:390px;padding:10px 9px 10px 6px;margin:0 0 6px;border:2px solid #fff;border-radius:14px 24px 24px 14px;background:linear-gradient(135deg,#b794d6,#8a63ad);box-shadow:0 6px 0 #6a4789,0 14px 26px #4a1f7040,inset 0 0 0 4px #ffffff2e;text-align:center;color:#42206b}
+#view-programme .cah *{box-sizing:border-box;min-width:0}
+#view-programme .cah-tabs{display:grid;grid-auto-rows:minmax(0,1fr);gap:7px;min-height:0;padding:2px 0}
+#view-programme .cah-tabs button{display:grid;place-content:center;gap:1px;width:100%;min-height:0;margin:0;padding:2px;font:700 11px/1.1 Nunito,sans-serif;color:#42206b;border:2px solid #fff;border-radius:16px 6px 6px 16px;background:linear-gradient(160deg,#fff,#eadcfa 55%);box-shadow:0 3px 0 #6a4789;cursor:pointer}
+#view-programme .cah-tabs button:nth-child(6n+2){background:linear-gradient(160deg,#fff,#ffdbe9 55%)}#view-programme .cah-tabs button:nth-child(6n+3){background:linear-gradient(160deg,#fff,#dcefd3 55%)}#view-programme .cah-tabs button:nth-child(6n+4){background:linear-gradient(160deg,#fff,#dce7fa 55%)}#view-programme .cah-tabs button:nth-child(6n+5){background:linear-gradient(160deg,#fff,#ffeec2 55%)}#view-programme .cah-tabs button:nth-child(6n){background:linear-gradient(160deg,#fff,#ffe0cc 55%)}
+#view-programme .cah-tabs button b{font:600 19px/1.1 Fredoka,Nunito,sans-serif}
+#view-programme .cah-tabs button[aria-selected=true]{background:#fffdf6;border-color:#fffdf6;border-radius:16px 0 0 16px;box-shadow:-4px 3px 0 #6a4789;transform:translateX(9px);position:relative;z-index:2}
+#view-programme .cah-tabs button[aria-selected=true] b{color:#7a2a9a}
+#view-programme .cah-paper{position:relative;display:flex;flex-direction:column;gap:15px;min-height:0;padding:12px 11px 14px 24px;border-radius:8px 18px 18px 8px;background:linear-gradient(90deg,transparent 19px,#f3a9bd 19px 20px,transparent 20px),repeating-linear-gradient(#fffdf6 0 25px,#e9e2f3 25px 26px);box-shadow:3px 3px 0 #eadfce,6px 6px 0 #d9c9ea}
+#view-programme .cah-paper::before{content:'';position:absolute;left:-9px;top:16px;width:19px;height:9px;border-radius:6px;background:linear-gradient(#fff,#b9aac9 55%,#7d6b91);box-shadow:0 34px #a596b7,0 68px #a596b7,0 102px #a596b7,0 136px #a596b7,0 170px #a596b7,0 204px #a596b7,0 238px #a596b7,0 272px #a596b7,0 306px #a596b7,0 340px #a596b7}
+#view-programme .cah-paper::after{content:'';position:absolute;right:0;bottom:0;border:13px solid;border-color:#e3d5f2 #9d79bd #9d79bd #e3d5f2;border-radius:8px 0 10px 0}
+#view-programme .cah-head{display:flex;align-items:center;justify-content:center;gap:10px;animation:pgFade .18s ease both}
+#view-programme .cah-date{flex:none;display:grid;place-content:center;width:54px;height:54px;border-radius:50%;background:linear-gradient(160deg,#a65bdc,#61239a);color:#fff;border:3px solid #fff;box-shadow:0 3px 0 #cdb8ee;line-height:1}
+#view-programme .cah-date b{font:600 21px/1 Fredoka,Nunito,sans-serif}#view-programme .cah-date i{font:700 10px/1.1 Nunito,sans-serif;font-style:normal}
+#view-programme .cah-head h3{margin:0;font:600 19px/1.15 Fredoka,Nunito,sans-serif;color:#42206b;text-align:left}
+#view-programme .cah-theme{display:block;text-align:left;font:800 13px/1.3 Nunito,sans-serif;padding:0 4px;margin-top:3px;background:linear-gradient(transparent 45%,#ffd6e6 45%)}
+#view-programme .cah-note{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 9px 8px;border-radius:4px 4px 18px 4px;box-shadow:0 2px 3px #6a47892e,0 7px 14px -6px #6a478955;animation:pgFade .18s ease both}
+#view-programme .cah-note::before{content:'';position:absolute;top:-8px;left:50%;width:74px;height:17px;margin-left:-37px;background:repeating-linear-gradient(45deg,#d9c2f3cc 0 7px,#eadcfacc 7px 14px);transform:rotate(-3deg)}
+#view-programme .cah-am{background:linear-gradient(165deg,#fff8d6,#ffeeae);transform:rotate(-.6deg)}
+#view-programme .cah-pm{background:linear-gradient(165deg,#eef9e2,#d6eec2);transform:rotate(.6deg)}
+#view-programme .cah-pm::before{background:repeating-linear-gradient(45deg,#ffc9dccc 0 7px,#ffdfeacc 7px 14px);transform:rotate(3deg)}
+#view-programme .cah-verse{background:linear-gradient(165deg,#fff,#f3eafd)}
+#view-programme .cah-note strong{align-self:center;font:600 13px/1.4 Fredoka,Nunito,sans-serif;background:#fff;border-radius:20px;padding:2px 12px;box-shadow:0 2px 0 #00000012}
+#view-programme .cah-note p{margin:auto 0;padding:4px 0;min-height:0;overflow:auto;white-space:pre-line;font:700 14px/1.55 Nunito,sans-serif}
+#view-programme .cah-export{width:100%;margin:0;padding:9px;min-height:40px;border:2px solid #fff;border-radius:18px;background:#e8d8fb;color:#42206b;box-shadow:0 4px 0 #b8a0d4;font:600 14px/1.3 Fredoka,Nunito,sans-serif;cursor:pointer}
+@keyframes pgFade{from{opacity:0}to{opacity:1}}
+#view-programme .cah-theme::first-letter{text-transform:uppercase}

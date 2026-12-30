@@ -230,8 +230,8 @@ function initMemberProgramme(){
  function card(title){
   const box=add(root,'article','');box.className='mono-card';add(box,'h3',title);return box;
  }
- /* Présentation 3 (maquette validée le 30/12) : Messages / Activités, une petite case par dimanche. */
- let half='message',showVerse=false,data=null;
+ /* Cahier (maquette validée le 30/12) : un onglet par dimanche, le verset et les exports sur leur page. */
+ let tab=null,data=null;
  const dayDate=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{...o,timeZone:'UTC'});
  /* Ponctuation automatique à l'affichage ; le texte enregistré ne change pas. */
  function punct(text){
@@ -243,27 +243,48 @@ function initMemberProgramme(){
   t=t[0].toLocaleUpperCase('fr-FR')+t.slice(1);
   return /[.!?…»"]$/.test(t)?t:t+'.';
  }
- function short(text){
-  let t=(text||'').trim();if(!t)return 'À venir';
-  if(half==='message'){const m=t.match(/^[^:]{0,90}\([^)]*\)\s*:\s*([\s\S]+)$/);if(m)t=m[1].trim()}
-  else t=t.replace(/\s*\([\s\S]{40,}$/,'');
-  if(t.endsWith(')')&&!t.includes('('))t=t.slice(0,-1);
-  return punct(t);
+ function theme(message){
+  const m=(message||'').match(/r[ée]solution pour\s+([^(:]+)/i);
+  if(!m)return '';
+  const name=m[1].trim(),icon=/c(oe|œ)ur/i.test(name)?'💛':/esprit/i.test(name)?'🕊️':/bouche/i.test(name)?'🗣️':/main/i.test(name)?'🤝':'🌈';
+  return icon+' '+name[0].toLocaleUpperCase('fr-FR')+name.slice(1);
  }
- function button(parent,cls,label){const b=add(parent,'button',label??'');b.type='button';b.className=cls;return b}
- function openDay(day){
-  const veil=add(document.body,'div','');veil.className='pg-veil';veil.setAttribute('role','dialog');veil.setAttribute('aria-modal','true');
-  const sheet=add(veil,'div','');sheet.className='pg-sheet';add(sheet,'h3',dayDate(day.date,{weekday:'long',day:'numeric',month:'long'}));
-  for(const [cls,label,value] of [['pg-am','☀️ Matin',day.message],['pg-pm','🎨 Après-midi',day.activity]]){const box=add(sheet,'div','');box.className=cls;add(box,'strong',label);add(box,'p',punct(value)||'À venir')}
-  const close=button(sheet,'pg-btn','Fermer'),end=()=>veil.remove();close.onclick=end;veil.onclick=e=>{if(e.target===veil)end()};veil.onkeydown=e=>{if(e.key==='Escape')end()};close.focus();
- }
+ function el(parent,tag,cls,label){const n=add(parent,tag,label??'');n.className=cls;return n}
+ function fit(){const book=root.querySelector('.cah');if(book&&book.offsetParent)book.style.height=Math.max(390,innerHeight-book.getBoundingClientRect().top-26)+'px'}
+ addEventListener('resize',fit);
  function paint(){
   root.replaceChildren();
-  if(data.verse?.trim()){const v=button(root,'pg-btn pg-verse','📖 Verset du mois');v.setAttribute('aria-expanded',showVerse);if(showVerse)add(v,'span',punct(data.verse));v.onclick=()=>{showVerse=!showVerse;paint()}}
-  const tabs=add(root,'div','');tabs.className='pg-tabs';
-  for(const [key,label] of [['message','☀️ Messages'],['activity','🎨 Activités']]){const b=button(tabs,'pg-btn',label);b.setAttribute('aria-pressed',half===key);b.onclick=()=>{half=key;paint()}}
-  const grid=add(root,'div','');grid.className='pg-grid';
-  for(const day of data.days){const b=button(grid,'pg-btn pg-day');add(b,'b',String(+day.date.slice(8)));add(b,'span',short(day[half]));b.setAttribute('aria-label',dayDate(day.date,{weekday:'long',day:'numeric',month:'long'})+' : '+short(day[half]));b.onclick=()=>openDay(day)}
+  const book=el(root,'div','cah'),tabs=el(book,'div','cah-tabs'),paper=el(book,'section','cah-paper');
+  tabs.setAttribute('role','tablist');paper.setAttribute('aria-live','polite');
+  const buttons=new Map();
+  function head(badge,month,title,sub){
+   const h=el(paper,'div','cah-head'),d=el(h,'span','cah-date');el(d,'b','',badge);if(month)el(d,'i','',month);
+   const t=el(h,'div','');el(t,'h3','',title);if(sub)el(t,'span','cah-theme',sub);
+  }
+  function note(cls,label,text){const n=el(paper,'div','cah-note '+cls);if(label)el(n,'strong','',label);el(n,'p','',text)}
+  function show(key){
+   tab=key;for(const [k,b] of buttons)b.setAttribute('aria-selected',String(k===key));
+   paper.replaceChildren();
+   if(key==='verse'){
+    head('📖','','Verset du mois',$('progMonth').textContent);
+    note('cah-verse','',data.verse?.trim()?data.verse.split(/\s*\/\s*/).map(punct).join('\n\n⭐\n\n'):'À venir');
+    const tile=$('progExportTile');
+    if(tile&&!tile.hidden){const b=el(paper,'button','cah-export','📄 PDF et Excel');b.type='button';b.onclick=()=>tile.click()}
+    return;
+   }
+   const day=data.days.find(d=>d.date===key);
+   head(String(+key.slice(8)),dayDate(key,{month:'short'}),'Dimanche',theme(day.message));
+   note('cah-am','☀️ Matin · Message',punct(day.message)||'À venir');
+   note('cah-pm','🎨 Après-midi · Activité',punct(day.activity)||'À venir');
+  }
+  function addTab(key,top,bottom,label){
+   const b=el(tabs,'button','');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-label',label);el(b,'b','',top);el(b,'span','',bottom);b.onclick=()=>show(key);buttons.set(key,b);
+  }
+  addTab('verse','📖','Verset','Verset du mois');
+  for(const day of data.days)addTab(day.date,String(+day.date.slice(8)),dayDate(day.date,{month:'short'}),dayDate(day.date,{weekday:'long',day:'numeric',month:'long'}));
+  const today=new Date().toLocaleDateString('sv-SE');
+  show(buttons.has(tab)?tab:(data.days.find(d=>d.date>=today)?.date??data.days[0]?.date??'verse'));
+  requestAnimationFrame(fit);
  }
  async function render(){
   const rev=++sequence,access=token;root.dataset.month=month.toISOString().slice(0,7);
@@ -274,7 +295,7 @@ function initMemberProgramme(){
    if(rev!==sequence||access!==token)return;
    root.replaceChildren();
    if(!result.has_planning){card('Aucun planning publié pour ce mois.');return}
-   data=result;showVerse=false;paint();
+   data=result;tab=null;paint();
   }catch{
    if(rev!==sequence||access!==token)return;
    root.replaceChildren();add(card('Programme indisponible'),'button','Réessayer').onclick=render;
