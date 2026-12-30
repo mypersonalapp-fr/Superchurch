@@ -36,3 +36,8 @@ html.embed .fa{display:none!important}
 .auth:not(.member-space) .card{background:none;box-shadow:none;border:0;padding:0 2px}
 .auth:not(.member-space) .card:has(#login[hidden]){background:#fffdf8f0;border:2px solid #fff;border-radius:26px;padding:12px 12px 16px;box-shadow:0 5px 14px #734c7322}
 @media(orientation:landscape) and (max-height:520px){.auth:not(.member-space) .welcome{min-height:0}}
+/* Fondu enchaîné entre les écrans, et contenu qui arrive après chargement */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:ease}
+#progList>*,#dayDetail>*,#calGrid>*,#myServices>*,#adView>*>*{animation:fa-in .22s ease both}
+@media(prefers-reduced-motion:reduce){#progList>*,#dayDetail>*,#calGrid>*,#myServices>*,#adView>*>*{animation:none}}
