@@ -20,7 +20,7 @@ const studio={box:null,frame:null,
  make(){if(this.box)return;const b=document.createElement('div');b.id='studioView';b.hidden=true;
   const bk=document.createElement('button');bk.type='button';bk.className='mono-back';bk.textContent='‹ Accueil';bk.onclick=()=>this.close();
   const f=document.createElement('iframe');f.title='Planning Studio';f.setAttribute('loading','eager');
-  b.append(bk,f);document.body.append(b);this.box=b;this.frame=f},
+  b.append(bk,f);document.body.append(b);this.box=b;this.frame=f;this.back=bk},
  load(){this.make();if(!this.frame.getAttribute('src'))this.frame.setAttribute('src','planning-atelier.html?embed=1')},
  open(){this.load();this.box.hidden=false;document.documentElement.classList.add('studio-open');window.scrollTo(0,0);this.frame?.contentWindow?.postMessage({type:'sc-planning-refresh-verse'},location.origin)},
  close(){if(!this.box)return;this.box.hidden=true;document.documentElement.classList.remove('studio-open');refreshHomeVerse()}};
@@ -38,7 +38,7 @@ async function refreshHomeVerse(){
  try{const value=await request('/rest/v1/rpc/current_published_verse','POST',{},access);if(id!==verseRequest||token!==access)return;if(typeof value==='string'&&value.trim()){txt.textContent=value;card.hidden=false}}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHomeVerse()});
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===studio.frame?.contentWindow&&e.data?.type==='sc-planning-verse-changed')refreshHomeVerse()});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==studio.frame?.contentWindow)return;if(e.data?.type==='sc-planning-verse-changed')refreshHomeVerse();if(e.data?.type==='sc-planning-studio-ready'&&studio.back){studio.back.hidden=true;studio.back.style.display='none'};if(e.data?.type==='sc-planning-studio-close')studio.close()});
 
 function unmountAdminEffectif(){const root=$('cntRoot'),original=$('view-counter');if(root&&original&&root.parentElement!==original)original.append(root)}
 function mountAdminEffectif(container){if(!adminAllowed)return;const root=$('cntRoot');if(!root)return;container.append(root);counterAccess?.open()}
