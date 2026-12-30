@@ -233,23 +233,33 @@ function initMemberProgramme(){
  /* Présentation 3 (maquette validée le 30/12) : Messages / Activités, une petite case par dimanche. */
  let half='message',showVerse=false,data=null;
  const dayDate=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{...o,timeZone:'UTC'});
+ /* Ponctuation automatique à l'affichage ; le texte enregistré ne change pas. */
+ function punct(text){
+  let t=(text||'').trim().replace(/[ \t]*:[ \t]*(?=\p{L})/gu,' : ').replace(/[ \t]+([,.])/g,'$1').replace(/,(?=\p{L})/gu,', ').replace(/[ \t]{2,}/g,' ');
+  if(!t)return '';
+  const open=t.split('(').length-t.split(')').length;
+  if(open>0)t=t.replace(/[.\s]+$/,'')+')'.repeat(open);
+  else if(open<0&&t.endsWith(')'))t=t.slice(0,-1);
+  t=t[0].toLocaleUpperCase('fr-FR')+t.slice(1);
+  return /[.!?…»"]$/.test(t)?t:t+'.';
+ }
  function short(text){
   let t=(text||'').trim();if(!t)return 'À venir';
   if(half==='message'){const m=t.match(/^[^:]{0,90}\([^)]*\)\s*:\s*([\s\S]+)$/);if(m)t=m[1].trim()}
   else t=t.replace(/\s*\([\s\S]{40,}$/,'');
   if(t.endsWith(')')&&!t.includes('('))t=t.slice(0,-1);
-  return t;
+  return punct(t);
  }
  function button(parent,cls,label){const b=add(parent,'button',label??'');b.type='button';b.className=cls;return b}
  function openDay(day){
   const veil=add(document.body,'div','');veil.className='pg-veil';veil.setAttribute('role','dialog');veil.setAttribute('aria-modal','true');
   const sheet=add(veil,'div','');sheet.className='pg-sheet';add(sheet,'h3',dayDate(day.date,{weekday:'long',day:'numeric',month:'long'}));
-  for(const [cls,label,value] of [['pg-am','☀️ Matin',day.message],['pg-pm','🎨 Après-midi',day.activity]]){const box=add(sheet,'div','');box.className=cls;add(box,'strong',label);add(box,'p',value?.trim()||'À venir')}
+  for(const [cls,label,value] of [['pg-am','☀️ Matin',day.message],['pg-pm','🎨 Après-midi',day.activity]]){const box=add(sheet,'div','');box.className=cls;add(box,'strong',label);add(box,'p',punct(value)||'À venir')}
   const close=button(sheet,'pg-btn','Fermer'),end=()=>veil.remove();close.onclick=end;veil.onclick=e=>{if(e.target===veil)end()};veil.onkeydown=e=>{if(e.key==='Escape')end()};close.focus();
  }
  function paint(){
   root.replaceChildren();
-  if(data.verse?.trim()){const v=button(root,'pg-btn pg-verse','📖 Verset du mois');v.setAttribute('aria-expanded',showVerse);if(showVerse)add(v,'span',data.verse);v.onclick=()=>{showVerse=!showVerse;paint()}}
+  if(data.verse?.trim()){const v=button(root,'pg-btn pg-verse','📖 Verset du mois');v.setAttribute('aria-expanded',showVerse);if(showVerse)add(v,'span',punct(data.verse));v.onclick=()=>{showVerse=!showVerse;paint()}}
   const tabs=add(root,'div','');tabs.className='pg-tabs';
   for(const [key,label] of [['message','☀️ Messages'],['activity','🎨 Activités']]){const b=button(tabs,'pg-btn',label);b.setAttribute('aria-pressed',half===key);b.onclick=()=>{half=key;paint()}}
   const grid=add(root,'div','');grid.className='pg-grid';

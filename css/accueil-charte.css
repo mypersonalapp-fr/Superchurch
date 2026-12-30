@@ -292,3 +292,4 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 #view-planning .mp-row .mp-tabs,#view-planning .mp-tabs{padding:2px;border-radius:14px;margin:0 8px 10px}
 #view-planning .mp-row .mp-tabs{margin:0}
 #view-planning .mp-row .mp-tabs button,#view-planning .mp-tabs button{padding:5px 4px;min-height:28px;font-size:12px;border-radius:12px}
+#view-programme #progMonth::first-letter{text-transform:uppercase}#view-programme #progMonth{display:block}
