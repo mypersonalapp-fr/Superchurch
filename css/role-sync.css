@@ -1,0 +1,14 @@
+/* Only group-scoped follow-up, using the existing app's pastel card vocabulary. */
+#teamStatsRoot .sc-gf-head{margin:8px 0 14px;min-width:0}
+#teamStatsRoot .sc-gf-head h3{font-size:20px;line-height:1.2;padding-right:24px}
+#teamStatsRoot .sc-gf-head .st-back{flex:none;white-space:nowrap;display:grid;place-items:center;min-width:40px;height:40px;padding:0;border:2px solid white;border-radius:16px;background:#efe2fa;color:#4b2579}
+#teamStatsRoot .ad-hint{text-align:center;margin:10px 0;color:#583b77}
+#teamStatsRoot .sc-gf-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#teamStatsRoot .sc-gf-date{min-width:0;padding:9px 5px;text-align:center;min-height:44px}
+#teamStatsRoot .sc-gf-date[aria-pressed=true]{color:white;background:#8241bf}
+#teamStatsRoot .sc-gf-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#teamStatsRoot .sc-gf-card{min-width:0;border:2px solid #fff;border-radius:20px;padding:12px 9px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;box-shadow:0 3px 0 #c6b0dc;color:#42235f;overflow-wrap:anywhere;min-height:142px;font-size:13px}
+#teamStatsRoot .sc-gf-card h3{font-size:16px;margin:0}#teamStatsRoot .sc-gf-card p{margin:0}#teamStatsRoot .sc-gf-card strong{font:600 14px Fredoka,Nunito,sans-serif}
+#teamStatsRoot .sc-gf-card .ad-btn{width:100%;min-height:44px;text-align:center;padding:8px 2px;font-size:13px;white-space:normal}
+#teamStatsRoot .sc-gf-received{background:#dcefd3}#teamStatsRoot .sc-gf-pending{background:#fce5cd}
+#teamStatsRoot .sc-gf-cards>:only-child{grid-column:1/-1}

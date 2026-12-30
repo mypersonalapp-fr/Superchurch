@@ -43,6 +43,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  const A=()=>({apikey:KEY,Authorization:'Bearer '+getToken()});
  async function load(){
   D=null;err=false;paint();
+  if(only==='com'){D={rep:[],plan:[],abs:[],prev:[],fic:[],planAvailable:false,absAvailable:false};paint();return;}
   const f=rng?rng[0]:month+'-01',l=rng?rng[1]:lastDay(month);const months=[];for(let m=f.slice(0,7);m<=l.slice(0,7);m=shift(m,1))months.push(m);
   try{
    const pf=shift(month,-5)+'-01',pl=lastDay(shift(month,-1));

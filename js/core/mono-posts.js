@@ -6,7 +6,7 @@ const GROUPS=[['BBZ','BabyKidz'],['SK1','SuperKids 1'],['SK2/CK','SuperKids 2 / 
 const gname=c=>(GROUPS.find(g=>g[0]===c)||[c,c])[1];
 const fdate=s=>new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
-export function initPosts({API,KEY,getToken,group,canWrite,privileged}){
+export function initPosts({API,KEY,getToken,group,canWrite,privileged,canModerateAll=privileged,minutesGroupOnly=false}){
  async function call(path,method='GET',body){
   const r=await fetch(API+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+getToken()},...(body?{body:JSON.stringify(body)}:{})});
   const raw=await r.text();let d=null;try{d=raw?JSON.parse(raw):null}catch{}
@@ -62,8 +62,8 @@ function receipt(id){
     if(kind==='message'){meta.push('pour '+(r.audience==='all'?'Tout le monde':gname(r.group_code)));c.prepend(node('small',meta.join(' · ')))}
     else c.append(node('small',meta.join(' · ')));
     const pb=node('p',r.body);c.append(pb);
-    if(privileged||r.author_id===document.body.dataset.memberId)c.append(receipt(r.id));
-    if(privileged||r.author_id===document.body.dataset.memberId){
+    if(canModerateAll||r.author_id===document.body.dataset.memberId)c.append(receipt(r.id));
+    if(canModerateAll||r.author_id===document.body.dataset.memberId){
      const bar=node('div',null,'post-actions');
      const ed=node('button','✏️ Modifier','admin-secondary');ed.type='button';
      const del=node('button','🗑 Supprimer','admin-secondary');del.type='button';
@@ -93,7 +93,7 @@ function receipt(id){
   form.onsubmit=async e=>{
    e.preventDefault();const sub=form.querySelector('[type=submit]');sub.disabled=true;out.textContent='Envoi…';
    try{
-    const to=kind==='message'?$('msgTo').value:'all';
+    const to=kind==='message'?$('msgTo').value:minutesGroupOnly?group:'all';
     const res=await call('/rest/v1/rpc/publish_post','POST',{p_kind:kind,p_title:$(o.title).value,p_body:$(o.body).value,p_audience:to==='all'?'all':'group',p_group:to==='all'?null:to,p_meeting:kind==='minutes'?$('minDate').value:null});
     form.reset();form.hidden=true;btn.hidden=false;out.textContent='';
     await list(kind,$(o.list));
@@ -107,5 +107,6 @@ function receipt(id){
  for(const [c,n] of GROUPS){if(!privileged&&c!==group)continue;const o=node('option',n);o.value=c;sel.append(o)}
  sel.value=privileged?'all':group;
  wire('message',{btn:'msgNew',form:'msgForm',out:'msgOut',cancel:'msgCancel',title:'msgTitle',body:'msgBody',list:'msgList',view:'messages'});
+ if(minutesGroupOnly){$('minForm').querySelector('[type=submit]').textContent='Publier pour mon groupe'}
  wire('minutes',{btn:'minNew',form:'minForm',out:'minOut',cancel:'minCancel',title:'minTitle',body:'minBody',list:'minList',view:'minutes'});
 }

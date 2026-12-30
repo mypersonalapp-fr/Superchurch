@@ -3,13 +3,14 @@ import {loadMemberPlanning} from './member-planning.js?v=sc-reunions-1';
 import {initMeetingBand} from './meeting-band.js?v=sc-reunions-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=sc-alg-1';
 import './mono-nav.js?v=space-notifs-1';
-import {initPosts} from './mono-posts.js?v=sc-msg-mois-1';
+import {initPosts} from './mono-posts.js?v=sc-role-sync-1';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=sc-alg-1';
-import {renderStatsTab} from './stats-tab.js?v=sc-pdf-charte-1';
+import {initCounter} from './mono-counter.js?v=sc-role-sync-1';
+import {renderGroupEffectifs} from './group-effectifs.js?v=sc-role-sync-1';
+import {renderStatsTab} from './stats-tab.js?v=sc-role-sync-1';
 import {mountSupplies,supplyBadge} from './supplies.js?v=sc-mat-stats-1';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
@@ -104,6 +105,9 @@ async function load(){
    if(m.is_admin)labels.push('Administrateur : effectifs, statistiques, planning, absences reçues');
    else{if(m.can_view_stats)labels.push('Effectifs et statistiques');if(m.can_plan)labels.push('Planning Studio')}
    if(m.can_export&&!rights?.statistics)labels.push('Export des données');
+   if(m.role==='Responsable'&&['BBZ','SK1','SK2/CK','TTF/TTG'].includes(m.group_code))labels.push('Groupe : suivi des effectifs, relances, messages');
+   try{if(await request('/rest/v1/rpc/effectif_can_manage','POST',{},token)===true){labels.push('Fiches enfants : registre, allergies, historique');if(m.is_admin||rights?.position==='head')labels.push('Correction des bilans transmis');if(m.is_admin||m.can_export)labels.push('Export des effectifs : classique, médical');}}catch{}
+   try{const material=await request('/rest/v1/rpc/supply_role','POST',{},token);if(material==='manager')labels.push('Matériel : demandes, factures, remboursements');else if(material==='controller')labels.push('Matériel : seconde validation, suivi');else if(material==='admin')labels.push('Matériel : consultation, statistiques');}catch{}
    {const box=$('permissionList'),grid=document.createElement('div'),det=document.createElement('div');grid.className='pp-grid';det.className='pp-det';
    const ico=t=>/publication/i.test(t)?'📣':/admin/i.test(t)?'🛡️':/valid/i.test(t)?'✅':/planning/i.test(t)?'📅':/export/i.test(t)?'📤':/stat|effectif/i.test(t)?'📊':'🔑';
    const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -116,14 +120,14 @@ async function load(){
 initMemberProgramme();
 initMeetingBand(request,()=>token);
 refreshHomeVerse();
-{const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(adminAllowed||position==='head'||m.can_plan===true)}
+{const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canModerateAll:adminAllowed||position==='head',minutesGroupOnly:position==='deputy',canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(adminAllowed||position==='head'||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});initPush({API,KEY,getToken:()=>token,memberId:m.id});
 {const recv=adminAllowed||position==='head'||position==='deputy'||m.role==='Responsable'||m.notify_absences===true;$('receivedTile').hidden=!recv;$('absReceivedTile').hidden=!recv;if(recv)initReceived({API,KEY,getToken:()=>token})}
-{const recv2=adminAllowed||position==='head'||position==='deputy'||m.can_view_stats===true;counterAccess=initCounter({statsOpts:{canExport:adminAllowed||m.can_export===true},API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2){const tb=$('teamStatsTile'),box=$('teamStatsRoot'),view=$('view-group');
+{const recv2=adminAllowed||position==='head'||m.can_view_stats===true;const groupFollowup=m.role==='Responsable'&&['BBZ','SK1','SK2/CK','TTF/TTG'].includes(m.group_code);counterAccess=initCounter({statsOpts:{canExport:adminAllowed||m.can_export===true},API,KEY,getToken:()=>token,canRead:recv2,canDelete:adminAllowed||position==='head',isAdmin:adminAllowed,meName:niceName(($('greeting').textContent||'').replace(/^Bonjour\s+/,'').replace(/\s*!$/,''))});if(recv2||groupFollowup){const tb=$('teamStatsTile'),box=$('teamStatsRoot'),view=$('view-group');
  const show=on=>{box.hidden=!on;view.querySelector(':scope > h2').hidden=on;view.querySelector(':scope > .mono-card').hidden=on;view.querySelector(':scope > .team-tiles').hidden=on;if(!on)box.replaceChildren()};
- tb.hidden=false;tb.onclick=()=>{show(true);renderStatsTab(box,{API,KEY,getToken:()=>token,only:'eq',onBack:()=>show(false),canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true})};
+ tb.hidden=false;if(!recv2&&groupFollowup){tb.querySelector('strong').textContent='Effectifs du groupe';tb.querySelector('small').textContent='Suivi et relances';tb.onclick=()=>{show(true);renderGroupEffectifs(box,{request,getToken:()=>token,group:m.group_code,onBack:()=>show(false)})};}else{tb.onclick=()=>{show(true);renderStatsTab(box,{API,KEY,getToken:()=>token,only:'eq',onBack:()=>show(false),canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||m.can_plan===true})};}
  document.querySelector('[data-open="group"]').addEventListener('click',()=>show(false));view.querySelector(':scope > .mono-back').addEventListener('click',()=>show(false))}
- const ex=$('progExportTile');ex.hidden=!adminAllowed;progShow(false);ex.onclick=()=>{progShow(true);renderStatsTab($('progExportRoot'),{API,KEY,getToken:()=>token,only:'com',initialMonth:$('progList').dataset.month,onBack:()=>progShow(false),canExport:true,canCommunicationReport:true})}}
+ const ex=$('progExportTile'),canProgramme=adminAllowed||position==='head'||m.can_plan===true;ex.hidden=!canProgramme;progShow(false);ex.onclick=()=>{progShow(true);renderStatsTab($('progExportRoot'),{API,KEY,getToken:()=>token,only:'com',initialMonth:$('progList').dataset.month,onBack:()=>progShow(false),canExport:canProgramme,canCommunicationReport:canProgramme})}}
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
  try{const allowed=await request('/rest/v1/rpc/contact_report_allowed','POST',{},token);if(allowed===true){$('teamReportsTile').hidden=false;$('teamReportsTile').onclick=()=>renderContactReport($('reportsRoot'),{API,KEY,getToken:()=>token})}}catch{}
