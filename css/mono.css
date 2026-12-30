@@ -506,7 +506,7 @@ html body .ad-list>.ad-row .ad-avatar{width:38px;height:38px}
 #home:has(#view-profile:not([hidden])) .pf-foot{margin-top:4px;gap:12px}
 
 /* Planning Studio : pendant son ouverture, le reste de la page est masqué (un seul fond, rien en double) */
-html.studio-open main{visibility:hidden!important}
+html.studio-open main.member-space{visibility:hidden!important}
 /* Se déconnecter / Changer d'espace : seulement sur Mon profil et sur le tableau de bord de l'administration */
 .member-space:not(.admin-view) #home:not(:has(#view-profile:not([hidden]))) .pf-foot{display:none!important}
 .member-space.admin-view:has(#adBack:not([hidden])) .pf-foot{display:none!important}
