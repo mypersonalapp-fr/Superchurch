@@ -32,6 +32,7 @@ async function start(){
  for(const b of menu.querySelectorAll('[data-test-view]'))b.onclick=()=>openView(b.dataset.testView);
  back.onclick=()=>navigation.back();
  $('studioBack').onclick=()=>navigation.back();$('openStudio').onclick=()=>openView('studio');
+ window.addEventListener('message',e=>{const frame=$('testStudioFrame');if(e.origin!==location.origin||e.source!==frame?.contentWindow)return;if(e.data?.type==='sc-planning-studio-ready')$('studioBack').hidden=true;if(e.data?.type==='sc-planning-studio-close')navigation.back()});
  headerBack.onclick=e=>{if(navigation.current){e.preventDefault();navigation.back()}};
  function renderDirectory(){
   const q=$('directorySearch').value.toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
