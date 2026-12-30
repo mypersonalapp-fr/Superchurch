@@ -1,7 +1,7 @@
 import {PRINT_CSS,printHead,pieSvg,histSvg} from './print-style.js';
 import {makeXlsx} from './xlsx-lite.js?v=sc-ops-reports-1';
 import {REPORTS,reportHtml,reportXlsx} from './reports.js?v=sc-ops-reports-1';
-import {OPS_KINDS,monitorRows,opsReportHtml,opsReportXlsx,monthlyTeaching,teachingHtml,teachingXlsx} from './operational-reports.js?v=sc-programme-1';
+import {OPS_KINDS,monitorRows,opsReportHtml,opsReportXlsx,monthlyTeaching,teachingHtml,teachingXlsx} from './operational-reports.js?v=sc-pdf-charte-1';
 // Onglet « Statistiques » (admin et direction du département) : enfants, monos/aides, fiches de présence imprimables, alertes.
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e[k]=v;else if(k==='checked'){e.checked=!!v}else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -38,8 +38,8 @@ const cap=t=>String(t||'').charAt(0).toUpperCase()+String(t||'').slice(1);
 const pname=p=>cap(p.first_name)+(p.last_name?' '+p.last_name.charAt(0).toUpperCase()+'.':'');
 
 
-export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=false,canMonitorReport=false,canCommunicationReport=false,only=null,onBack=null}){
- let rng=null,month=today().slice(0,7),scr=['eq','ga','al','com'].includes(only)?only:'hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
+export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=false,canMonitorReport=false,canCommunicationReport=false,only=null,onBack=null,initialMonth=null}){
+ let rng=null,month=/^\d{4}-\d{2}$/.test(initialMonth||'')?initialMonth:today().slice(0,7),scr=['eq','ga','al','com'].includes(only)?only:'hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
  const A=()=>({apikey:KEY,Authorization:'Bearer '+getToken()});
  async function load(){
   D=null;err=false;paint();
@@ -131,7 +131,7 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  const commLabel=()=>new Date(month+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
  const reportReady=()=>reportScope!=='mono'||(D.planAvailable&&D.absAvailable&&canMonitorReport);
  async function doPdf(){if(!canExport||!reportReady())return;
- if(reportScope==='communication'){if(!canCommunicationReport||communicationBusy)return;const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pour enregistrer en PDF.');return}communicationBusy=true;const chosenMonth=month,chosenLabel=commLabel();try{const data=await monthlyTeaching({API,KEY,getToken},chosenMonth);w.document.write(teachingHtml(data,chosenLabel));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch{}},500)}catch(e){w.close();alert(e.message)}finally{communicationBusy=false}return}
+ if(reportScope==='communication'){if(!canCommunicationReport||communicationBusy)return;const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pour enregistrer en PDF.');return}communicationBusy=true;const chosenMonth=month,chosenLabel=commLabel();try{const data=await monthlyTeaching({API,KEY,getToken},chosenMonth);w.document.write(teachingHtml(data,chosenLabel).replace('</head>','<meta name="viewport" content="width=device-width, initial-scale=1"><style>.report-tools{position:sticky;top:0;display:flex;gap:12px;justify-content:center;padding:12px;background:#fff3bf;z-index:10}.report-tools button{border:0;border-radius:12px;padding:12px 18px;font:700 15px Nunito,Arial;color:#42166b;background:#fff}.report-tools button:last-child{background:#42166b;color:white}@media print{.report-tools{display:none!important}}</style></head>').replace('<body>','<body><nav class="report-tools"><button id="return-to-app" type="button">‹ Retour</button><button id="print-report" type="button">Imprimer / PDF</button></nav>'));w.document.close();const appUrl=location.href;w.document.getElementById('return-to-app').onclick=()=>{try{w.close()}catch{}if(!w.closed)w.location.replace(appUrl)};w.document.getElementById('print-report').onclick=()=>{try{w.focus();w.print()}catch{}}}catch(e){w.close();alert(e.message)}finally{communicationBusy=false}return}
  if(reportScope==='mono'){openHtml(opsReportHtml('mono',doc,monoData(),monoLabel()));return}
  withGrp(()=>{const ds=sunDates();if(typeof doc==='string'){openHtml(reportHtml(doc,reportRows(ds),reportTeams(),periodLabel()+' · '+grpName()));return}if(doc===0)openHtml(sheetHtml(ds,'Présences · '+periodLabel()+' · '+grpName()).replace('</body>','<script>setTimeout(function(){},0)</script></body>'));else openHtml(namesHtml(ds,periodLabel()+' · '+grpName()))})}
  function saveBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
