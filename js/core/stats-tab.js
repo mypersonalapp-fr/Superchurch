@@ -39,7 +39,7 @@ const pname=p=>cap(p.first_name)+(p.last_name?' '+p.last_name.charAt(0).toUpperC
 
 
 export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=false,canMonitorReport=false,canCommunicationReport=false,only=null,onBack=null}){
- let rng=null,month=today().slice(0,7),scr=['eq','ga','al'].includes(only)?only:'hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
+ let rng=null,month=today().slice(0,7),scr=['eq','ga','al','com'].includes(only)?only:'hub',team='all',sun=null,doc=0,grp='all',reportScope='children',communicationBusy=false,incTest=false,D=null,err=false,alg='';
  const A=()=>({apikey:KEY,Authorization:'Bearer '+getToken()});
  async function load(){
   D=null;err=false;paint();

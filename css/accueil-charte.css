@@ -251,3 +251,5 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 #cntRoot .eff-compact strong{font-size:13px!important}#cntRoot .eff-compact small{font-size:10px!important;margin:0!important}
 #cntRoot .eff-compact .eff-tile-count{font-size:17px!important;line-height:1!important;margin:0!important}
 #cntRoot .eff-compact~.eff-section-title,#cntRoot .eff-section-title{font-size:17px!important;margin:6px 0 4px!important;text-align:center}
+#progExportTile{width:100%!important;grid-column:1/-1;height:auto!important;min-height:88px!important;aspect-ratio:auto!important;padding:12px 8px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;margin-top:8px}
+#progExportTile .ad-ico{height:auto!important;margin:0!important}#progExportTile strong,#progExportTile small{margin:0!important}

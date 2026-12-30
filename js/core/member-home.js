@@ -1,15 +1,15 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=sc-swap-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-eq-3';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-eq-4';
 import './mono-nav.js?v=space-notifs-1';
 import {initPosts} from './mono-posts.js?v=sc-msg-mois-1';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=sc-eq-3';
-import {renderStatsTab} from './stats-tab.js?v=sc-eq-3';
-import {mountSupplies,supplyBadge,attachSupplyStats} from './supplies.js?v=sc-eq-3';
+import {initCounter} from './mono-counter.js?v=sc-eq-4';
+import {renderStatsTab} from './stats-tab.js?v=sc-eq-4';
+import {mountSupplies,supplyBadge} from './supplies.js?v=sc-eq-4';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
@@ -121,10 +121,9 @@ document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,mem
  const show=on=>{box.hidden=!on;view.querySelector(':scope > h2').hidden=on;view.querySelector(':scope > .mono-card').hidden=on;view.querySelector(':scope > .team-tiles').hidden=on;if(!on)box.replaceChildren()};
  tb.hidden=false;tb.onclick=()=>{show(true);renderStatsTab(box,{API,KEY,getToken:()=>token,only:'eq',onBack:()=>show(false),canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true})};
  document.querySelector('[data-open="group"]').addEventListener('click',()=>show(false));view.querySelector(':scope > .mono-back').addEventListener('click',()=>show(false))}
- if(recv2){const st=$('statsTile');st.hidden=false;st.addEventListener('click',()=>renderStatsTab($('statsRoot'),{API,KEY,getToken:()=>token,canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true,canCommunicationReport:adminAllowed}))}}
+ const ex=$('progExportTile');ex.hidden=!adminAllowed;progShow(false);ex.onclick=()=>{progShow(true);renderStatsTab($('progExportRoot'),{API,KEY,getToken:()=>token,only:'com',onBack:()=>progShow(false),canExport:true,canCommunicationReport:true})}}
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
- $('statsTile').addEventListener('click',()=>attachSupplyStats($('statsRoot'),sctx));
  try{const allowed=await request('/rest/v1/rpc/contact_report_allowed','POST',{},token);if(allowed===true){$('teamReportsTile').hidden=false;$('teamReportsTile').onclick=()=>renderContactReport($('reportsRoot'),{API,KEY,getToken:()=>token})}}catch{}
  supplyBadge(sctx).then(n=>{const t=$('suppliesTile');t.querySelector('.dot-new')?.remove();if(n>0)t.append(Object.assign(document.createElement('span'),{className:'dot-new',textContent:String(n)}))}).catch(()=>{})}
 $('status').hidden=true;if(adminAllowed){let sm=null;try{sm=sessionStorage.getItem('sc.mode'+E.NS)}catch{}let qm=null;try{qm=new URLSearchParams(location.search).get('mode')}catch{}if(qm==='admin'||qm==='member')sm=qm;if(sm==='admin'||sm==='member')chooseMode(sm);else $('modeChooser').hidden=false;}else{$('home').hidden=false;}
@@ -221,6 +220,7 @@ function chooseMode(mode){if(!adminAllowed)return;selectedMode=mode;try{sessionS
 const spAll=[...document.querySelectorAll('.av-wrap')];const spClose=()=>spAll.forEach(w=>{w.querySelector('.av-menu').hidden=true;w.querySelector('.av-dot').setAttribute('aria-expanded','false')});spAll.forEach(w=>{const b=w.querySelector('.av-dot'),mn=w.querySelector('.av-menu');b.onclick=e=>{e.stopPropagation();const o=mn.hidden;spClose();mn.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')}});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.av-menu'))spClose()});document.querySelectorAll('.go-member').forEach(b=>b.onclick=()=>{spClose();chooseMode('member')});document.querySelectorAll('.go-admin').forEach(b=>b.onclick=()=>{spClose();chooseMode('admin')});document.querySelectorAll('.go-off').forEach(b=>{b.hidden=!E.IS_TEST;b.onclick=()=>{location.href='espace.html?test=0'}});document.querySelectorAll('.go-test').forEach(b=>b.onclick=()=>{spClose();$('chooseTest').click()});
 $('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>chooseMode('admin');$('modeSwitch').onclick=()=>{if(!adminAllowed)return;try{sessionStorage.removeItem('sc.mode'+E.NS)}catch{}adminSpace.close();$('admin').hidden=true;$('home').hidden=true;$('modeSwitch').hidden=true;$('modeChooser').hidden=false;selectedMode='member';};
 
+function progShow(on){$('view-programme').querySelector('h2').hidden=on;$('progExportRoot').hidden=!on;$('progMain').hidden=on}
 function initMemberProgramme(){
  const root=$('progList');
  let month,sequence=0;
@@ -251,7 +251,7 @@ function initMemberProgramme(){
    root.replaceChildren();add(card('Programme indisponible'),'button','Réessayer').onclick=render;
   }
  }
- document.querySelector('[data-open="programme"]').addEventListener('click',()=>{
+ document.querySelector('[data-open="programme"]').addEventListener('click',()=>{progShow(false);
   const [m,y]=new Intl.DateTimeFormat('fr-FR',{month:'2-digit',year:'numeric',timeZone:'Europe/Paris'}).format(new Date()).split('/');
   month=new Date(Date.UTC(+y,+m-1,1));render();
  });
