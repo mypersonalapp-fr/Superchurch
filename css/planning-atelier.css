@@ -275,3 +275,13 @@ html body.sc-studio-common main .sc-studio-grid>button:focus-visible{outline:3px
 .sc-studio-status:empty{display:none}.sc-studio-status{text-align:center;background:#fffcf6;border-radius:12px;padding:8px;color:#48206f}
 .sc-studio-common[data-studio-view=programme] #programmeBox>summary,.sc-studio-common[data-studio-view=draft] .draft>summary{display:none!important}
 .sc-studio-common[data-studio-view=import] .studio-top .studio-grid{display:none!important}
+
+/* Accueil du Studio 30/12 : logo remonté, cases réduites et espacées */
+html body.sc-studio-common[data-studio-view=home] main{justify-content:flex-start!important;padding:calc(env(safe-area-inset-top) + 10px) 30px 16px!important}
+html body.sc-studio-common[data-studio-view=home] .sc-studio-title{margin:clamp(8px,2.5dvh,24px) 0 clamp(20px,4.5dvh,42px)!important}
+html body.sc-studio-common[data-studio-view=home] .sc-studio-grid{gap:clamp(16px,4.4dvh,40px) 18px!important}
+html body.sc-studio-common[data-studio-view=home] .sc-studio-grid button{min-height:clamp(70px,11dvh,92px)!important;height:auto!important;padding:7px 5px!important;gap:3px!important}
+html body.sc-studio-common[data-studio-view=home] .sc-studio-grid button span{font-size:21px!important}
+html body.sc-studio-common[data-studio-view=home] .sc-studio-grid button strong{font-size:13px!important}
+html body.sc-studio-common[data-studio-view=home] .sc-studio-grid button small{font-size:10px!important}
+html body.sc-studio-common[data-studio-view=home] .sc-studio-grid button:last-child{width:72%!important;justify-self:center!important}
