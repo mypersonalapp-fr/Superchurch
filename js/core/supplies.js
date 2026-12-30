@@ -1,4 +1,4 @@
-import {mountSupplyCarnet} from './supplies-carnet.js?v=sc-mat-stats-1';
+import {mountSupplyCarnet} from './supplies-carnet.js?v=sc-mat-ajout-1';
 import {PRINT_CSS,printHead,pieSvg,histSvg} from './print-style.js';
 import {makeXlsx} from './xlsx-lite.js?v=sc-ops-reports-1';
 import {OPS_KINDS,expenseRows,opsReportHtml,opsReportXlsx} from './operational-reports.js?v=sc-programme-1';

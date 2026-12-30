@@ -1,7 +1,7 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=sc-effectif-1';
 import {initMeetingBand} from './meeting-band.js?v=sc-reunions-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-alg-1';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-mat-ajout-1';
 import './mono-nav.js?v=space-notifs-1';
 import {initPosts} from './mono-posts.js?v=sc-msg-mois-1';
 import {initAbsences} from './mono-absences.js';
@@ -10,7 +10,7 @@ import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
 import {initCounter} from './mono-counter.js?v=sc-alg-1';
 import {renderStatsTab} from './stats-tab.js?v=sc-pdf-charte-1';
-import {mountSupplies,supplyBadge} from './supplies.js?v=sc-mat-stats-1';
+import {mountSupplies,supplyBadge} from './supplies.js?v=sc-mat-ajout-1';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
 const E=window.SC_ENV;
