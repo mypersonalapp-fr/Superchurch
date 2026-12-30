@@ -230,22 +230,41 @@ function initMemberProgramme(){
  function card(title){
   const box=add(root,'article','');box.className='mono-card';add(box,'h3',title);return box;
  }
+ /* Présentation 3 (maquette validée le 30/12) : Messages / Activités, une petite case par dimanche. */
+ let half='message',showVerse=false,data=null;
+ const dayDate=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{...o,timeZone:'UTC'});
+ function short(text){
+  let t=(text||'').trim();if(!t)return 'À venir';
+  if(half==='message'){const m=t.match(/^[^:]{0,90}\([^)]*\)\s*:\s*([\s\S]+)$/);if(m)t=m[1].trim()}
+  else t=t.replace(/\s*\([\s\S]{40,}$/,'');
+  if(t.endsWith(')')&&!t.includes('('))t=t.slice(0,-1);
+  return t;
+ }
+ function button(parent,cls,label){const b=add(parent,'button',label??'');b.type='button';b.className=cls;return b}
+ function openDay(day){
+  const veil=add(document.body,'div','');veil.className='pg-veil';veil.setAttribute('role','dialog');veil.setAttribute('aria-modal','true');
+  const sheet=add(veil,'div','');sheet.className='pg-sheet';add(sheet,'h3',dayDate(day.date,{weekday:'long',day:'numeric',month:'long'}));
+  for(const [cls,label,value] of [['pg-am','☀️ Matin',day.message],['pg-pm','🎨 Après-midi',day.activity]]){const box=add(sheet,'div','');box.className=cls;add(box,'strong',label);add(box,'p',value?.trim()||'À venir')}
+  const close=button(sheet,'pg-btn','Fermer'),end=()=>veil.remove();close.onclick=end;veil.onclick=e=>{if(e.target===veil)end()};veil.onkeydown=e=>{if(e.key==='Escape')end()};close.focus();
+ }
+ function paint(){
+  root.replaceChildren();
+  if(data.verse?.trim()){const v=button(root,'pg-btn pg-verse','📖 Verset du mois');v.setAttribute('aria-expanded',showVerse);if(showVerse)add(v,'span',data.verse);v.onclick=()=>{showVerse=!showVerse;paint()}}
+  const tabs=add(root,'div','');tabs.className='pg-tabs';
+  for(const [key,label] of [['message','☀️ Messages'],['activity','🎨 Activités']]){const b=button(tabs,'pg-btn',label);b.setAttribute('aria-pressed',half===key);b.onclick=()=>{half=key;paint()}}
+  const grid=add(root,'div','');grid.className='pg-grid';
+  for(const day of data.days){const b=button(grid,'pg-btn pg-day');add(b,'b',String(+day.date.slice(8)));add(b,'span',short(day[half]));b.setAttribute('aria-label',dayDate(day.date,{weekday:'long',day:'numeric',month:'long'})+' : '+short(day[half]));b.onclick=()=>openDay(day)}
+ }
  async function render(){
   const rev=++sequence,access=token;
   $('progMonth').textContent=month.toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
   root.replaceChildren();card('Chargement…');
   try{
-   const data=await request('/rest/v1/rpc/member_published_programme','POST',{p_month:month.toISOString().slice(0,10)},access);
+   const result=await request('/rest/v1/rpc/member_published_programme','POST',{p_month:month.toISOString().slice(0,10)},access);
    if(rev!==sequence||access!==token)return;
    root.replaceChildren();
-   if(!data.has_planning){card('Aucun planning publié pour ce mois.');return}
-   if(data.verse?.trim())add(card('Verset du mois'),'p',data.verse);
-   for(const day of data.days){
-    const box=card(new Date(day.date+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}));
-    for(const [label,value] of [['Matin · Message à enseigner',day.message],['Après-midi · Activité',day.activity]]){
-     add(box,'strong',label);add(box,'p',value?.trim()||'À venir');
-    }
-   }
+   if(!result.has_planning){card('Aucun planning publié pour ce mois.');return}
+   data=result;showVerse=false;paint();
   }catch{
    if(rev!==sequence||access!==token)return;
    root.replaceChildren();add(card('Programme indisponible'),'button','Réessayer').onclick=render;
