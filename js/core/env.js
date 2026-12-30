@@ -1,17 +1,23 @@
-// Choix de la base : officielle par défaut. Base de test : site « development », ou mode test activé sur cet appareil
-// (?test=1 pour activer, ?test=0 pour quitter ; il s'arrête tout seul quand on ferme l'appli), ou page d'Espace test (SC_FORCE_TEST).
-(function(){
- var PROD={API:'https://ssjtajnqcdyfhzafllwh.supabase.co',KEY:'sb_publishable_-tOWnKIXv2qKXz0BivcKnw_OnC4cENA'};
- var TEST={API:'https://vetbicbysoguqasxuoff.supabase.co',KEY:'sb_publishable_X3XBy26LG84HCBVGDYvo3A_Njh4Vnug'};
- var t=false,k='superchurch.testmode';
- try{
-  var q=new URLSearchParams(location.search).get('test');
-  if(q==='1')sessionStorage.setItem(k,'1');
-  if(q==='0'){sessionStorage.removeItem(k);localStorage.removeItem(k)}
-  t=sessionStorage.getItem(k)==='1';
- }catch(e){}
- if(/^development\./.test(location.hostname))t=true;
- if(window.SC_FORCE_TEST)t=true;
- var c=t?TEST:PROD;
- window.SC_ENV={API:c.API,KEY:c.KEY,IS_TEST:t,NS:t?'.test':'',TEST:TEST,REAL_DELIVERY:t?false:true};
+/* Preview only. Never include this fixture in the official application. No network calls to Supabase. */
+(()=>{
+ const profiles={admin:['Ashley','SK1','Moniteur',true,false,true,true,null,null,false],ashley:['Ashley','SK1','Moniteur',true,false,true,true,null,null,false],afie:['Afie','Superchurch','Responsable',false,true,true,true,'head','controller',true],gladys:['Gladys','BBZ','Responsable',false,false,false,false,'deputy',null,false],andrea:['Andrea','BBZ','Moniteur',false,false,false,false,null,'manager',false],abigail:['Abigaïl','SK2/CK','Moniteur',false,false,true,true,null,null,true],charlene:['Charlène','SK2/CK','Responsable',false,true,false,false,null,null,false],fortunat:['Fortunat','SK2/CK','Responsable',false,false,false,false,null,null,false],mono:['Exemple mono','SK1','Moniteur',false,false,false,false,null,null,false],service:['Exemple mono','SK1','Moniteur',false,false,false,false,null,null,false]};
+ const query=new URLSearchParams(location.search),profile=profiles[query.get('profil')]?query.get('profil'):'ashley';const v=profiles[profile],id='demo-member-'+profile,uid='demo-user-'+profile,isManager=v[3]||v[9];const member={id,first_name:v[0],last_name:'',gender:'F',group_code:v[1],role:v[2],active:true,is_admin:v[3],can_plan:v[4],can_view_stats:v[5],can_export:v[6],notify_absences:v[7]==='head'||profile==='charlene',account_status:'Actif',phone:'',email:'',supply_role:v[8]};
+ const now=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}),today=now;const previous=new Date(Date.now()-3*86400000).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+ const duty=profile==='service'?[{service_date:today,slot:'morning',section:'SK1',group_code:'SK1',submitted:false,can_edit:true,kids:[]}]:[];
+ const report=isManager?[{id:'demo-report',service_date:previous,slot:'morning',section:'SK1',group_code:'SK1',present_count:12,girls:7,boys:5,kids:[],status:'RAS',is_test:false,submitted_at:previous+'T12:00:00Z'}]:[];
+ const sampleGroup=[{service_date:previous,slot:'morning',section:v[1]==='BBZ'?'BABIES':v[1]==='SK1'?'SK1':'SK2',submitted:true,attendance:12,girls:7,boys:5,can_remind:false},{service_date:previous,slot:'afternoon',section:v[1]==='BBZ'?'BABIES':v[1]==='SK1'?'SK1':'SK2/CHAMPIONS',submitted:false,can_remind:true}];
+ const nativeFetch=window.fetch.bind(window);const json=(x,status=200)=>Promise.resolve(new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json'}}));
+ window.SC_ENV={API:'https://demo.invalid',KEY:'demo',NS:'',IS_TEST:false,REAL_DELIVERY:false,TEST:{API:'https://demo.invalid',KEY:'demo'}};
+ window.fetch=(input,init={})=>{const url=new URL(typeof input==='string'?input:input.url,location.href);const p=url.pathname;if(url.hostname!=='demo.invalid'){if(url.origin===location.origin&&!p.includes('/rest/')&&!p.includes('/auth/'))return nativeFetch(input,init);return json({message:'Simulation locale : réseau interdit'},403)}
+ if(p==='/auth/v1/token')return json({access_token:'demo-token',refresh_token:'demo-refresh'});if(p==='/auth/v1/user')return json({id:uid,email:'demo@example.invalid',email_confirmed_at:'2026-01-01'});
+ if(p==='/rest/v1/members')return json([member]);if(p==='/rest/v1/member_personal')return json([{birth_date:'1990-01-01'}]);
+ if(p==='/rest/v1/sunday_reports')return json(report);if(p==='/rest/v1/child_allergies'||p==='/rest/v1/effectif_correction_history'||p==='/rest/v1/planning_services'||p==='/rest/v1/absences'||p==='/rest/v1/posts'||p==='/rest/v1/notifications')return json([]);
+ const rpc=p.split('/').pop();switch(rpc){
+ case 'my_department_permissions':return json({position:v[7],statistics:v[3]||v[7]==='head',group_approval:v[2]==='Responsable',group_approval_targets:v[2]==='Responsable'?[v[1]]:[],final_approval_available:v[7]==='head',publish_targets:v[3]||v[7]?['all']:[v[1]]});
+ case 'my_open_gap':return json(null);case 'my_service_today':return json(profile==='service'?{date:today,section:'SK1',slot:'morning',mates:[]}:null);case 'effectif_can_manage':case 'effectif_can_select_group':return json(isManager);case 'effectif_generation':return json(1);case 'effectif_duties':return json(duty);case 'effectif_admin_registry':case 'effectif_admin_child_history':return json([]);
+ case 'sc_group_effectif_list':return v[2]==='Responsable'&&v[1]!=='Superchurch'?json(sampleGroup):json({message:'Accès interdit'},403);case 'sc_group_effectif_remind':return json({created:true,simulation:true});
+ case 'admin_member_list':return v[3]?json([]):json({message:'Accès interdit'},403);case 'contact_report_allowed':return json(v[3]||v[7]==='head'||profile==='abigail');case 'supply_role':return json(v[3]?'admin':v[8]||'member');case 'supply_my':case 'supply_stats':case 'supply_catalog':return json([]);case 'supply_queue':case 'supply_folders':return json({requests:[]});case 'member_published_programme':case 'planning_programme':return json({has_planning:false,days:[],verse:null});case 'current_published_verse':return json('');case 'member_calendar_events':return json([]);default:if(/POST/i.test(init.method||'GET')&&/^(effectif_|sc_group_effectif_|admin_)/.test(rpc))return json([]);return json([]);}
+ };
+ try{sessionStorage.setItem('superchurch.auth.tab.v1',JSON.stringify({refresh_token:'demo-refresh'}));sessionStorage.removeItem('superchurch.testmode');if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve(null)}catch{}
+ document.addEventListener('DOMContentLoaded',()=>{const nav=document.createElement('div');nav.id='rolePreviewBar';nav.style.cssText='position:relative;z-index:5000;background:#fff9eb;color:#492771;text-align:center;padding:6px 12px;border-bottom:1px solid #e8dbbd;font:700 12px Arial,sans-serif;';const text=document.createElement('div');text.textContent='APERÇU SIMULÉ DE CONCEPTION · AUCUNE DONNÉE RÉELLE';const sel=document.createElement('select');sel.style.cssText='background:white;border:1px solid #d5c3e6;padding:6px;border-radius:8px;margin-top:4px;font:700 13px Arial;color:#492771;max-width:95%';sel.setAttribute('aria-label','Profil de démonstration');for(const [k,p] of Object.entries(profiles)){const o=new Option(k==='admin'?'Ashley · Admin':k==='ashley'?'Ashley · Mono':k==='service'?'Mono · De service':k==='mono'?'Mono · Sans service':p[0],k);sel.add(o)}sel.value=profile;sel.onchange=()=>{location.href='role-review.html?profil='+sel.value+'&mode='+(sel.value==='admin'?'admin':'member')};nav.append(text,sel);document.body.prepend(nav);});
 })();
