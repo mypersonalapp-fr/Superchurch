@@ -10,6 +10,16 @@ const nice=v=>String(v??'').toLocaleLowerCase('fr-FR').replace(/(^|[\s\-’'])(\
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 
+// Réunion ou formation en tableau de bord : Quand, Quoi, Pour qui (maquette 3 validée le 30/12).
+function meetingCard(e,k){
+ const card=el('section',null,'mp-meeting'),top=el('div',null,'mp-meet-top'),grid=el('div',null,'mp-meet-grid');
+ top.append(el('strong','📊 '+(/formation/i.test(e.title)?'Formation':'Réunion')+' du mois'),el('span',k<new Date().toLocaleDateString('sv-SE')?'● Passée':'● Prévue'));
+ const when=parse(k).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+ const who=e.audience==='leaders'?'Responsables':e.audience==='group'?e.group_code:'Tous';
+ for(const [name,value] of [['Quand',[when,e.time].filter(Boolean).join(' · ')],['Quoi',e.title],['Pour qui',who]]){const box=el('div');box.append(el('small',name),el('b',value));grid.append(box)}
+ card.append(top,grid);return card;
+}
+
 export async function loadMemberPlanning(request,token,member={}){
  let selectedDate=null,selectedMode='teams',selectedSlot='morning';let month=new Date();month=new Date(month.getFullYear(),month.getMonth(),1);
  const mine=$('myServices'),full=$('fullPlanning'),title=$('planningMonth');
@@ -41,7 +51,7 @@ export async function loadMemberPlanning(request,token,member={}){
    }
    if(!loaded){detail.append(el('p','Chargement des équipes…'));return}
    const day=allRows.filter(x=>x.service_date===k);
-   const events=calendarEvents.filter(e=>e.date===k);if(!day.length&&!events.length){detail.append(el('p','Aucun planning publié pour cette date.'));return}for(const e of events.filter(e=>e.kind==='meeting')){const event=el('section',null,'mp-service mp-meeting');event.append(el('h4',e.audience==='leaders'?'📣 Réunion des responsables':'📣 Réunion ce jour'),el('p',[e.time,e.title].filter(Boolean).join(' · ')));detail.append(event)}if(!day.length&&!events.some(e=>e.kind==='collective'))return;
+   const events=calendarEvents.filter(e=>e.date===k);if(!day.length&&!events.length){detail.append(el('p','Aucun planning publié pour cette date.'));return}for(const e of events.filter(e=>e.kind==='meeting'))detail.append(meetingCard(e,k));if(!day.length&&!events.some(e=>e.kind==='collective'))return;
    {const hasS=x=>day.some(r=>r.slot===x)||events.some(e=>e.kind==='collective'&&(!e.slot||e.slot===x));if(!hasS(selectedSlot)){const o=selectedSlot==='morning'?'afternoon':'morning';if(hasS(o))selectedSlot=o}}const slots=el('div',null,'mp-tabs');for(const [slot,label] of [['morning','☀️ Matin'],['afternoon','🌤️ Après-midi']]){const b=el('button',label);b.type='button';b.classList.toggle('active',selectedSlot===slot);b.setAttribute('aria-pressed',String(selectedSlot===slot));b.onclick=()=>{selectedSlot=slot;showDay(k)};slots.append(b)}detail.append(slots);for(const sl of [selectedSlot]){
     const box=el('section',null,'mp-service');box.append(el('h4',sl==='morning'?'☀️ Service du matin':'🌤️ Service de l’après-midi'));
     const sections=new Map();for(const r of day.filter(x=>x.slot===sl)){const sec=r.section||r.group_code||'Groupe';if(!sections.has(sec))sections.set(sec,[]);sections.get(sec).push(r)}
@@ -62,7 +72,7 @@ export async function loadMemberPlanning(request,token,member={}){
    const monthDates=[];for(let d=1;d<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();d++){const dt=new Date(month.getFullYear(),month.getMonth(),d),k=iso(dt);if(dt.getDay()===0||serviceDates.has(k))monthDates.push(k)}
    const grid=$('calGrid');grid.replaceChildren();
    if(grid){grid.classList.add('mp-sundays');const now=iso(new Date());const dates=[];
-    for(const k of monthDates){dates.push(k);const dt=parse(k);const b=el('button',null,'mp-sunday');b.type='button';b.dataset.day=k;b.append(el('small',DAYS[dt.getDay()]),el('strong',label(k).slice(5)));if(dt.getDay()!==0)b.setAttribute('aria-label','Service exceptionnel '+label(k));b.onclick=()=>{grid.querySelectorAll('button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))});showDay(k)};grid.append(b)}
+    for(const k of monthDates){dates.push(k);const dt=parse(k);const b=el('button',null,'mp-sunday');b.type='button';b.dataset.day=k;b.append(el('small',DAYS[dt.getDay()]),el('strong',label(k).slice(5)));if(calendarEvents.some(e=>e.date===k&&e.kind==='meeting'))b.append(el('em','📣','mp-flag'));if(dt.getDay()!==0)b.setAttribute('aria-label','Service exceptionnel '+label(k));b.onclick=()=>{grid.querySelectorAll('button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))});showDay(k)};grid.append(b)}
     const initial=dates.includes(selectedDate)?selectedDate:dates.find(k=>k>=now)||dates[0];grid.querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',b.dataset.day===initial);b.setAttribute('aria-pressed',String(b.dataset.day===initial))});showDay(initial);
    }
    {const hc=$('homeCal'),now=new Date();
