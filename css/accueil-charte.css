@@ -253,3 +253,7 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 #cntRoot .eff-compact~.eff-section-title,#cntRoot .eff-section-title{font-size:17px!important;margin:6px 0 4px!important;text-align:center}
 #progExportTile{width:100%!important;grid-column:1/-1;height:auto!important;min-height:88px!important;aspect-ratio:auto!important;padding:12px 8px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;margin-top:8px}
 #progExportTile .ad-ico{height:auto!important;margin:0!important}#progExportTile strong,#progExportTile small{margin:0!important}
+/* Allergies : petites cases */
+.st-tiles.st-alg{gap:10px!important;grid-auto-rows:auto!important}
+.st-tiles.st-alg>.st-tile{min-height:72px!important;height:auto!important;aspect-ratio:auto!important;padding:10px 6px!important;gap:2px!important;margin:0!important;border-radius:18px!important}
+.st-tiles.st-alg>.st-tile strong{font-size:14px!important;margin:0!important}.st-tiles.st-alg>.st-tile small{font-size:11px!important;margin:0!important}

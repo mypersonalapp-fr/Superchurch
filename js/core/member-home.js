@@ -1,14 +1,14 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
 import {loadMemberPlanning} from './member-planning.js?v=sc-swap-1';
-import {initAdmin,renderContactReport} from './admin-space.js?v=sc-mat-stats-1';
+import {initAdmin,renderContactReport} from './admin-space.js?v=sc-alg-1';
 import './mono-nav.js?v=space-notifs-1';
 import {initPosts} from './mono-posts.js?v=sc-msg-mois-1';
 import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=sc-eq-4';
-import {renderStatsTab} from './stats-tab.js?v=sc-eq-4';
+import {initCounter} from './mono-counter.js?v=sc-alg-1';
+import {renderStatsTab} from './stats-tab.js?v=sc-alg-1';
 import {mountSupplies,supplyBadge} from './supplies.js?v=sc-mat-stats-1';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.

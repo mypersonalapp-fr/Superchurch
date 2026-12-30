@@ -1,5 +1,5 @@
-import {renderStatsTab} from './stats-tab.js?v=sc-eq-4';
-import {mountStatsEnfants} from './stats-enfants.js?v=sc-eq-4';
+import {renderStatsTab} from './stats-tab.js?v=sc-alg-1';
+import {mountStatsEnfants} from './stats-enfants.js?v=sc-alg-1';
 // Effectif du dimanche : le moniteur désigné note les enfants (prénom + F/G), le bilan part directement aux responsables et à l'admin.
 const $=id=>document.getElementById(id);
 const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};

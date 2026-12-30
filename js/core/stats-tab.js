@@ -262,13 +262,13 @@ export async function renderStatsTab(root,{API,KEY,getToken,comptes,canExport=fa
  function vGa(c){
   c.append(head('Allergies'),teamBoxes(grp,k=>{grp=k;paint()}));
   const L=ficG(),cnt=a=>L.filter(f=>(f.allergens||[]).includes(a)).length;
-  c.append(h('div',{class:'st-tiles'},ALG.map(a=>h('button',{type:'button',class:'st-tile',style:'background:#FFE3D6;min-height:96px',onclick:()=>{alg=a;scr='gk';paint()}},h('strong',{},a),h('small',{},cnt(a)+(cnt(a)>1?' enfants':' enfant'))))));
+  c.append(h('div',{class:'st-tiles st-alg'},ALG.map(a=>h('button',{type:'button',class:'st-tile',style:'background:#FFE3D6;min-height:96px',onclick:()=>{alg=a;scr='gk';paint()}},h('strong',{},a),h('small',{},cnt(a)+(cnt(a)>1?' enfants':' enfant'))))));
  }
  function vGk(c){
   c.append(h('div',{class:'st-head'},h('button',{type:'button',class:'st-back','aria-label':'Retour',onclick:()=>{scr='ga';paint()}},'‹'),h('h3',{},alg)));
   const l=ficG().filter(f=>(f.allergens||[]).includes(alg)).sort((x,y)=>x.child_name.localeCompare(y.child_name,'fr'));
   if(!l.length){c.append(card(h('p',{class:'ad-hint'},'Aucun enfant.')));return}
-  c.append(h('div',{class:'st-tiles'},l.map(f=>h('div',{class:'st-tile',style:'background:#FFE3D6;min-height:84px;cursor:default'},h('strong',{},f.child_name),h('small',{},f.section==='BABIES/SK1'?'BabyKidz / SuperKids 1 (service fusionné)':TN[ficTeam(f)].n)))));
+  c.append(h('div',{class:'st-tiles st-alg'},l.map(f=>h('div',{class:'st-tile',style:'background:#FFE3D6;min-height:84px;cursor:default'},h('strong',{},f.child_name),h('small',{},f.section==='BABIES/SK1'?'BabyKidz / SuperKids 1 (service fusionné)':TN[ficTeam(f)].n)))));
  }
  function paint(){
   if(only==='export')return;
