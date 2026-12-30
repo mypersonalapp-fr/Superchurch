@@ -40,3 +40,6 @@ html.embed .fa{display:none!important}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:ease}
 #progList>*,#dayDetail>*,#calGrid>*,#myServices>*,#adView>*>*{animation:fa-in .22s ease both}
 @media(prefers-reduced-motion:reduce){#progList>*,#dayDetail>*,#calGrid>*,#myServices>*,#adView>*>*{animation:none}}
+/* Écran fixe de gauche à droite */
+html,body{overflow-x:hidden;max-width:100%;touch-action:pan-y;overscroll-behavior-x:none}
+@supports(overflow-x:clip){html,body{overflow-x:clip}}
