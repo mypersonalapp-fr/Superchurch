@@ -1,5 +1,6 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
-import {loadMemberPlanning} from './member-planning.js?v=sc-calendar-events-1';
+import {loadMemberPlanning} from './member-planning.js?v=sc-reunions-1';
+import {initMeetingBand} from './meeting-band.js?v=sc-reunions-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=sc-alg-1';
 import './mono-nav.js?v=space-notifs-1';
 import {initPosts} from './mono-posts.js?v=sc-msg-mois-1';
@@ -113,6 +114,7 @@ async function load(){
    $('permissionStatus').textContent=labels.length?'Droits de coordination du compte':'Accès membre standard';
   }catch{$('permissionStatus').textContent='Droits de coordination indisponibles.'}
 initMemberProgramme();
+initMeetingBand(request,()=>token);
 refreshHomeVerse();
 {const privileged=adminAllowed||position==='head'||position==='deputy';initPosts({API,KEY,getToken:()=>token,group:m.group_code,privileged,canWrite:privileged||m.role==='Responsable'});$('studioTile').hidden=!(adminAllowed||position==='head'||m.can_plan===true)}
 document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,memberId:m.id});initGaps({API,KEY,getToken:()=>token});initPush({API,KEY,getToken:()=>token,memberId:m.id});
