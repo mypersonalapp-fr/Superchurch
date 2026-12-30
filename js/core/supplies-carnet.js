@@ -1,3 +1,4 @@
+import {makeStatsState,statsSummary,statsDetail} from './supplies-stats.js?v=sc-mat-stats-1';
 /* SC-MAT-FACT-001 — carnet commun; authorization and price totals come from Supabase. */
 const money=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 const formatDate=d=>d?new Date(String(d).length===10?d+'T12:00:00':d).toLocaleDateString('fr-FR'):'';
@@ -21,7 +22,7 @@ export async function encodeReceipt(file){
 }
 export function mountSupplyCarnet(root,ctx,makeRpc,renderSupplyStats){
  const rpc=makeRpc(ctx),wrap=text('section',null,'sc-mat-carnet');root.replaceChildren(wrap);
- const S={role:undefined,my:[],queue:[],folders:[],catalog:[],stats:[],tab:'mes',busy:false,error:'',notice:'',selected:null,listPage:0,pricePage:0,catalogPage:0,picked:[],date:today(),qty:{},prices:{},photo:{},scope:'perso',askStep:0,buyStep:0};
+ const S={st:makeStatsState(),role:undefined,my:[],queue:[],folders:[],catalog:[],stats:[],tab:'mes',busy:false,error:'',notice:'',selected:null,listPage:0,pricePage:0,catalogPage:0,picked:[],date:today(),qty:{},prices:{},photo:{},scope:'perso',askStep:0,buyStep:0};
  const canManage=()=>managerRoles.includes(S.role),isManager=()=>S.role==='manager',isController=()=>S.role==='controller';
  const allRequests=()=>[...new Map([...S.my,...S.queue,...S.folders].map(r=>[r.id,r])).values()];
  const owned=r=>S.my.some(x=>x.id===r.id),rows=()=>allRequests();
@@ -104,15 +105,10 @@ export function mountSupplyCarnet(root,ctx,makeRpc,renderSupplyStats){
   if(S.tab==='archives'&&r.receipt_expires_at)v.append(note('Photo conservée jusqu’au '+formatDate(r.receipt_expires_at)+'.'));
   return v
  }
- function statsView(){let v=text('div',null,'mc-content');let total=(S.stats||[]).reduce((s,r)=>s+Number(r.reimbursed||0),0),count=(S.stats||[]).reduce((s,r)=>s+Number(r.n||0),0);
-  v.append(summary(money(total),'Remboursements clôturés'),card(String(count),'Dossiers remboursés'));
-  v.append(btn('Détail et exports',()=>{let p=text('div',null,'mc-report');p.append(btn('‹ Retour au carnet',()=>draw(),'mc-alt'));wrap.replaceChildren(p);let inner=text('div',null,'sp-root');p.append(inner);renderSupplyStats(inner,ctx)},'mc-alt'));
-  return v
- }
- function draw(){closePhoto();wrap.replaceChildren();if(S.role===undefined){wrap.append(note('Chargement du matériel…'));return}let book=text('section',null,'mc-book'),nav=drawTabs(),paper=text('article',null,'mc-paper');book.append(nav,paper);wrap.append(book);if(wrap.closest('#view-supplies')){const fit=()=>{if(!book.isConnected||!book.offsetParent)return;const h=Math.max(400,Math.round(innerHeight-book.getBoundingClientRect().top-scrollY-24))+'px';if(book.style.getPropertyValue('--mc-h')!==h)book.style.setProperty('--mc-h',h)};requestAnimationFrame(fit);setTimeout(fit,350);if(window.ResizeObserver)new ResizeObserver(fit).observe(book)}paper.append(text('h3',tabs.find(x=>x[0]===S.tab)?.[2]||'Matériel','mc-title'));
+ function draw(){closePhoto();wrap.replaceChildren();if(S.tab!=='stats')S.st.detail=false;if(S.role!==undefined&&S.tab==='stats'&&S.st.detail&&!S.error){wrap.append(statsDetail(S.st,S.folders,draw));return}if(S.role===undefined){wrap.append(note('Chargement du matériel…'));return}let book=text('section',null,'mc-book'),nav=drawTabs(),paper=text('article',null,'mc-paper');book.append(nav,paper);wrap.append(book);if(wrap.closest('#view-supplies')){const fit=()=>{if(!book.isConnected||!book.offsetParent)return;const h=Math.max(400,Math.round(innerHeight-book.getBoundingClientRect().top-scrollY-24))+'px';if(book.style.getPropertyValue('--mc-h')!==h)book.style.setProperty('--mc-h',h)};requestAnimationFrame(fit);setTimeout(fit,350);if(window.ResizeObserver)new ResizeObserver(fit).observe(book)}paper.append(text('h3',tabs.find(x=>x[0]===S.tab)?.[2]||'Matériel','mc-title'));
   if(S.error)paper.append(note(S.error,'mc-error'));if(S.notice)paper.append(note(S.notice,'mc-success'));if(S.busy){paper.append(note('Traitement en cours…'));return}
   if(S.tab==='demander'){paper.append(ask());return}
-  if(S.tab==='stats'){paper.append(statsView());return}
+  if(S.tab==='stats'){paper.append(statsSummary(S.st,S.folders,draw));return}
   let list=S.tab==='mes'?S.my.filter(r=>!terminal(r)):S.tab==='validations'?S.queue.filter(r=>['pending','to_control'].includes(r.status)):S.tab==='commandes'?rows().filter(r=>r.status==='approved'):S.tab==='factures'?rows().filter(r=>r.status==='bought'&&!r.invoice_received):S.tab==='remboursements'?rows().filter(r=>r.status==='bought'&&r.invoice_received):S.tab==='archives'?rows().filter(r=>terminal(r)&&(S.scope==='team'&&canManage()||owned(r))):[];
   if(S.tab==='archives'&&canManage()&&!S.selected){let g=text('div',null,'mc-pager');g.append(btn('Mes dossiers',()=>{S.scope='perso';S.listPage=0;draw()},S.scope==='perso'?'':'mc-alt'),btn('Équipe',()=>{S.scope='team';S.listPage=0;draw()},S.scope==='team'?'':'mc-alt'));g.classList.add('mc-archive-toggle');paper.append(g)}
   let r=list.find(x=>x.id===S.selected);paper.append(r?requestDetail(r):listPage(list,()=>{},'Aucun dossier dans cette rubrique.'));

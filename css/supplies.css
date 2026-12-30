@@ -181,3 +181,18 @@
 
 /* SC-MAT-LISTE (29/12) : « Chercher un article » en menu déroulant. */
 .sc-mat-carnet select.mc-select{display:block;width:100%;max-width:100%;height:44px;min-height:44px;margin:0;padding:5px 26px 5px 8px;border:2px solid #cdb8ee;border-radius:11px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2352277f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 9px center;-webkit-appearance:none;appearance:none;color:#42206b;font:700 14px Nunito,Arial,sans-serif;text-overflow:ellipsis}
+/* Statistiques du carnet */
+.sc-mat-carnet .ms{display:grid;gap:7px;color:#42206b;font-family:Fredoka,Nunito,sans-serif;min-width:0}
+.sc-mat-carnet .ms-full{background:#fffdf6;border:2px solid #fff;border-radius:19px;padding:10px 8px}
+.sc-mat-carnet .ms h4{margin:4px 0 0;text-align:center;font-size:14px}
+.sc-mat-carnet .ms-g{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc-mat-carnet .ms-g3{grid-template-columns:repeat(3,minmax(0,1fr))}.sc-mat-carnet .ms-g4{grid-template-columns:repeat(4,minmax(0,1fr))}.sc-mat-carnet .ms-g5{grid-template-columns:repeat(5,minmax(0,1fr))}.sc-mat-carnet .ms-g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.sc-mat-carnet .ms-box{background:#f1e3ff;border:2px solid #fff;border-radius:15px;box-shadow:0 2px 0 #d9cbe6;padding:7px 3px;text-align:center;min-width:0}
+.sc-mat-carnet .ms-box b{display:block;font-size:16px}.sc-mat-carnet .ms-box small{display:block;font-size:10px;font-weight:600}
+.sc-mat-carnet .ms .ms-btn{width:100%;min-width:0;min-height:38px;margin:0;padding:7px 2px;border:2px solid #fff;border-radius:14px;background:#f1e3ff;color:#42206b;box-shadow:0 3px 0 #c6b3db;font:600 11px/1.2 Fredoka,Nunito,sans-serif;cursor:pointer}
+.sc-mat-carnet .ms .ms-btn.on{background:#63379b;color:#fff}
+.sc-mat-carnet .ms-chart{display:flex;align-items:stretch;gap:4px;height:170px;background:#f7f0ff;border-radius:15px;padding:6px 4px}
+.sc-mat-carnet .ms-chart button{flex:1;min-width:0;height:100%;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;color:#42206b;font:600 9px/1.1 Fredoka,Nunito,sans-serif;cursor:pointer}
+.sc-mat-carnet .ms-chart span{white-space:nowrap}
+.sc-mat-carnet .ms-chart i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:#b694e0}.sc-mat-carnet .ms-chart button.on i{background:#63379b}
+.sc-mat-carnet .ms-x{font-size:11px;text-align:center;margin:0}
