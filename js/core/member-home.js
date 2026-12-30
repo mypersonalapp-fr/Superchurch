@@ -1,5 +1,5 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
-import {loadMemberPlanning} from './member-planning.js?v=sc-swap-1';
+import {loadMemberPlanning} from './member-planning.js?v=sc-calendar-events-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=sc-alg-1';
 import './mono-nav.js?v=space-notifs-1';
 import {initPosts} from './mono-posts.js?v=sc-msg-mois-1';
@@ -8,7 +8,7 @@ import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
 import {initCounter} from './mono-counter.js?v=sc-alg-1';
-import {renderStatsTab} from './stats-tab.js?v=sc-alg-1';
+import {renderStatsTab} from './stats-tab.js?v=sc-pdf-charte-1';
 import {mountSupplies,supplyBadge} from './supplies.js?v=sc-mat-stats-1';
 import {askSheet} from './sheet.js';
 // Accueil réel isolé des données de démonstration.
@@ -121,7 +121,7 @@ document.body.dataset.memberId=m.id;initAbsences({API,KEY,getToken:()=>token,mem
  const show=on=>{box.hidden=!on;view.querySelector(':scope > h2').hidden=on;view.querySelector(':scope > .mono-card').hidden=on;view.querySelector(':scope > .team-tiles').hidden=on;if(!on)box.replaceChildren()};
  tb.hidden=false;tb.onclick=()=>{show(true);renderStatsTab(box,{API,KEY,getToken:()=>token,only:'eq',onBack:()=>show(false),canExport:adminAllowed||m.can_export===true,canMonitorReport:adminAllowed||position==='head'||position==='deputy'||m.can_plan===true})};
  document.querySelector('[data-open="group"]').addEventListener('click',()=>show(false));view.querySelector(':scope > .mono-back').addEventListener('click',()=>show(false))}
- const ex=$('progExportTile');ex.hidden=!adminAllowed;progShow(false);ex.onclick=()=>{progShow(true);renderStatsTab($('progExportRoot'),{API,KEY,getToken:()=>token,only:'com',onBack:()=>progShow(false),canExport:true,canCommunicationReport:true})}}
+ const ex=$('progExportTile');ex.hidden=!adminAllowed;progShow(false);ex.onclick=()=>{progShow(true);renderStatsTab($('progExportRoot'),{API,KEY,getToken:()=>token,only:'com',initialMonth:$('progList').dataset.month,onBack:()=>progShow(false),canExport:true,canCommunicationReport:true})}}
 {const sctx={API,KEY,getToken:()=>token};
  $('suppliesTile').addEventListener('click',()=>{mountSupplies($('supRoot'),sctx)});
  try{const allowed=await request('/rest/v1/rpc/contact_report_allowed','POST',{},token);if(allowed===true){$('teamReportsTile').hidden=false;$('teamReportsTile').onclick=()=>renderContactReport($('reportsRoot'),{API,KEY,getToken:()=>token})}}catch{}
@@ -266,7 +266,7 @@ function initMemberProgramme(){
   for(const day of data.days){const b=button(grid,'pg-btn pg-day');add(b,'b',String(+day.date.slice(8)));add(b,'span',short(day[half]));b.setAttribute('aria-label',dayDate(day.date,{weekday:'long',day:'numeric',month:'long'})+' : '+short(day[half]));b.onclick=()=>openDay(day)}
  }
  async function render(){
-  const rev=++sequence,access=token;
+  const rev=++sequence,access=token;root.dataset.month=month.toISOString().slice(0,7);
   $('progMonth').textContent=month.toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
   root.replaceChildren();card('Chargement…');
   try{

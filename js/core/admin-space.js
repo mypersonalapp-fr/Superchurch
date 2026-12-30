@@ -1,4 +1,4 @@
-import {renderStatsTab} from './stats-tab.js?v=sc-alg-1';
+import {renderStatsTab} from './stats-tab.js?v=sc-pdf-charte-1';
 import {PRINT_CSS,printHead} from './print-style.js';
 import {mountSupplies,attachSupplyStats} from './supplies.js?v=sc-mat-stats-1';
 import {askSheet} from './sheet.js';
