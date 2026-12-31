@@ -257,11 +257,10 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 .st-tiles.st-alg{gap:10px!important;grid-auto-rows:auto!important}
 .st-tiles.st-alg>.st-tile{min-height:72px!important;height:auto!important;aspect-ratio:auto!important;padding:10px 6px!important;gap:2px!important;margin:0!important;border-radius:18px!important}
 .st-tiles.st-alg>.st-tile strong{font-size:14px!important;margin:0!important}.st-tiles.st-alg>.st-tile small{font-size:11px!important;margin:0!important}
-/* Accueil : cases plus bas et plus espacées (grands écrans) */
+/* Accueil : même espacement pour tous les profils (grands écrans) */
 @media(min-height:741px){
-#memberArea #monoHome .mono-tiles{margin-top:clamp(20px,9vh,80px)!important;column-gap:13px!important;row-gap:clamp(13px,2.8vh,24px)!important}
+#memberArea #monoHome .mono-tiles{margin-top:14px!important;column-gap:13px!important;row-gap:12px!important}
 #memberArea #monoHome .mono-tiles>.mono-tile{width:calc((100% - 26px)/3)!important}
-#memberArea #monoHome .mono-tiles:has(>.mono-tile:nth-child(10 of .mono-tile:not([hidden]))){margin-top:14px!important;row-gap:12px!important}
 }
 
 /* Mon planning : commandes compactes (30/12) */
