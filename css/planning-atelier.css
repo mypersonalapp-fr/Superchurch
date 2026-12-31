@@ -285,3 +285,6 @@ html body.sc-studio-common[data-studio-view=home] .sc-studio-grid button span{fo
 html body.sc-studio-common[data-studio-view=home] .sc-studio-grid button strong{font-size:13px!important}
 html body.sc-studio-common[data-studio-view=home] .sc-studio-grid button small{font-size:10px!important}
 html body.sc-studio-common[data-studio-view=home] .sc-studio-grid button:last-child{width:72%!important;justify-self:center!important}
+
+/* 31/12 : grands écrans = présentation téléphone étirée en largeur */
+@media(min-width:600px){.sc-studio-common main{max-width:min(94vw,1000px)}}
