@@ -1,0 +1,18 @@
+/* CHARTE SUPERCHURCH : valeurs uniques pour tout l'écran.
+   Aucun écran ne choisit ses propres espaces ou tailles : il lit ces valeurs. */
+:root{
+  --sc-espace-petit:6px;
+  --sc-espace-moyen:10px;
+  --sc-espace-grand:14px;
+  --sc-police-titre-page:22px;
+  --sc-police-titre-case:16px;
+  --sc-police-texte:14px;
+  --sc-police-petite:12px;
+  --sc-rayon-case:14px;
+  --sc-case-hauteur:76px;
+}
+/* Un bloc sans contenu ne prend aucune place. */
+.sc-bloc-vide:empty{display:none!important}
+/* Grille de cases : colonnes égales, dernière rangée centrée. */
+.sc-grille{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sc-espace-moyen)}
+.sc-grille>.sc-case{box-sizing:border-box;width:calc((100% - 2*var(--sc-espace-moyen))/3);min-height:var(--sc-case-hauteur);padding:var(--sc-espace-petit);border-radius:var(--sc-rayon-case);font-size:var(--sc-police-texte);text-align:center}

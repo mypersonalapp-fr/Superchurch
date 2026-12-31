@@ -1,0 +1,18 @@
+# Charte Superchurch — à lire AVANT toute modification d'écran
+
+Objectif : aucun écran ne se déforme ni ne se décale quand on touche à l'appli.
+
+## Règles
+1. **Une seule case modèle.** Même taille, même forme, même espace partout (`css/charte.css`, classes `sc-grille` / `sc-case`). Pas de case refaite pour un écran.
+2. **Espaces et polices pris dans `css/charte.css` uniquement** : espaces 6 / 10 / 14 px ; polices 22 (titre de page), 16 (titre de case), 14 (texte), 12 (petite indication). Jamais de valeur au hasard (13 px, 17 px…).
+3. **Grille fixe** : 3 colonnes égales, dernière rangée centrée.
+4. **Aucun espace réservé pour du contenu absent.** Un bloc vide disparaît (`sc-bloc-vide`), il ne laisse pas de trou.
+5. **Pas de style collé dans une page HTML pour corriger un autre écran** (ex. `<style>` dans `espace.html`). Les styles vont dans les fichiers `css/`, et on corrige à la source plutôt que par un `!important` de plus.
+6. **Même rangement pour tous les profils** (Admin, Responsable, Moniteur, Aide, Formation) : seul le nombre de cases change, jamais la place du titre, du calendrier ou du début des cases.
+7. Aucun mot coupé, rien qui dépasse de l'écran, pas de grand vide (notamment en bas).
+8. Non cliquable = à plat (ne ressemble pas à un bouton). Cases, jamais de lignes ni de listes en rangées.
+9. Avant de changer l'affichage d'un écran : montrer une maquette interactive à Ashley et attendre son accord.
+10. Après chaque modification : changer le `?v=` du fichier touché et le nom de cache dans `sw.js`, puis vérifier une capture de chaque profil.
+
+## Travail à plusieurs assistants
+Un autre assistant pousse aussi dans ce dépôt : toujours `git pull --rebase origin main` avant de modifier ou d'envoyer.
