@@ -19,3 +19,5 @@ Un autre assistant pousse aussi dans ce dépôt : toujours `git pull --rebase or
 
 ## Contrôle automatique
 À chaque envoi, `tools/controle-charte.mjs` (GitHub Actions) vérifie le code et refuse tout ajout de `<style>` dans une page, de `!important`, de polices à virgule ou de largeurs fixes trop grandes. Pour garder un progrès : `node tools/controle-charte.mjs --maj`.
+
+Le robot `tools/robot-profils.py` ouvre l'accueil avec les profils Admin, Responsable, Monitrice et Aide (données factices, 2 tailles d'écran) et refuse : écran qui dépasse, mot coupé, cases de tailles différentes, vide de plus de 24 px entre le calendrier et les cases. Les captures sont jointes à chaque contrôle.
