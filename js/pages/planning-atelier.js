@@ -261,7 +261,16 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
   await connectPlanning();
   const already=await api('/rest/v1/rpc/planning_studio_snapshot',{p_month:month+'-01'});
   let replace=false;
-  if(already.assignments.length){if(!await scAsk('Un planning est déjà publié pour ce mois. Le remplacer par celui-ci ?'))throw Error('Publication annulée.');replace=true}
+  if(already.assignments.length){
+   const dr=await api('/rest/v1/planning_imports?select=assignments&id=eq.'+encodeURIComponent(currentDraftId)+'&status=eq.draft',null,'GET');
+   const dd=new Set((dr[0]?.assignments||[]).map(a=>a.service_date)),missing=[...new Set(already.assignments.map(a=>a.service_date))].filter(d=>!dd.has(d));
+   if(missing.length){
+    const list=[...dd].sort().map(d=>d.slice(8,10)+'/'+d.slice(5,7)).join(', ');
+    if(!await scAsk('Ajouter ou remplacer seulement : '+list+' ? Les autres jours du planning publié ne changent pas.'))throw Error('Publication annulée.');
+    const o=await api('/rest/v1/rpc/publish_planning_dates',{p_import:currentDraftId});
+    $('state').textContent='Publié';$('feedback').textContent=o.services+' affectation(s) ajoutée(s) ('+list+'). Les autres jours n’ont pas changé.';return;
+   }
+   if(!await scAsk('Un planning est déjà publié pour ce mois. Le remplacer par celui-ci ?'))throw Error('Publication annulée.');replace=true}
   const verse=$('verseText').value;const out=await api('/rest/v1/rpc/planning_studio_publish',{p_import:currentDraftId,p_replace:replace,p_verse:verseDirty||verse.trim()?verse:null});verseDirty=false;notifyVerseChanged();
   $('state').textContent='Publié';$('feedback').textContent=out.services+' affectation(s) publiée(s)'+(SC_ENV.IS_TEST?' en base test':'')+', '+out.notifications+' notification(s) envoyée(s). Le fichier Excel de sauvegarde est supprimé.';
  }catch(e){$('feedback').textContent=e.message}
