@@ -353,9 +353,10 @@ function categories(){if(!active)return;placedPills();const [d,p,r]=active.split
       const nextTeams={},nextMerges={},nextDates=[];const nextPeople=serverDirectory.map(v=>({id:v.id,name:v.first_name,last:v.last_name,group:v.group_code,role:v.role}));
       for(const a of rows){
        const parts=String(a.section).split('/'),r=parts[0]==='TOPTEENS FILLES'?4:labels.indexOf(parts[0]),p=a.slot==='afternoon'?1:0;
-       if(r<0||groups[r]!==a.group_code||!nextPeople.some(m=>m.id===a.member_id)||typeof a.counter!=='boolean')throw Error('Une affectation ne peut pas être reprise sans perte. Le planning publié est intact.');
+       let pid=a.member_id;if(!pid&&a.training_name){pid='t:'+String(a.training_name).trim().toLowerCase();if(!nextPeople.some(m=>m.id===pid))nextPeople.push({id:pid,name:a.training_name,last:'',group:a.group_code,role:'Formation'})}
+       if(r<0||groups[r]!==a.group_code||!nextPeople.some(m=>m.id===pid)||typeof a.counter!=='boolean')throw Error('Une affectation ne peut pas être reprise sans perte. Le planning publié est intact.');
        const k=key(a.service_date,p,r);if(parts.length>1)nextMerges[k]=parts.length;
-       (nextTeams[k]??=[]).push({id:a.member_id,teacher:!!a.teacher,counter:a.counter,training:nextPeople.find(m=>m.id===a.member_id).role==='Formation'});nextDates.push(a.service_date);
+       (nextTeams[k]??=[]).push({id:pid,teacher:!!a.teacher,counter:a.counter,training:nextPeople.find(m=>m.id===pid).role==='Formation'});nextDates.push(a.service_date);
       }
       month=target.slice(0,7);$('month').value=month;people=nextPeople;teams=nextTeams;merges=nextMerges;extra=[...new Set(nextDates)];raw={};imported=true;programmeDays=(rr.programme_days||[]).map(d=>({date:d.date,message:d.message||'',activity:d.activity||''}));calendarEvents=rr.calendar_events||[];day='';currentDraftId=null;archiveFile=null;savedClean=false;setVerse(rr.verse||'');await show('manual');$('feedback').textContent='Copie du planning publié ouverte. Enregistre un nouveau brouillon avant toute publication.';
      }catch(e){out.append(textEl('p',e.message))}
