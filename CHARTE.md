@@ -16,3 +16,6 @@ Objectif : aucun écran ne se déforme ni ne se décale quand on touche à l'app
 
 ## Travail à plusieurs assistants
 Un autre assistant pousse aussi dans ce dépôt : toujours `git pull --rebase origin main` avant de modifier ou d'envoyer.
+
+## Contrôle automatique
+À chaque envoi, `tools/controle-charte.mjs` (GitHub Actions) vérifie le code et refuse tout ajout de `<style>` dans une page, de `!important`, de polices à virgule ou de largeurs fixes trop grandes. Pour garder un progrès : `node tools/controle-charte.mjs --maj`.
