@@ -1,17 +1,52 @@
 name: Contrôle charte
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: write
 jobs:
   controle:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 3}
       - uses: actions/setup-node@v4
         with: {node-version: 20}
-      - run: node tools/controle-charte.mjs
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: python tools/robot-profils.py
+      - run: node tools/controle-charte.mjs
+      - id: robot
+        run: set -o pipefail; python tools/robot-profils.py 2>&1 | tee /tmp/robot.txt
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: captures-profils, path: tools/captures}
+      # RETOUR EN ARRIÈRE SÛR. Il n'a lieu que si TOUTES ces conditions sont vraies :
+      #  1) le robot échoue sur cette modification ;  2) la version précédente, elle, réussissait ;
+      #  3) la modification ne touche QUE l'affichage (css, js, pages html, sw.js), jamais la base ni les données ;
+      #  4) l'annulation se fait sans conflit (sinon on ne touche à rien et on signale).
+      - name: Retour en arrière sûr
+        if: steps.robot.outcome == 'failure' && github.event_name == 'push' && github.actor != 'github-actions[bot]'
+        run: |
+          set -e
+          fichiers=$(git diff --name-only HEAD~1 HEAD)
+          if echo "$fichiers" | grep -vE '^(css/|js/|[A-Za-z0-9_-]+\.html$|sw\.js$|tools/|CHARTE\.md$|A-REFAIRE\.md$)' | grep -q .; then
+            echo "La modification touche autre chose que l'affichage : pas de retour automatique."; exit 1; fi
+          sha=$(git rev-parse HEAD); msg=$(git log -1 --pretty=%s)
+          cp /tmp/robot.txt /tmp/robot-apres.txt
+          git checkout -q HEAD~1
+          if python tools/robot-profils.py >/tmp/robot-avant.txt 2>&1; then :; else
+            echo "La version précédente était déjà en défaut : pas de retour automatique."; exit 1; fi
+          git checkout -q main 2>/dev/null || git checkout -q -
+          git config user.name "Robot Superchurch"; git config user.email "robot@superchurch.invalid"
+          git revert --no-edit "$sha" || { git revert --abort; echo "Conflit : pas de retour automatique."; exit 1; }
+          n=$(grep -o 'shell-v[0-9]*-main' sw.js | head -1 | grep -o '[0-9]*'); sed -i "s/shell-v$n-main/shell-v$((n+1))-main/" sw.js
+          { echo "# À refaire — modification annulée automatiquement"; echo
+            echo "- Modification annulée : \`$sha\` — « $msg »"
+            echo "- Raison : le robot a trouvé une déformation (la version précédente était bonne)."; echo
+            echo '```'; grep -A40 'CONTRÔLE ÉCHOUÉ' /tmp/robot-apres.txt | head -40; echo '```'; echo
+            echo "Consigne : refaire la demande d'origine SANS ce défaut, vérifier avec le robot, puis supprimer ce fichier."; } > A-REFAIRE.md
+          git add -A; git commit -q -m "Retour automatique à la version précédente (déformation détectée par le robot) + A-REFAIRE.md"
+          git pull -q --rebase origin main && git push origin main

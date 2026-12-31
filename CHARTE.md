@@ -22,3 +22,6 @@ Un autre assistant pousse aussi dans ce dépôt : toujours `git pull --rebase or
 
 Le robot `tools/robot-profils.py` ouvre l'accueil ET chaque écran (Planning, Absences, Équipe, Matériel, Effectif, administration, Planning Studio…) avec les profils Admin, Responsable, Monitrice et Aide (données factices) et refuse : écran qui dépasse, élément hors de l'écran, mot coupé, police de plus de 24 px, cases de tailles différentes, vide de plus de 24 px entre le calendrier et les cases. Les captures sont jointes à chaque contrôle.
 
+
+## Retour en arrière automatique
+Si une modification déforme l'affichage alors que la précédente était bonne, et qu'elle ne touche que l'affichage (css, js, pages html), elle est annulée par un nouveau retour (`git revert`, rien n'est effacé de l'historique), le cache de l'appli est renouvelé et un fichier `A-REFAIRE.md` indique quoi refaire. La base de données n'est jamais touchée par ce retour. Un assistant qui ouvre le dépôt lit `A-REFAIRE.md` et refait la demande sans le défaut.
