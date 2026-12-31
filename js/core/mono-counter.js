@@ -158,7 +158,6 @@ export function initCounter({API,KEY,getToken,canRead,canDelete,isAdmin=false,me
  }
  function serviceScreen(){
   subpage('Saisir un effectif');
-  if(canManage){const test=button('🧪 Essayer la saisie · sans enregistrement','eff-preview-start',startPreview);root.append(test);}
   const eligible=duties.filter(d=>(d.service_date<=today()&&d.can_edit!==false&&!d.read_only)||d.service_date>today());
   if(!eligible.length){root.append(el('p',canManage?'Aucun service ouvert ou à venir dans le planning.':'Aucun effectif ne t’est attribué actuellement.','eff-empty'));return;}
   if(canSelectGroup){const select=el('select',null,'ad-input');select.setAttribute('aria-label','Sélectionner un groupe');for(const [v,l] of [['','Tous les groupes'],...Object.entries(SECTIONS).filter(([v])=>eligible.some(d=>d.section===v))]){const o=el('option',l);o.value=v;select.append(o)}if(!Array.from(select.options).some(o=>o.value===selectedSection))selectedSection='';select.value=selectedSection;select.onchange=()=>{selectedSection=select.value;draw()};root.append(select);}

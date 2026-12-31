@@ -8,7 +8,7 @@ import {initAbsences} from './mono-absences.js';
 import {initReceived} from './mono-received.js?v=abs-1';
 import {initPush} from './mono-push.js';
 import {initGaps} from './mono-gaps.js?v=manque-2';
-import {initCounter} from './mono-counter.js?v=sc-alg-1';
+import {initCounter} from './mono-counter.js?v=sc-off-1';
 import {renderStatsTab} from './stats-tab.js?v=sc-pdf-charte-1';
 import {mountSupplies,supplyBadge} from './supplies.js?v=sc-mat-ajout-1';
 import {askSheet} from './sheet.js';
