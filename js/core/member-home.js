@@ -1,5 +1,5 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
-import {loadMemberPlanning} from './member-planning.js?v=sc-duo-1';
+import {loadMemberPlanning} from './member-planning.js?v=sc-saut-1';
 import {initMeetingBand} from './meeting-band.js?v=sc-reunions-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=sc-mat-ajout-1';
 import './mono-nav.js?v=space-notifs-1';

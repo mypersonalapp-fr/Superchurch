@@ -21,7 +21,7 @@ function meetingCard(e,k){
 }
 
 export async function loadMemberPlanning(request,token,member={}){
- let selectedDate=null,selectedMode='teams',selectedSlot='morning';let month=new Date();month=new Date(month.getFullYear(),month.getMonth(),1);
+ let autoJumped=false,selectedDate=null,selectedMode='teams',selectedSlot='morning';let month=new Date();month=new Date(month.getFullYear(),month.getMonth(),1);
  const mine=$('myServices'),full=$('fullPlanning'),title=$('planningMonth');
  const swap=initServiceSwap(request,token,member,async()=>{await render();await loadNext(request,token);await loadNotifications(request,token)});
  async function render(){
@@ -68,6 +68,7 @@ export async function loadMemberPlanning(request,token,member={}){
    let myAbs=[];try{const mid=document.body.dataset.memberId;if(mid)myAbs=await request('/rest/v1/absences?select=date_from,date_to,status&cancelled_at=is.null&member_id=eq.'+mid+'&date_to=gte.'+start+'&date_from=lt.'+end,'GET',null,token)}catch{}
    rowsM=rows;absM=myAbs;
    const all=await request('/rest/v1/rpc/planning_month','POST',{p_month:start},token);allRows=all;try{const cnt=await request('/rest/v1/rpc/planning_month_counters','POST',{p_month:start},token)||[];const set=new Set(cnt.map(c=>c.service_date+'|'+c.slot+'|'+c.member_id));for(const r of all)r.counter=set.has(r.service_date+'|'+r.slot+'|'+r.member_id)}catch{}try{calendarEvents=await request('/rest/v1/rpc/member_calendar_events','POST',{p_month:start},token)||[]}catch{calendarEvents=[]}loaded=true;
+   if(!autoJumped&&!selectedDate){autoJumped=true;const td=iso(new Date());if(iso(month)===iso(new Date(new Date().getFullYear(),new Date().getMonth(),1))&&![...rows,...allRows].some(x=>x.service_date>=td)){month=new Date(month.getFullYear(),month.getMonth()+1,1);return render()}}
    const serviceDates=new Set([...rows,...allRows].map(x=>x.service_date).concat(calendarEvents.map(e=>e.date)).filter(k=>k>=start&&k<end));
    const monthDates=[];for(let d=1;d<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();d++){const dt=new Date(month.getFullYear(),month.getMonth(),d),k=iso(dt);if(dt.getDay()===0||serviceDates.has(k))monthDates.push(k)}
    const grid=$('calGrid');grid.replaceChildren();
