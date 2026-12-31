@@ -21,12 +21,13 @@ function meetingCard(e,k){
 }
 
 export async function loadMemberPlanning(request,token,member={}){
- let autoJumped=false,selectedDate=null,selectedMode='teams',selectedSlot='morning';let month=new Date();month=new Date(month.getFullYear(),month.getMonth(),1);
+ let autoJumped=false,selectedDate=null,selectedMode='teams',selectedSlot='morning';let month=new Date();month=new Date(month.getFullYear(),month.getMonth(),1);const PREMIER=new Date(2027,0,1);if(month<PREMIER)month=PREMIER;
  const mine=$('myServices'),full=$('fullPlanning'),title=$('planningMonth');
  const swap=initServiceSwap(request,token,member,async()=>{await render();await loadNext(request,token);await loadNotifications(request,token)});
  async function render(){
   swap.setOwn([],null);
   title.textContent=month.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  $('planningPrev').style.visibility=month<=PREMIER?'hidden':'visible';
   const start=iso(month),end=iso(new Date(month.getFullYear(),month.getMonth()+1,1));
   mine.replaceChildren(el('p','Chargement…'));full.replaceChildren();
   let detail=$('dayDetail');if(!detail){detail=el('div',null,'day-detail');detail.id='dayDetail';mine.before(detail)}detail.replaceChildren();detail.hidden=true;let selected=null,allRows=[],rowsM=[],absM=[],calendarEvents=[];
@@ -98,10 +99,10 @@ export async function loadMemberPlanning(request,token,member={}){
 
   }catch{detail.hidden=false;detail.replaceChildren(el('p','Planning indisponible pour le moment.'));}
  }
- $('planningPrev').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);render()};
+ $('planningPrev').onclick=()=>{if(month<=PREMIER)return;month=new Date(month.getFullYear(),month.getMonth()-1,1);render()};
  $('planningNext').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);render()};
  document.addEventListener('absences:changed',()=>render());
- document.addEventListener('sc:planning-date',e=>{const d=parse(e.detail);month=new Date(d.getFullYear(),d.getMonth(),1);selectedDate=e.detail;selectedMode='teams';render()});
+ document.addEventListener('sc:planning-date',e=>{const d=parse(e.detail);if(d<PREMIER)return;month=new Date(d.getFullYear(),d.getMonth(),1);selectedDate=e.detail;selectedMode='teams';render()});
  await render();
  loadNext(request,token);
  await loadNotifications(request,token);

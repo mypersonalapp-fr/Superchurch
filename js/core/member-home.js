@@ -1,5 +1,5 @@
 import {readSession,saveSession,clearSession} from './session-store.js';
-import {loadMemberPlanning} from './member-planning.js?v=sc-saut-1';
+import {loadMemberPlanning} from './member-planning.js?v=sc-janvier-1';
 import {initMeetingBand} from './meeting-band.js?v=sc-reunions-1';
 import {initAdmin,renderContactReport} from './admin-space.js?v=sc-mat-ajout-1';
 import './mono-nav.js?v=space-notifs-1';
@@ -225,6 +225,7 @@ $('chooseMember').onclick=()=>chooseMode('member');$('chooseAdmin').onclick=()=>
 function progShow(on){$('view-programme').querySelector('h2').hidden=on;$('progExportRoot').hidden=!on;$('progMain').hidden=on}
 function initMemberProgramme(){
  const root=$('progList');
+ const PREMIER=new Date(Date.UTC(2027,0,1));
  let month,sequence=0;
  function add(parent,tag,value){
   const node=document.createElement(tag);node.textContent=value;parent.append(node);return node;
@@ -290,7 +291,7 @@ function initMemberProgramme(){
  }
  async function render(){
   const rev=++sequence,access=token;root.dataset.month=month.toISOString().slice(0,7);
-  $('progMonth').textContent=month.toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
+  $('progMonth').textContent=month.toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});$('progPrev').style.visibility=month<=PREMIER?'hidden':'visible';
   root.replaceChildren();card('Chargement…');
   try{
    const result=await request('/rest/v1/rpc/member_published_programme','POST',{p_month:month.toISOString().slice(0,10)},access);
@@ -305,8 +306,8 @@ function initMemberProgramme(){
  }
  document.querySelector('[data-open="programme"]').addEventListener('click',()=>{progShow(false);
   const [m,y]=new Intl.DateTimeFormat('fr-FR',{month:'2-digit',year:'numeric',timeZone:'Europe/Paris'}).format(new Date()).split('/');
-  month=new Date(Date.UTC(+y,+m-1,1));render();
+  month=new Date(Date.UTC(+y,+m-1,1));if(month<PREMIER)month=new Date(PREMIER);render();
  });
- for(const [id,delta] of [['progPrev',-1],['progNext',1]])$(id).onclick=()=>{month.setUTCMonth(month.getUTCMonth()+delta);render()};
+ for(const [id,delta] of [['progPrev',-1],['progNext',1]])$(id).onclick=()=>{if(delta<0&&month<=PREMIER)return;month.setUTCMonth(month.getUTCMonth()+delta);render()};
 }
 
