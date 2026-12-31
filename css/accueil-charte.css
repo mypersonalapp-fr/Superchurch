@@ -323,3 +323,12 @@ html.in-view header.app-head img{width:150px!important;height:auto!important}
 #view-planning .mp-meet-grid b{font:600 14px/1.2 Fredoka,Nunito,sans-serif;overflow-wrap:break-word}
 #view-planning .mp-sunday{position:relative}
 #view-planning .mp-sunday .mp-flag{position:absolute;top:-8px;right:-3px;font-style:normal;font-size:15px;line-height:1}
+
+/* SC-GRANDS-ECRANS (31/12) : paysage et tablettes = même présentation que le téléphone, étirée en largeur.
+   Mêmes cases, même ordre, même police ; seule la largeur disponible change. */
+@media(min-width:600px){
+ main.member-space:not(.admin-view),main.member-space.admin-view{max-width:min(94vw,1000px)}
+}
+@media(min-width:700px) and (min-height:900px){
+ #memberArea #monoHome .mono-tiles>.mono-tile{height:112px}
+}

@@ -9,7 +9,14 @@ PROFILS=[('Admin',dict(first_name='Afie',last_name='Lusa',gender='F',group_code=
  ('Responsable',dict(first_name='Fortunat',last_name='Test',gender='M',group_code='SK2/CK',role='Responsable',**G)),
  ('Monitrice',dict(first_name='Abigail',last_name='Test',gender='F',group_code='SK2/CK',role='Moniteur',**G)),
  ('Aide',dict(first_name='Aide',last_name='Test',gender='F',group_code='SK1',role='Aide',**G))]
-TAILLES=[(390,844),(360,740)]
+# Téléphones courants en portrait, du plus petit au plus grand (largeur x hauteur en px).
+PORTRAIT=[(320,568),(360,640),(375,667),(390,844),(412,915),(430,932)]
+# Téléphones couchés (paysage) et tablettes (portrait et paysage).
+PAYSAGE=[(568,320),(667,375),(844,390),(932,430)]
+TABLETTES=[(768,1024),(820,1180),(1024,768),(1180,820)]
+_seul=os.environ.get('ROBOT_SEULEMENT','')
+TAILLES=(PORTRAIT if 'portrait' in _seul or not _seul else [])+(PAYSAGE if 'paysage' in _seul or not _seul else [])+(TABLETTES if 'tablette' in _seul or not _seul else [])
+INTERIEURS=(320,390,430,667,844,768,1024)  # écrans à l'intérieur des rubriques : petit, moyen, grand, paysage, tablette
 MESURE="""()=>{const out={},W=window.innerWidth;
  out.depasse=document.documentElement.scrollWidth>W+1;
  const vis=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.display!=='none'&&e.offsetParent!==null};
@@ -65,7 +72,7 @@ def main():
                     juger(pre,r,erreurs)
                     ouvertures=page.evaluate("()=>[...new Set([...document.querySelectorAll('[data-open]')].filter(t=>t.offsetParent&&!t.hidden&&!t.disabled).map(t=>t.dataset.open))]")
                     print(pre,a,len(ouvertures),'écrans')
-                    if w==390:
+                    if w in INTERIEURS:
                         for o in ouvertures:
                             ouvrir(page,p,member,'membre',w)
                             cible=page.query_selector(f'#monoHome [data-open="{o}"], #memberArea [data-open="{o}"]')
@@ -73,7 +80,7 @@ def main():
                             cible.click();page.wait_for_timeout(900);ecrans+=1
                             page.screenshot(path=f'tools/captures/{nom}-{o}-{w}.png')
                             juger(f'{nom} {w}px écran « {o} »',page.evaluate(MESURE),erreurs)
-                    if m['is_admin'] and w==390:
+                    if m['is_admin'] and w in INTERIEURS:
                         ouvrir(page,p,member,'admin',w)
                         tuiles=page.evaluate("()=>[...document.querySelectorAll('#adView .ad-tile')].filter(t=>t.offsetParent&&!t.hidden).map((t,i)=>i)")
                         for i in tuiles:
